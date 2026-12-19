@@ -1,4 +1,22 @@
-import { PingResponseSchema, type PingResponse } from '@creditcompass/contracts';
+import {
+  CreditScoreEntryDtoSchema,
+  OnboardingStateDtoSchema,
+  PingResponseSchema,
+  ReportIssueDtoSchema,
+  UserProfileDtoSchema,
+  type CreateCreditScoreInput,
+  type CreateReportIssueInput,
+  type CreditScoreEntryDto,
+  type CreditSituation,
+  type OnboardingGoalCode,
+  type OnboardingStateDto,
+  type PingResponse,
+  type ReportIssueDto,
+  type UpdateCreditScoreInput,
+  type UpdateProfileInput,
+  type UpdateReportIssueInput,
+  type UserProfileDto,
+} from '@creditcompass/contracts';
 
 export type ApiClientErrorCode =
   | 'NETWORK_ERROR'
@@ -126,6 +144,133 @@ export function createApiClient(options: ApiClientOptions) {
         );
       }
       return parsed.data;
+    },
+
+    async bootstrapProfile(input?: { displayName?: string }): Promise<UserProfileDto> {
+      const data = await requestJson('/api/v1/profile/bootstrap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input ?? {}),
+      });
+      const parsed = UserProfileDtoSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new ApiClientError('API profile response did not match contract schema', 'INVALID_RESPONSE');
+      }
+      return parsed.data;
+    },
+
+    async getProfile(): Promise<UserProfileDto> {
+      const data = await requestJson('/api/v1/profile');
+      const parsed = UserProfileDtoSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new ApiClientError('API profile response did not match contract schema', 'INVALID_RESPONSE');
+      }
+      return parsed.data;
+    },
+
+    async updateProfile(input: UpdateProfileInput): Promise<UserProfileDto> {
+      const data = await requestJson('/api/v1/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      const parsed = UserProfileDtoSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new ApiClientError('API profile response did not match contract schema', 'INVALID_RESPONSE');
+      }
+      return parsed.data;
+    },
+
+    async getOnboarding(): Promise<OnboardingStateDto> {
+      const data = await requestJson('/api/v1/onboarding');
+      const parsed = OnboardingStateDtoSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new ApiClientError('API onboarding response did not match contract schema', 'INVALID_RESPONSE');
+      }
+      return parsed.data;
+    },
+
+    async saveOnboardingGoals(goals: OnboardingGoalCode[]): Promise<{ goals: OnboardingGoalCode[] }> {
+      const data = await requestJson('/api/v1/onboarding/goals', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ goals }),
+      });
+      return data as { goals: OnboardingGoalCode[] };
+    },
+
+    async saveOnboardingSituation(creditSituation: CreditSituation): Promise<{ creditSituation: CreditSituation }> {
+      const data = await requestJson('/api/v1/onboarding/situation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ creditSituation }),
+      });
+      return data as { creditSituation: CreditSituation };
+    },
+
+    async completeOnboarding(): Promise<{ completedAt: string }> {
+      const data = await requestJson('/api/v1/onboarding/complete', {
+        method: 'PATCH',
+      });
+      return data as { completedAt: string };
+    },
+
+    async listCreditScores(): Promise<CreditScoreEntryDto[]> {
+      const data = (await requestJson('/api/v1/credit-scores')) as { items?: unknown[] };
+      return (data.items ?? []).map((item) => CreditScoreEntryDtoSchema.parse(item));
+    },
+
+    async createCreditScore(input: CreateCreditScoreInput): Promise<CreditScoreEntryDto> {
+      const data = await requestJson('/api/v1/credit-scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      return CreditScoreEntryDtoSchema.parse(data);
+    },
+
+    async updateCreditScore(id: string, input: UpdateCreditScoreInput): Promise<CreditScoreEntryDto> {
+      const data = await requestJson(`/api/v1/credit-scores/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      return CreditScoreEntryDtoSchema.parse(data);
+    },
+
+    async deleteCreditScore(id: string): Promise<{ deleted: true }> {
+      return (await requestJson(`/api/v1/credit-scores/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      })) as { deleted: true };
+    },
+
+    async listReportIssues(): Promise<ReportIssueDto[]> {
+      const data = (await requestJson('/api/v1/report-issues')) as { items?: unknown[] };
+      return (data.items ?? []).map((item) => ReportIssueDtoSchema.parse(item));
+    },
+
+    async createReportIssue(input: CreateReportIssueInput): Promise<ReportIssueDto> {
+      const data = await requestJson('/api/v1/report-issues', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      return ReportIssueDtoSchema.parse(data);
+    },
+
+    async updateReportIssue(id: string, input: UpdateReportIssueInput): Promise<ReportIssueDto> {
+      const data = await requestJson(`/api/v1/report-issues/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      return ReportIssueDtoSchema.parse(data);
+    },
+
+    async deleteReportIssue(id: string): Promise<{ deleted: true }> {
+      return (await requestJson(`/api/v1/report-issues/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      })) as { deleted: true };
     },
   };
 }

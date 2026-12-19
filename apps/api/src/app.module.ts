@@ -2,9 +2,14 @@ import { DynamicModule, Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 import { JwtService } from './auth/jwt.service.js';
+import { MeController } from './auth/me.controller.js';
 import type { AppEnv } from './config/env.js';
+import { CreditScoresController } from './credit/credit-scores.controller.js';
+import { ReportIssuesController } from './credit/report-issues.controller.js';
 import { DatabaseService } from './db/database.service.js';
+import { OnboardingController } from './onboarding/onboarding.controller.js';
 import { RlsProbeController } from './probe/rls-probe.controller.js';
+import { ProfileController } from './profile/profile.controller.js';
 
 @Module({})
 export class AppModule {
@@ -20,7 +25,15 @@ export class AppModule {
 
     return {
       module: AppModule,
-      controllers: [AppController, RlsProbeController],
+      controllers: [
+        AppController,
+        MeController,
+        ProfileController,
+        OnboardingController,
+        CreditScoresController,
+        ReportIssuesController,
+        RlsProbeController,
+      ],
       providers: [
         {
           provide: DatabaseService,

@@ -16,5 +16,16 @@ git status --short
 git add .
 git commit -m "chore: initialize creditcompass repository and guardrails"
 
+
+<!-- #How to run web and android  -->
+# Terminal 1 — API (port 4000)
+pnpm.cmd --filter @creditcompass/api run start
+
+# Terminal 2 — Web (http://localhost:3000)
+pnpm.cmd --filter @creditcompass/web run dev
+
+# Terminal 3 — Android Emulator
+pnpm.cmd --filter @creditcompass/mobile run android
+
 CreditCompass does not connect to live credit bureau APIs (CIBIL, Experian, Equifax, CRIF) in Phase 1.
 Every score and report state explicitly identifies its source: `user_provided`, `illustrative`, `app_calculated`, or future `bureau_provided`.

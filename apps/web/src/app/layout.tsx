@@ -1,23 +1,30 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { colors, typography } from '@creditcompass/design-tokens';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CreditCompass',
+  title: 'CreditCompass — Take control of your credit health',
   description: 'Understand your credit. Navigate towards better credit health.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN">
-      <body
-        style={{
-          margin: 0,
-          backgroundColor: colors.surface.light,
-          color: colors.text.primary,
-          fontFamily: typography.fontFamily.sans,
-        }}
-      >
+      <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="bg-background text-on-background font-body antialiased">
         {children}
       </body>
     </html>
