@@ -133,11 +133,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Lint SQL migrations with squawk CLI
-        run: |
-          curl -sSL https://github.com/sbdchd/squawk/releases/latest/download/squawk-linux-x86_64 -o /usr/local/bin/squawk
-          chmod +x /usr/local/bin/squawk
-          squawk db/migrations/*.sql
+      - name: Setup Node.js (pinned via .nvmrc)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Lint SQL migrations with squawk
+        run: npx --yes squawk-cli db/migrations/*.sql
 
   sast:
     name: Static Security Analysis (semgrep)
