@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "CreditCompass",
+    "slug": "creditcompass",
+    "scheme": "creditcompass",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.creditcompass.app"
+    },
+    "plugins": ["expo-router"]
+  }
+}

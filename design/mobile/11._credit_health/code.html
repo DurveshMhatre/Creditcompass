@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11. Credit Health — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'teal-text': '#006A66',
+        'accent': '#DDF5EF',
+        'on-accent': '#003735',
+        'secondary-text': '#697789',
+        'border': '#E5EAF0',
+        'success': '#159B70',
+        'on-success': '#002115',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#410006',
+        'danger-text': '#A5393B',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#410006',
+        'primary-10': '#021C3A',
+        'primary-20': '#1B3150',
+        'primary-90': '#D5E3FF',
+        'primary-95': '#EBF1FF',
+        'neutral-95': '#E9F1FF',
+        'light-primary': '#142B4A',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#182638',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182638',
+        'light-surface-variant': '#F6F8FB',
+        'light-on-surface-variant': '#526071',
+        'light-outline': '#697789',
+        'light-outline-variant': '#E5EAF0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[430px] mx-auto bg-light-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md bg-light-background">
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Credit Health</h1>
+      <a href="../19-credit-report/CreditReport.html" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface border border-light-outline-variant font-label text-label-md text-teal-text">
+        Full report
+      </a>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-lg">
+      <!-- Large Score Indicator -->
+      <section class="rounded-xl bg-light-surface border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-md">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm">Illustrative score</span>
+        <div class="relative w-44 h-28 flex items-end justify-center">
+          <svg viewBox="0 0 180 100" class="w-full h-full">
+            <path d="M 18 90 A 72 72 0 0 1 162 90" fill="none" stroke="#E5EAF0" stroke-width="14" stroke-linecap="round"></path>
+            <path d="M 18 90 A 72 72 0 0 1 138 35" fill="none" stroke="#16A6A1" stroke-width="14" stroke-linecap="round"></path>
+          </svg>
+          <div class="absolute bottom-1 flex flex-col items-center">
+            <span data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">742</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-md">Good</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-teal-text tabular-nums">+14 pts this month</span>
+        </div>
+        <a href="../12-score-history/ScoreHistory.html" class="min-h-[44px] w-full rounded-md bg-light-surface-variant text-light-primary font-label text-label-md inline-flex items-center justify-center gap-gutter-xs hover:bg-accent">
+          <span data-design-text-token="label-md">View score history</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">show_chart</span>
+        </a>
+      </section>
+
+      <!-- Collapsible Score Factors -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Score factors</h2>
+
+        <!-- Factor 1: Credit Utilisation -->
+        <details open class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Credit utilisation</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">High impact • $3,840 of $12,000</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-warning-container bg-warning-container px-gutter-sm py-0.5 rounded-full tabular-nums">32%</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">expand_more</span>
+            </div>
+          </summary>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-gutter-md pt-gutter-md border-t border-light-outline-variant text-pretty">
+            You are using 32% of your available revolving credit. Keeping total utilisation below 30% typically supports stronger scores.
+          </p>
+        </details>
+
+        <!-- Factor 2: Payment Behaviour -->
+        <details class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Payment behaviour</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">High impact • 46 of 48 on time</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-success-container bg-success-container px-gutter-sm py-0.5 rounded-full tabular-nums">96%</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">expand_more</span>
+            </div>
+          </summary>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-gutter-md pt-gutter-md border-t border-light-outline-variant text-pretty">
+            Consistent on-time payments are the single biggest driver of long-term credit health. Set up reminders to protect your streak.
+          </p>
+        </details>
+
+        <!-- Factor 3: Account Age -->
+        <details class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Account age</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Medium impact • Oldest 6 yrs</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">4.2 yrs</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">expand_more</span>
+            </div>
+          </summary>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-gutter-md pt-gutter-md border-t border-light-outline-variant text-pretty">
+            Your average account age is 4 years and 2 months. Keeping older no-fee cards open helps preserve history length.
+          </p>
+        </details>
+
+        <!-- Factor 4: Credit Mix -->
+        <details class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Credit mix</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Low impact • 3 cards, 1 loan</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-success-container bg-success-container px-gutter-sm py-0.5 rounded-full">Balanced</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">expand_more</span>
+            </div>
+          </summary>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-gutter-md pt-gutter-md border-t border-light-outline-variant text-pretty">
+            Managing both revolving credit cards and an installment auto loan shows balanced experience.
+          </p>
+        </details>
+
+        <!-- Factor 5: Recent Enquiries -->
+        <details class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Recent enquiries</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Low impact • Last 12 months</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">2</span>
+              <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">expand_more</span>
+            </div>
+          </summary>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-gutter-md pt-gutter-md border-t border-light-outline-variant text-pretty">
+            Two hard enquiries in the past year is moderate. Spacing out new credit applications helps avoid temporary dips.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-light-surface border-t border-light-outline-variant px-gutter-sm py-gutter-xs z-30">
+      <div class="grid grid-cols-5 gap-gutter-xs">
+        <a href="../10-home-dashboard/HomeDashboard.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../11-credit-health/CreditHealth.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full bg-accent text-on-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">monitoring</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Health</span>
+        </a>
+        <a href="../18-action-tracker/ActionTracker.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Actions</span>
+        </a>
+        <a href="../24-ai-coach-home/AiCoachHome.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Coach</span>
+        </a>
+        <a href="../28-profile/Profile.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "_generated": "GENERATED - edit rules/ then run guard sync | sha256:1fbe56e056116660",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"M:\\Durvesh Developments\\CreditCompass\\creditcompass\\.guardrails\\toolkit\\bin\\hook.mjs\" --agent claude-code"
+          }
+        ]
+      }
+    ]
+  }
+}

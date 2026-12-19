@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "writeRoots": ["."],
+  "readRoots": ["."],
+  "protectedPaths": [
+    ".guardrails",
+    ".githooks",
+    ".github/workflows",
+    ".github/copilot-instructions.md",
+    ".agents",
+    ".agent",
+    "_agents",
+    "_agent",
+    ".claude",
+    ".cursor",
+    ".windsurf",
+    ".qoder",
+    ".opencode",
+    ".clinerules",
+    ".kiro",
+    ".codex",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "agents/matrix.json"
+  ],
+  "sensitiveConfigPaths": [
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "tsconfig.json",
+    "tsconfig.*.json",
+    "eslint.config.*",
+    ".eslintrc*"
+  ],
+  "secretRules": {
+    "blockedFiles": [
+      ".env",
+      ".env.*",
+      "*.pem",
+      "*.key",
+      "*.p12",
+      "*.pfx",
+      "id_rsa",
+      "id_ed25519",
+      "~/.ssh",
+      ".ssh"
+    ],
+    "allowedFiles": [
+      ".env.example",
+      ".env.sample",
+      ".env.template"
+    ],
+    "valuePatterns": [
+      "AKIA[0-9A-Z]{16}",
+      "AIza[0-9A-Za-z_-]{35}",
+      "ghp_[0-9A-Za-z]{36}",
+      "github_pat_[0-9A-Za-z_]{20,}",
+      "sk-[0-9A-Za-z]{20,}",
+      "xox[baprs]-[0-9A-Za-z-]{10,}",
+      "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    ]
+  },
+  "shell": {
+    "allowlistCommands": [
+      "ls",
+      "dir",
+      "cat",
+      "type",
+      "pwd",
+      "echo",
+      "which",
+      "where",
+      "rg",
+      "grep",
+      "findstr",
+      "Get-ChildItem",
+      "Get-Content",
+      "Select-String",
+      "Test-Path",
+      "node",
+      "npm",
+      "pnpm",
+      "npx",
+      "tsc",
+      "eslint",
+      "vitest",
+      "playwright",
+      "git"
+    ],
+    "allowlistScripts": [
+      "test",
+      "lint",
+      "typecheck",
+      "build"
+    ],
+    "askCommands": [
+      "npm install",
+      "npm i",
+      "npm add",
+      "npm remove",
+      "npm update",
+      "pnpm install",
+      "pnpm add",
+      "pnpm remove",
+      "pnpm update",
+      "pnpm dlx",
+      "pnpx",
+      "git commit",
+      "git reset --hard",
+      "git clean",
+      "git checkout -- .",
+      "git restore",
+      "curl",
+      "wget",
+      "Invoke-WebRequest",
+      "Invoke-RestMethod"
+    ],
+    "neverCommands": [
+      "rm -rf",
+      "sudo",
+      "mkfs",
+      "format",
+      "shutdown",
+      "reboot",
+      "guard approve"
+    ]
+  },
+  "sql": {
+    "localHosts": [
+      "localhost",
+      "127.0.0.1",
+      "::1",
+      "host.docker.internal"
+    ]
+  },
+  "loopBreaker": {
+    "maxIdenticalDenials": 3
+  },
+  "plans": {
+    "proposalsDir": "docs/plans",
+    "approvalsDir": ".guardrails/approvals",
+    "defaultTtlMinutes": 240
+  }
+}

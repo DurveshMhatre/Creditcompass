@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142B4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#142B4A',
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'secondary-text': '#006A66',
+        'secondary-container': '#DDF5EF',
+        'on-secondary-container': '#003735',
+        'accent': '#DDF5EF',
+        'on-accent': '#0A1F1C',
+        'background': '#F6F8FB',
+        'on-background': '#182638',
+        'surface': '#FFFFFF',
+        'on-surface': '#182638',
+        'surface-container-low': '#EFF1F4',
+        'surface-container': '#E5EAF0',
+        'on-surface-variant': '#5E6C7F',
+        'border': '#E5EAF0',
+        'outline': '#8E9194',
+        'success': '#159B70',
+        'on-success': '#222222',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#222222',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#650713',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between p-md lg:p-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Brand Link -->
+    <header class="max-w-md w-full mx-auto pt-sm pb-md flex items-center justify-between">
+      <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+        <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+        </div>
+        <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+      </a>
+      <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-xs font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>Back to home</span>
+      </a>
+    </header>
+
+    <!-- Centered Registration Card -->
+    <main class="flex-1 flex items-center justify-center py-md">
+      <div class="w-full max-w-md bg-surface border border-border rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Create your CreditPath account</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Start building healthier credit habits with clear, personalised education.
+          </p>
+        </div>
+
+        <!-- Continue with Google -->
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-surface border border-border text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.04v3.14C3.05 21.15 7.21 24 12 24Z"></path>
+            <path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.51-.39-2.32s.14-1.59.39-2.32V6.24H1.04C.38 7.56 0 9.04 0 11.7s.38 4.14 1.04 5.46l3.99-3.14Z"></path>
+            <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.85 1.04 6.24l3.99 3.14c.98-2.94 3.73-5.13 6.97-5.13Z"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-md">
+          <div class="flex-1 h-px bg-border"></div>
+          <span class="font-label text-label-md text-on-surface-variant">or register with email</span>
+          <div class="flex-1 h-px bg-border"></div>
+        </div>
+
+        <!-- Registration Form -->
+        <form action="../onboarding-wizard/OnboardingWizard.html" method="get" class="flex flex-col gap-md">
+          <!-- Full Name -->
+          <!-- COMPONENT: input-field-text -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full name</span>
+            <input type="text" name="fullName" required autocomplete="name" placeholder="Alex Morgan" class="w-full rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary">
+          </label>
+
+          <!-- Email -->
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email address</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+              <input type="email" name="email" required autocomplete="email" placeholder="alex.morgan@example.com" class="w-full rounded border border-border bg-surface pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary">
+            </div>
+          </label>
+
+          <!-- Password -->
+          <div class="flex flex-col gap-xs">
+            <label for="reg-password" class="font-label text-label-md text-on-surface">Password</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="reg-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="w-full rounded border border-border bg-surface pl-10 pr-11 py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary">
+              <button type="button" aria-label="Show password" onclick="toggleRegPassword(&#39;reg-password&#39;, this)" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-background transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="flex flex-col gap-xs">
+            <label for="reg-confirm-password" class="font-label text-label-md text-on-surface">Confirm password</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">lock_reset</span>
+              <input id="reg-confirm-password" type="password" name="confirmPassword" required minlength="8" autocomplete="new-password" placeholder="Re-enter your password" class="w-full rounded border border-border bg-surface pl-10 pr-11 py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary">
+              <button type="button" aria-label="Show confirm password" onclick="toggleRegPassword(&#39;reg-confirm-password&#39;, this)" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-background transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Terms and Privacy Consent -->
+          <label class="flex items-start gap-sm cursor-pointer pt-xs">
+            <input type="checkbox" name="termsConsent" required class="mt-0.5 w-4 h-4 rounded-sm border-border text-primary focus:ring-secondary">
+            <span class="font-body text-body-sm text-on-surface-variant">
+              I agree to the <a href="#terms" class="text-secondary-text hover:underline">Terms of Service</a> and <a href="#privacy" class="text-secondary-text hover:underline">Privacy Policy</a>, and understand CreditPath provides educational guidance only.
+            </span>
+          </label>
+
+          <!-- Create Account CTA -->
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 mt-xs">
+            <span data-design-text-token="label-lg">Create account</span>
+          </button>
+        </form>
+
+        <!-- Link to Sign In -->
+        <p class="text-center font-body text-body-md text-on-surface-variant pt-sm border-t border-border">
+          Already have an account?
+          <a href="../sign-in/SignIn.html" class="font-label text-label-lg text-secondary-text hover:underline">Sign in</a>
+        </p>
+      </div>
+    </main>
+
+    <!-- Trust Footer -->
+    <footer class="max-w-md w-full mx-auto text-center pt-md pb-sm">
+      <p class="font-body text-body-sm text-on-surface-variant">
+        Educational credit-improvement platform · No hard credit checks.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    function toggleRegPassword(inputId, btn) {
+      var input = document.getElementById(inputId);
+      if (!input || !btn) return;
+      var icon = btn.querySelector('.material-symbols-outlined');
+      var isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+    }
+  </script>
+
+
+</body></html>

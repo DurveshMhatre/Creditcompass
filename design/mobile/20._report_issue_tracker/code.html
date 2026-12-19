@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>20. Report Issue Tracker — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'teal-text': '#006A66',
+        'accent': '#DDF5EF',
+        'on-accent': '#003735',
+        'secondary-text': '#697789',
+        'border': '#E5EAF0',
+        'success': '#159B70',
+        'on-success': '#002115',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#410006',
+        'danger-text': '#A5393B',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#410006',
+        'primary-10': '#021C3A',
+        'primary-20': '#1B3150',
+        'primary-90': '#D5E3FF',
+        'primary-95': '#EBF1FF',
+        'neutral-95': '#E9F1FF',
+        'light-primary': '#142B4A',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#182638',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182638',
+        'light-surface-variant': '#F6F8FB',
+        'light-on-surface-variant': '#526071',
+        'light-outline': '#697789',
+        'light-outline-variant': '#E5EAF0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[430px] mx-auto bg-light-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md bg-light-surface border-b border-light-outline-variant">
+      <a href="../19-credit-report/CreditReport.html" aria-label="Go back" class="w-11 h-11 rounded-full border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Report Issue Tracker</h1>
+      <div class="w-11"></div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Active Issue Status -->
+      <section class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">In review</span>
+          <span class="font-mono text-mono-md text-light-on-surface-variant">#CP-204</span>
+        </div>
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Balance mismatch • Nordic Retail Card</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Logged Dec 11, 2026</p>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-xs pt-gutter-xs">
+          <div class="h-1.5 rounded-full bg-secondary"></div>
+          <div class="h-1.5 rounded-full bg-secondary"></div>
+          <div class="h-1.5 rounded-full bg-light-surface-variant"></div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-teal-text">Step 2 of 3: Supporting statement attached</p>
+      </section>
+
+      <!-- Record New Discrepancy Form -->
+      <section class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Record a new discrepancy</h2>
+        <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Issue category</span>
+            <select class="min-h-[48px] w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md text-body-md text-light-on-surface focus:border-secondary focus:ring-2 focus:ring-accent focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <option>Incorrect balance</option>
+              <option>Unrecognised enquiry</option>
+              <option>Payment marked late in error</option>
+              <option>Closed account shown as open</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Related account</span>
+            <select class="min-h-[48px] w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md text-body-md text-light-on-surface focus:border-secondary focus:ring-2 focus:ring-accent focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <option>Nordic Retail Card (•••• 7732)</option>
+              <option>Sapphire Rewards (•••• 4821)</option>
+              <option>Emerald Everyday (•••• 1094)</option>
+              <option>Apex Auto Loan (•••• 5510)</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Date noticed</span>
+            <input type="date" value="2026-12-18" class="min-h-[48px] w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md text-body-md text-light-on-surface tabular-nums focus:border-secondary focus:ring-2 focus:ring-accent focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Description</span>
+            <textarea rows="3" placeholder="Describe what looks incorrect on your report..." class="w-full rounded-md border border-light-outline-variant bg-light-surface p-gutter-md text-body-md text-light-on-surface focus:border-secondary focus:ring-2 focus:ring-accent focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none"></textarea>
+          </label>
+
+          <button type="button" class="min-h-[48px] w-full rounded-md border border-dashed border-light-outline bg-light-surface-variant text-light-on-surface inline-flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Attach supporting document (PDF/JPG)</span>
+          </button>
+
+          <a href="../35-success-states/SuccessStates.html" class="min-h-[48px] w-full px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary inline-flex items-center justify-center hover:bg-primary-20">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Save issue record</span>
+          </a>
+        </form>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

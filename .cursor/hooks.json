@@ -1,0 +1,12 @@
+{
+  "_generated": "GENERATED - edit rules/ then run guard sync | sha256:4c879d9252382e36",
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "node \"M:\\Durvesh Developments\\CreditCompass\\creditcompass\\.guardrails\\toolkit\\bin\\hook.mjs\" --agent cursor",
+        "timeout": 10
+      }
+    ]
+  }
+}

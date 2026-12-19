@@ -1,0 +1,16 @@
+---
+description: 02-creditcompass-architecture.md
+alwaysApply: true
+---
+<!-- GENERATED - edit rules/ then run guard sync | sha256:9b75bdf9d011d2fd -->
+
+# CreditCompass Design Rules (R1–R14) & Session Protocol
+
+- **Session Start**: Read `AGENTS.md` and `PHASE_1_PLAN.md`; state current phase, last gate status, and next task.
+- **R1–R4 Auth & Isolation**: User identity comes only from verified JWT. Every repository query requires `userId`. RLS is enforced via non-superuser role + `SET LOCAL` per transaction. Cross-user access returns `404`, not `403`.
+- **R5 Money**: Integer paise (`BIGINT`) in PostgreSQL and `packages/domain`, formatted with `en-IN` / `INR` (`₹`). Never use floating-point numbers for money.
+- **R6–R8 Integrity**: Create POSTs accept `Idempotency-Key`. Mutable rows use optimistic locking (`version` column, `409` on conflict). Store timestamps in UTC; display in `Asia/Kolkata`.
+- **R9–R10 API**: Single JSON error shape with request id; never leak stack traces, SQL, or PII. Versioned `/api/v1`, Zod-validated config.
+- **R11–R12 Boundaries**: `packages/domain` is pure (no I/O, no framework imports), built test-first with golden fixtures. Modules import only another module's `index.ts`.
+- **R13 Honest Data**: Clearly label every score/report source (`user_provided`, `illustrative`, `app_calculated`, or future `bureau_provided`). Never fabricate official bureau scores.
+- **R14 Resilience**: Clients apply explicit request timeouts and retry/backoff with clear degraded-state UI when the API is unavailable or waking up.

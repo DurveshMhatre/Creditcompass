@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Reminder — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142B4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#142B4A',
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'secondary-text': '#006A66',
+        'secondary-container': '#DDF5EF',
+        'on-secondary-container': '#003735',
+        'accent': '#DDF5EF',
+        'on-accent': '#0A1F1C',
+        'background': '#F6F8FB',
+        'on-background': '#182638',
+        'surface': '#FFFFFF',
+        'on-surface': '#182638',
+        'surface-container-low': '#EFF1F4',
+        'surface-container': '#E5EAF0',
+        'on-surface-variant': '#5E6C7F',
+        'border': '#E5EAF0',
+        'outline': '#8E9194',
+        'success': '#159B70',
+        'on-success': '#222222',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#222222',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#650713',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface border-r border-border min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+          <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+        </div>
+        <nav aria-label="Main navigation" class="p-md flex flex-col gap-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Overview</span></a>
+          <a href="../credit-health-details/CreditHealthDetails.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitor_heart</span><span>Credit Health</span></a>
+          <a href="../credit-accounts/CreditAccounts.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span><span>Credit Accounts</span></a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span><span>Recommendations</span></a>
+          <a href="../action-tracker/ActionTracker.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span><span>Action Tracker</span></a>
+          <a href="../credit-report/CreditReport.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span><span>Credit Report</span></a>
+          <a href="../reminders/Reminders.html" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span><span>Reminders</span></a>
+          <a href="../credit-academy/CreditAcademy.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span><span>Credit Academy</span></a>
+          <a href="../ai-credit-coach/AICreditCoach.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span><span>AI Credit Coach</span></a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <a href="../help-support/HelpSupport.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span><span>Help Centre</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span>Settings</span></a>
+        <div class="mt-xs pt-sm border-t border-border flex items-center gap-sm px-sm py-xs">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label text-label-md">AM</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-on-surface truncate">Alex Morgan</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">Personal Plan</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-md lg:px-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm min-w-0">
+          <button type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-border bg-surface text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-label text-label-md text-on-surface-variant">
+            <a href="../overview-dashboard/OverviewDashboard.html" class="hover:text-on-surface">Overview</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <a href="../reminders/Reminders.html" class="hover:text-on-surface">Reminders</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span class="text-on-surface">Create Reminder</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-sm lg:gap-md">
+          <a href="../notifications/Notifications.html" aria-label="Notifications (2 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface border border-border text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></span>
+          </a>
+          <a href="../user-profile/UserProfile.html" aria-label="User account menu" class="inline-flex items-center gap-sm pl-xs pr-sm py-xs rounded-full border border-border bg-surface hover:bg-background transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">AM</span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Alex Morgan</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-md lg:p-xl max-w-[960px] w-full mx-auto flex flex-col gap-lg">
+        <div>
+          <a href="../reminders/Reminders.html" class="inline-flex items-center gap-xs font-label text-label-lg text-secondary-text hover:underline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Back to Reminders</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Create Reminder</h1>
+          <p class="font-body text-body-md text-on-surface-variant">Set up a payment, statement closing, or credit habit check-in alert.</p>
+        </div>
+
+        <div id="save-banner" hidden role="status" class="bg-success-container text-on-success-container border border-border rounded-lg p-md flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-lg">Sample reminder saved. You can review all scheduled alerts on the Reminders page.</span>
+        </div>
+
+        <form onsubmit="handleSave(event)" class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <div class="md:col-span-2 flex flex-col gap-xs">
+              <label for="rem-title" class="font-label text-label-md text-on-surface">Reminder title</label>
+              <input id="rem-title" type="text" required placeholder="e.g., Pay Sapphire Rewards Card before statement closes" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="rem-account" class="font-label text-label-md text-on-surface">Linked account</label>
+              <select id="rem-account" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option>Sapphire Rewards Card (•••• 4821)</option>
+                <option>Everyday Cashback Card (•••• 9104)</option>
+                <option>Auto Finance Loan (•••• 3319)</option>
+                <option>Student Education Loan (•••• 7742)</option>
+                <option>General Credit Habit</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="rem-type" class="font-label text-label-md text-on-surface">Reminder type</label>
+              <select id="rem-type" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option>Statement closing date</option>
+                <option>Payment due date</option>
+                <option>Monthly credit check-in</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="rem-date" class="font-label text-label-md text-on-surface">Target date</label>
+              <input id="rem-date" type="date" value="2026-12-28" required class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="rem-amount" class="font-label text-label-md text-on-surface">Suggested amount (optional)</label>
+              <input id="rem-amount" type="text" placeholder="$480" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="rem-repeat" class="font-label text-label-md text-on-surface">Repeat</label>
+              <select id="rem-repeat" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option>Monthly</option>
+                <option>One-time</option>
+                <option>Quarterly</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <label for="rem-lead" class="font-label text-label-md text-on-surface">Notify me</label>
+              <select id="rem-lead" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option>5 days before</option>
+                <option>3 days before</option>
+                <option>1 day before</option>
+                <option>On the day</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-border flex flex-col gap-sm">
+            <span class="font-label text-label-md text-on-surface">Delivery channels</span>
+            <div class="flex flex-wrap gap-lg">
+              <label class="inline-flex items-center gap-xs font-body text-body-md text-on-surface cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+                <span>Email alerts</span>
+              </label>
+              <label class="inline-flex items-center gap-xs font-body text-body-md text-on-surface cursor-pointer">
+                <input type="checkbox" checked class="rounded border-outline text-primary focus:ring-primary">
+                <span>Push notifications</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-border flex items-center justify-end gap-sm">
+            <a href="../reminders/Reminders.html" class="px-md py-sm rounded border border-border bg-surface font-label text-label-lg text-on-surface hover:bg-background transition-colors duration-state-change">Cancel</a>
+            <button type="submit" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">Save reminder</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+  <script>
+    function handleSave(e) {
+      e.preventDefault();
+      var banner = document.getElementById('save-banner');
+      if (banner) banner.hidden = false;
+    }
+  </script>
+
+
+</body></html>

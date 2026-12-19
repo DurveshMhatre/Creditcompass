@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Score History — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142B4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#142B4A',
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'secondary-text': '#006A66',
+        'secondary-container': '#DDF5EF',
+        'on-secondary-container': '#003735',
+        'accent': '#DDF5EF',
+        'on-accent': '#0A1F1C',
+        'background': '#F6F8FB',
+        'on-background': '#182638',
+        'surface': '#FFFFFF',
+        'on-surface': '#182638',
+        'surface-container-low': '#EFF1F4',
+        'surface-container': '#E5EAF0',
+        'on-surface-variant': '#5E6C7F',
+        'border': '#E5EAF0',
+        'outline': '#8E9194',
+        'success': '#159B70',
+        'on-success': '#222222',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#222222',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#650713',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface border-r border-border min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+          <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+        </div>
+        <nav aria-label="Main navigation" class="p-md flex flex-col gap-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../credit-health-details/CreditHealthDetails.html" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitor_heart</span>
+            <span>Credit Health</span>
+          </a>
+          <a href="../credit-accounts/CreditAccounts.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span>
+            <span>Credit Accounts</span>
+          </a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+            <span>Recommendations</span>
+          </a>
+          <a href="#action-tracker" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+            <span>Action Tracker</span>
+          </a>
+          <a href="#credit-report" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span>Credit Report</span>
+          </a>
+          <a href="#reminders" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Reminders</span>
+          </a>
+          <a href="#credit-academy" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+            <span>Credit Academy</span>
+          </a>
+          <a href="#ai-coach" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+            <span>AI Credit Coach</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <a href="#help" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+          <span>Help Centre</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+        <div class="mt-xs pt-sm border-t border-border flex items-center gap-sm px-sm py-xs">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label text-label-md">AM</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-on-surface truncate">Alex Morgan</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">Personal Plan</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-md lg:px-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm min-w-0">
+          <button type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-border bg-surface text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-label text-label-md text-on-surface-variant">
+            <a href="../overview-dashboard/OverviewDashboard.html" class="hover:text-on-surface">Overview</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <a href="../credit-health-details/CreditHealthDetails.html" class="hover:text-on-surface">Credit Health</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span class="text-on-surface">Score History</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-sm lg:gap-md">
+          <div class="hidden md:block w-64">
+            <label class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search accounts, tips..." aria-label="Search accounts or topics" class="w-full rounded border border-border bg-background pl-10 pr-md py-xs text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+            </label>
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (2 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface border border-border text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></span>
+          </button>
+          <button type="button" aria-label="User account menu" class="inline-flex items-center gap-sm pl-xs pr-sm py-xs rounded-full border border-border bg-surface hover:bg-background transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">AM</span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Alex Morgan</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-md lg:p-xl max-w-[1280px] w-full mx-auto flex flex-col gap-lg">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div>
+            <div class="flex flex-wrap items-center gap-sm mb-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Credit Score History</h1>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+                <span data-design-text-token="label-md">Illustrative sample data</span>
+              </span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">Track how your illustrative score has evolved alongside recorded account events.</p>
+          </div>
+          <a href="../credit-health-details/CreditHealthDetails.html" class="inline-flex items-center gap-xs font-label text-label-lg text-secondary-text hover:underline self-start sm:self-auto">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Back to Credit Health</span>
+          </a>
+        </div>
+
+        <!-- Score Summary + Comparison Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+          <article class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-sm h-full">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant">Current illustrative score</span>
+              <span class="font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full">Good</span>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="font-headline text-display-lg text-primary tabular-nums">742</span>
+              <span class="font-label text-label-md text-secondary-text tabular-nums">+14 pts vs Nov</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant tabular-nums">Last updated: 18 Dec 2026</span>
+          </article>
+
+          <article class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-sm h-full">
+            <span class="font-label text-label-md text-on-surface-variant">Previous score (Nov 2026)</span>
+            <p class="font-headline text-headline-lg text-on-surface tabular-nums">728</p>
+            <span class="font-body text-body-sm text-on-surface-variant">6-month low: 710 (Jul 2026)</span>
+          </article>
+
+          <article class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-sm h-full">
+            <span class="font-label text-label-md text-on-surface-variant">6-month net change</span>
+            <p class="font-headline text-headline-lg text-secondary-text tabular-nums">+32 pts</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Driven by lower card balances</span>
+          </article>
+        </section>
+
+        <!-- Historical Line Chart -->
+        <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">Historical score trajectory</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Select a time range to inspect illustrative monthly snapshots</p>
+            </div>
+            <div role="tablist" aria-label="Date range" class="flex items-center gap-xs bg-background border border-border rounded p-xs self-start">
+              <button type="button" onclick="selectRange(&#39;1M&#39;, this)" class="range-btn px-sm py-xs rounded font-label text-label-md text-on-surface-variant hover:text-on-surface">1M</button>
+              <button type="button" onclick="selectRange(&#39;3M&#39;, this)" class="range-btn px-sm py-xs rounded font-label text-label-md text-on-surface-variant hover:text-on-surface">3M</button>
+              <button type="button" onclick="selectRange(&#39;6M&#39;, this)" class="range-btn px-sm py-xs rounded font-label text-label-md bg-primary text-on-primary">6M</button>
+              <button type="button" onclick="selectRange(&#39;1Y&#39;, this)" class="range-btn px-sm py-xs rounded font-label text-label-md text-on-surface-variant hover:text-on-surface">1Y</button>
+              <button type="button" onclick="selectRange(&#39;ALL&#39;, this)" class="range-btn px-sm py-xs rounded font-label text-label-md text-on-surface-variant hover:text-on-surface">ALL</button>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 800 200" class="w-full h-48 overflow-visible" role="img" aria-label="Historical credit score line chart">
+            <line x1="45" y1="25" x2="780" y2="25" stroke="#E5EAF0" stroke-dasharray="4 4"></line>
+            <line x1="45" y1="75" x2="780" y2="75" stroke="#E5EAF0" stroke-dasharray="4 4"></line>
+            <line x1="45" y1="125" x2="780" y2="125" stroke="#E5EAF0" stroke-dasharray="4 4"></line>
+            <line x1="45" y1="170" x2="780" y2="170" stroke="#E5EAF0"></line>
+            <text x="0" y="29" fill="#5E6C7F" font-size="12" font-family="Inter">760</text>
+            <text x="0" y="79" fill="#5E6C7F" font-size="12" font-family="Inter">740</text>
+            <text x="0" y="129" fill="#5E6C7F" font-size="12" font-family="Inter">720</text>
+            <text x="0" y="174" fill="#5E6C7F" font-size="12" font-family="Inter">700</text>
+            <path d="M 70 145 L 210 132 L 350 118 L 490 108 L 630 92 L 765 60 L 765 170 L 70 170 Z" fill="#DDF5EF" opacity="0.55"></path>
+            <polyline fill="none" stroke="#16A6A1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="70,145 210,132 350,118 490,108 630,92 765,60"></polyline>
+            <circle cx="70" cy="145" r="4.5" fill="#16A6A1"></circle>
+            <circle cx="210" cy="132" r="4.5" fill="#16A6A1"></circle>
+            <circle cx="350" cy="118" r="4.5" fill="#16A6A1"></circle>
+            <circle cx="490" cy="108" r="4.5" fill="#16A6A1"></circle>
+            <circle cx="630" cy="92" r="4.5" fill="#16A6A1"></circle>
+            <circle cx="765" cy="60" r="6" fill="#142B4A" stroke="#FFFFFF" stroke-width="2"></circle>
+            <text x="58" y="192" fill="#5E6C7F" font-size="12" font-family="Inter">Jul</text>
+            <text x="198" y="192" fill="#5E6C7F" font-size="12" font-family="Inter">Aug</text>
+            <text x="338" y="192" fill="#5E6C7F" font-size="12" font-family="Inter">Sep</text>
+            <text x="478" y="192" fill="#5E6C7F" font-size="12" font-family="Inter">Oct</text>
+            <text x="618" y="192" fill="#5E6C7F" font-size="12" font-family="Inter">Nov</text>
+            <text x="752" y="192" fill="#142B4A" font-size="12" font-weight="600" font-family="Inter">Dec</text>
+          </svg>
+        </section>
+
+        <!-- Score Events Timeline & Explanation -->
+        <section class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <h2 class="font-title text-title-md text-on-surface">Score events timeline</h2>
+          <div class="divide-y divide-border">
+            <div class="py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+              <div class="flex items-start gap-md">
+                <span class="font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full tabular-nums shrink-0">+14 pts</span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Revolving balance paid down on Everyday Cashback Card</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Utilisation dropped from 38% to 32% overall, reducing revolving debt load.</p>
+                </div>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0">15 Dec 2026</span>
+            </div>
+
+            <div class="py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+              <div class="flex items-start gap-md">
+                <span class="font-label text-label-md bg-primary-container text-on-primary-container px-sm py-xs rounded-full tabular-nums shrink-0">+4 pts</span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">Consistent on-time payments across all 4 accounts</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Another consecutive month of on-time payments recorded for Auto Finance and cards.</p>
+                </div>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0">15 Nov 2026</span>
+            </div>
+
+            <div class="py-md flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+              <div class="flex items-start gap-md">
+                <span class="font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full tabular-nums shrink-0">-3 pts</span>
+                <div>
+                  <h3 class="font-label text-label-lg text-on-surface">New credit enquiry recorded</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant">Hard check from Auto Finance Loan pre-approval; short-term effect typically fades over time.</p>
+                </div>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums shrink-0">10 Sep 2026</span>
+            </div>
+          </div>
+        </section>
+
+        <p class="font-body text-body-sm text-on-surface-variant">
+          Illustrative sample data. CreditPath is an educational tool and does not guarantee specific score movements.
+        </p>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function selectRange(range, btn) {
+      var buttons = document.querySelectorAll('.range-btn');
+      buttons.forEach(function(b) {
+        b.className = 'range-btn px-sm py-xs rounded font-label text-label-md text-on-surface-variant hover:text-on-surface';
+      });
+      if (btn) {
+        btn.className = 'range-btn px-sm py-xs rounded font-label text-label-md bg-primary text-on-primary';
+      }
+    }
+  </script>
+
+
+</body></html>

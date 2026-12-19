@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding: Financial Goals — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142B4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#142B4A',
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'secondary-text': '#006A66',
+        'secondary-container': '#DDF5EF',
+        'on-secondary-container': '#003735',
+        'accent': '#DDF5EF',
+        'on-accent': '#0A1F1C',
+        'background': '#F6F8FB',
+        'on-background': '#182638',
+        'surface': '#FFFFFF',
+        'on-surface': '#182638',
+        'surface-container-low': '#EFF1F4',
+        'surface-container': '#E5EAF0',
+        'on-surface-variant': '#5E6C7F',
+        'border': '#E5EAF0',
+        'outline': '#8E9194',
+        'success': '#159B70',
+        'on-success': '#222222',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#222222',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#650713',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between p-md lg:p-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Bar with Step Indicator -->
+    <header class="max-w-2xl w-full mx-auto flex flex-col gap-md pb-md">
+      <div class="flex items-center justify-between">
+        <a href="../landing-page/LandingPage.html" class="inline-flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+          <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+        </a>
+        <span class="font-label text-label-md text-on-surface-variant tabular-nums">Step 2 of 5</span>
+      </div>
+
+      <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+        <div class="h-full bg-secondary rounded-full" style="width: 40%;"></div>
+      </div>
+
+      <nav aria-label="Onboarding steps" class="hidden sm:grid grid-cols-5 gap-sm">
+        <a href="../onboarding-introduction/OnboardingIntroduction.html" class="px-sm py-xs rounded bg-surface border border-border text-on-surface-variant font-label text-label-md flex items-center justify-center text-center">1. Introduction</a>
+        <a href="../onboarding-financial-goals/OnboardingFinancialGoals.html" aria-current="step" class="px-sm py-xs rounded bg-primary-container text-on-primary-container font-label text-label-md flex items-center justify-center text-center">2. Financial Goals</a>
+        <a href="../onboarding-credit-profile/OnboardingCreditProfile.html" class="px-sm py-xs rounded bg-surface border border-border text-on-surface-variant font-label text-label-md flex items-center justify-center text-center">3. Credit Profile</a>
+        <a href="../onboarding-review/OnboardingReview.html" class="px-sm py-xs rounded bg-surface border border-border text-on-surface-variant font-label text-label-md flex items-center justify-center text-center">4. Review</a>
+        <a href="../onboarding-completion/OnboardingCompletion.html" class="px-sm py-xs rounded bg-surface border border-border text-on-surface-variant font-label text-label-md flex items-center justify-center text-center">5. Completion</a>
+      </nav>
+    </header>
+
+    <!-- Main Card -->
+    <main class="flex-1 flex items-center justify-center py-sm">
+      <div class="w-full max-w-2xl bg-surface border border-border rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="self-start font-label text-label-md bg-secondary-container text-on-secondary-container px-sm py-xs rounded-full">Step 2 · Financial Goals</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary text-balance">What would you like to focus on?</h1>
+          <p class="font-body text-body-md text-on-surface-variant">Select one or more goals to personalise your CreditPath workspace.</p>
+        </div>
+
+        <!-- Selectable Goal Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <label class="goal-card flex items-start gap-sm p-md rounded-lg border-2 border-secondary bg-secondary-container cursor-pointer transition-colors duration-state-change">
+            <input type="checkbox" checked onchange="toggleGoalCard(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-on-secondary-container" aria-hidden="true">analytics</span>
+                <span class="font-label text-label-lg text-on-secondary-container">Understand my credit score</span>
+              </div>
+              <span class="font-body text-body-sm text-on-secondary-container">Learn what factors influence your score and how trends move.</span>
+            </div>
+          </label>
+
+          <label class="goal-card flex items-start gap-sm p-md rounded-lg border-2 border-secondary bg-secondary-container cursor-pointer transition-colors duration-state-change">
+            <input type="checkbox" checked onchange="toggleGoalCard(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-on-secondary-container" aria-hidden="true">event_available</span>
+                <span class="font-label text-label-lg text-on-secondary-container">Improve payment habits</span>
+              </div>
+              <span class="font-body text-body-sm text-on-secondary-container">Stay consistent with due-date reminders and autopay checks.</span>
+            </div>
+          </label>
+
+          <label class="goal-card flex items-start gap-sm p-md rounded-lg border-2 border-secondary bg-secondary-container cursor-pointer transition-colors duration-state-change">
+            <input type="checkbox" checked onchange="toggleGoalCard(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-on-secondary-container" aria-hidden="true">donut_large</span>
+                <span class="font-label text-label-lg text-on-secondary-container">Reduce credit utilisation</span>
+              </div>
+              <span class="font-body text-body-sm text-on-secondary-container">Keep revolving card balances comfortably below 30% of limits.</span>
+            </div>
+          </label>
+
+          <label class="goal-card flex items-start gap-sm p-md rounded-lg border border-border bg-surface hover:bg-background cursor-pointer transition-colors duration-state-change">
+            <input type="checkbox" onchange="toggleGoalCard(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">trending_up</span>
+                <span class="font-label text-label-lg text-on-surface">Build credit history</span>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant">Establish a steady track record from your first card or loan.</span>
+            </div>
+          </label>
+
+          <label class="goal-card sm:col-span-2 flex items-start gap-sm p-md rounded-lg border border-border bg-surface hover:bg-background cursor-pointer transition-colors duration-state-change">
+            <input type="checkbox" onchange="toggleGoalCard(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">flag</span>
+                <span class="font-label text-label-lg text-on-surface">Review report inaccuracies</span>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant">Spot outdated balances or unfamiliar entries so you can prepare bureau disputes.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="pt-md border-t border-border flex items-center justify-between gap-md">
+          <a href="../onboarding-introduction/OnboardingIntroduction.html" class="px-md py-sm min-h-[40px] rounded border border-border bg-surface font-label text-label-lg text-on-surface hover:bg-background">Back</a>
+          <a href="../onboarding-credit-profile/OnboardingCreditProfile.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-sm px-lg py-sm min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">
+            <span data-design-text-token="label-lg">Continue</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="max-w-2xl w-full mx-auto pt-md text-center font-body text-body-sm text-on-surface-variant">
+      You can update your goals anytime in User Profile
+    </footer>
+  </div>
+
+  <script>
+    function toggleGoalCard(cb) {
+      var card = cb.closest('.goal-card');
+      if (!card) return;
+      if (cb.checked) {
+        card.classList.remove('border', 'border-border', 'bg-surface', 'hover:bg-background');
+        card.classList.add('border-2', 'border-secondary', 'bg-secondary-container');
+      } else {
+        card.classList.remove('border-2', 'border-secondary', 'bg-secondary-container');
+        card.classList.add('border', 'border-border', 'bg-surface', 'hover:bg-background');
+      }
+    }
+  </script>
+
+
+</body></html>

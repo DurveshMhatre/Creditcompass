@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreditPath — Take control of your credit health</title>
+  <script src="../../node_modules/tailwindcss/dist/tailwindcss.js"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#142B4A',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#EBF1FF',
+            'on-primary-container': '#142B4A',
+            'secondary': '#16A6A1',
+            'on-secondary': '#00201F',
+            'secondary-text': '#006A66',
+            'secondary-container': '#DDF5EF',
+            'on-secondary-container': '#003735',
+            'accent': '#DDF5EF',
+            'on-accent': '#0A1F1C',
+            'background': '#F6F8FB',
+            'on-background': '#182638',
+            'surface': '#FFFFFF',
+            'on-surface': '#182638',
+            'surface-container-low': '#EFF1F4',
+            'surface-container': '#E5EAF0',
+            'on-surface-variant': '#5E6C7F',
+            'border': '#E5EAF0',
+            'outline': '#8E9194',
+            'success': '#159B70',
+            'on-success': '#222222',
+            'success-container': '#DDF5EF',
+            'on-success-container': '#003826',
+            'warning': '#E8A23B',
+            'on-warning': '#2A1800',
+            'warning-container': '#FFEEDD',
+            'on-warning-container': '#462B00',
+            'danger': '#DC6262',
+            'on-danger': '#222222',
+            'danger-container': '#FFEDEB',
+            'on-danger-container': '#650713',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+            '3xl': '64px',
+          },
+          fontFamily: {
+            'display': ['"Inter"', 'sans-serif'],
+            'headline': ['"Inter"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'surface-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+    rel="stylesheet">
+  <style>
+    .material-symbols-outlined,
+    .material-symbols-rounded,
+    .material-symbols-sharp,
+    .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Public Navigation Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-border">
+      <div class="max-w-[1200px] mx-auto px-md lg:px-lg h-16 flex items-center justify-between gap-md">
+        <a href="#top"
+          class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+          <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+        </a>
+
+        <nav aria-label="Public navigation" class="hidden md:flex items-center gap-lg">
+          <a href="#features"
+            class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Features</a>
+          <a href="#how-it-works"
+            class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">How
+            It Works</a>
+          <a href="#education"
+            class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Credit
+            Education</a>
+          <a href="#trust"
+            class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">About</a>
+        </nav>
+
+        <div class="flex items-center gap-sm">
+          <a href="../sign-in/SignIn.html"
+            class="hidden sm:inline-flex items-center justify-center px-md py-sm min-h-[40px] rounded font-label text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sign In</span>
+          </a>
+          <!-- COMPONENT: button-primary -->
+          <a href="../overview-dashboard/OverviewDashboard.html" data-component-id="button-primary"
+            data-component-type="button" data-component-variant="primary"
+            class="inline-flex items-center justify-center gap-sm px-md py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+          <button type="button" aria-label="Open menu"
+            onclick="document.getElementById(&#39;public-mobile-menu&#39;).classList.toggle(&#39;hidden&#39;)"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-border bg-surface text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="public-mobile-menu" class="hidden md:hidden border-t border-border bg-surface px-md py-md">
+        <nav class="flex flex-col gap-sm">
+          <a href="#features" class="py-xs font-label text-label-lg text-on-surface">Features</a>
+          <a href="#how-it-works" class="py-xs font-label text-label-lg text-on-surface">How It Works</a>
+          <a href="#education" class="py-xs font-label text-label-lg text-on-surface">Credit Education</a>
+          <a href="#trust" class="py-xs font-label text-label-lg text-on-surface">About</a>
+          <a href="../sign-in/SignIn.html" class="py-xs font-label text-label-lg text-secondary-text">Sign In</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Hero Section -->
+      <section class="bg-surface border-b border-border py-2xl lg:py-3xl">
+        <div class="max-w-[1200px] mx-auto px-md lg:px-lg grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-lg">
+            <div
+              class="inline-flex items-center gap-xs self-start px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Educational credit health
+                platform</span>
+            </div>
+
+            <h1 data-design-text-token="display-lg"
+              class="font-headline text-display-lg-mobile lg:text-display-lg text-primary text-balance">
+              Take control of your credit health.
+            </h1>
+
+            <p data-design-text-token="body-lg"
+              class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              Understand your credit profile, spot the habits shaping your utilisation and payment history, and follow
+              clear, personalised educational steps to build a healthier credit future.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-md">
+              <!-- COMPONENT: button-primary -->
+              <a href="../overview-dashboard/OverviewDashboard.html" data-component-id="button-primary"
+                data-component-type="button" data-component-variant="primary"
+                class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Get Started</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#features" data-component-id="button-secondary" data-component-type="button"
+                data-component-variant="secondary"
+                class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded bg-surface border border-border text-on-surface font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <span data-design-text-token="label-lg">Explore Features</span>
+              </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-lg pt-sm text-on-surface-variant">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-secondary-text"
+                  aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm">No hard credit pulls</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">lock</span>
+                <span class="font-body text-body-sm">Private by design</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[18px] text-secondary-text" aria-hidden="true">school</span>
+                <span class="font-body text-body-sm">Plain-language guidance</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Dashboard Preview -->
+          <div class="lg:col-span-6">
+            <div class="bg-background border border-border rounded-lg p-md lg:p-lg">
+              <div class="flex items-center justify-between gap-sm mb-md">
+                <div class="flex items-center gap-sm">
+                  <span class="font-label text-label-md text-on-surface">Alex Morgan · CreditPath Preview</span>
+                </div>
+                <span data-design-text-token="label-md"
+                  class="font-label text-label-md bg-primary-container text-on-primary-container px-sm py-xs rounded-full">Illustrative
+                  sample data</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-md mb-md">
+                <div class="bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-md text-on-surface-variant">Illustrative Score</span>
+                    <span
+                      class="font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full">Good</span>
+                  </div>
+                  <div class="flex items-center gap-sm">
+                    <span class="font-headline text-headline-lg text-primary tabular-nums">742</span>
+                    <span class="font-label text-label-md text-secondary-text tabular-nums">+14 pts</span>
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant">Updated 18 Dec 2026</span>
+                </div>
+
+                <div class="bg-surface border border-border rounded-md p-md flex flex-col justify-between gap-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-md text-on-surface-variant">Credit Utilisation</span>
+                    <span
+                      class="font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full">Target
+                      &lt;30%</span>
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="font-headline text-headline-md text-on-surface tabular-nums">32%</span>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums">$3,840 / $12,000</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                    <div class="h-full bg-warning rounded-full" style="width: 32%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Trend Chart Card -->
+              <div class="bg-surface border border-border rounded-md p-md">
+                <div class="flex items-center justify-between mb-sm">
+                  <span class="font-label text-label-md text-on-surface">6-Month Score Trend</span>
+                  <span class="font-body text-body-sm text-on-surface-variant tabular-nums">Jul – Dec 2026</span>
+                </div>
+                <svg viewBox="0 0 420 100" class="w-full h-24 overflow-visible" role="img"
+                  aria-label="Illustrative 6-month credit score trend rising from 710 to 742">
+                  <line x1="0" y1="20" x2="420" y2="20" stroke="#E5EAF0" stroke-dasharray="4 4"></line>
+                  <line x1="0" y1="55" x2="420" y2="55" stroke="#E5EAF0" stroke-dasharray="4 4"></line>
+                  <line x1="0" y1="90" x2="420" y2="90" stroke="#E5EAF0"></line>
+                  <path d="M 10 78 L 90 70 L 170 62 L 250 56 L 330 42 L 410 22 L 410 90 L 10 90 Z" fill="#DDF5EF"
+                    opacity="0.65"></path>
+                  <polyline fill="none" stroke="#16A6A1" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" points="10,78 90,70 170,62 250,56 330,42 410,22"></polyline>
+                  <circle cx="410" cy="22" r="4.5" fill="#142B4A" stroke="#FFFFFF" stroke-width="2"></circle>
+                </svg>
+                <div
+                  class="flex items-center justify-between text-on-surface-variant font-label text-label-md pt-xs tabular-nums">
+                  <span>Jul: 710</span>
+                  <span>Aug: 715</span>
+                  <span>Sep: 721</span>
+                  <span>Oct: 724</span>
+                  <span>Nov: 728</span>
+                  <span class="text-primary">Dec: 742</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How CreditPath Works -->
+      <section id="how-it-works" class="py-2xl lg:py-3xl">
+        <div class="max-w-[1200px] mx-auto px-md lg:px-lg">
+          <div class="max-w-2xl mb-xl">
+            <h2 class="font-headline text-headline-lg text-primary mb-sm">How CreditPath works</h2>
+            <p class="font-body text-body-lg text-on-surface-variant">
+              A structured, three-step approach to understanding what influences your credit health without guesswork.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+            <article class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md h-full">
+              <div class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">analytics</span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface">1. Understand your profile</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                See your illustrative score alongside the core drivers—utilisation, payment history, account age, and
+                enquiries—explained in plain English.
+              </p>
+            </article>
+
+            <article class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md h-full">
+              <div
+                class="w-10 h-10 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lightbulb</span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface">2. Spot habit opportunities</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Receive educational recommendations tailored to your balances, statement dates, and any report
+                discrepancies you want to review.
+              </p>
+            </article>
+
+            <article class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md h-full">
+              <div class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">checklist</span>
+              </div>
+              <h3 class="font-headline text-headline-sm text-on-surface">3. Follow your action plan</h3>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Track weekly financial habits, set payment reminders, and ask the AI Credit Coach whenever a credit term
+                feels unclear.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Overview -->
+      <section id="features" class="bg-surface border-y border-border py-2xl lg:py-3xl">
+        <div class="max-w-[1200px] mx-auto px-md lg:px-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-xl">
+            <div class="max-w-2xl">
+              <h2 class="font-headline text-headline-lg text-primary mb-sm">Built for clarity at every step</h2>
+              <p class="font-body text-body-lg text-on-surface-variant">
+                Every tool works together so you can monitor accounts, lower utilisation, and stay ahead of due dates.
+              </p>
+            </div>
+            <a href="../overview-dashboard/OverviewDashboard.html"
+              class="inline-flex items-center gap-xs font-label text-label-lg text-secondary-text hover:underline">
+              <span>Explore interactive demo</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch">
+            <article class="bg-background border border-border rounded-lg p-lg flex flex-col gap-sm h-full">
+              <span class="material-symbols-outlined text-[24px] text-secondary-text" aria-hidden="true">speed</span>
+              <h3 class="font-title text-title-md text-on-surface">Credit health dashboard</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Track score trends, factor breakdowns, and
+                monthly progress in one calm view.</p>
+            </article>
+            <article class="bg-background border border-border rounded-lg p-lg flex flex-col gap-sm h-full">
+              <span class="material-symbols-outlined text-[24px] text-secondary-text"
+                aria-hidden="true">pie_chart</span>
+              <h3 class="font-title text-title-md text-on-surface">Credit utilisation analysis</h3>
+              <p class="font-body text-body-md text-on-surface-variant">See card-by-card revolving usage and learn how
+                statement closing dates affect ratios.</p>
+            </article>
+            <article class="bg-background border border-border rounded-lg p-lg flex flex-col gap-sm h-full">
+              <span class="material-symbols-outlined text-[24px] text-secondary-text"
+                aria-hidden="true">calendar_month</span>
+              <h3 class="font-title text-title-md text-on-surface">Payment reminders</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Never miss a due date with recurring reminders
+                for cards and instalment loans.</p>
+            </article>
+            <article class="bg-background border border-border rounded-lg p-lg flex flex-col gap-sm h-full">
+              <span class="material-symbols-outlined text-[24px] text-secondary-text"
+                aria-hidden="true">fact_check</span>
+              <h3 class="font-title text-title-md text-on-surface">Action tracker</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Turn recommendations into concrete checklists
+                and celebrate completed milestones.</p>
+            </article>
+            <article class="bg-background border border-border rounded-lg p-lg flex flex-col gap-sm h-full">
+              <span class="material-symbols-outlined text-[24px] text-secondary-text"
+                aria-hidden="true">description</span>
+              <h3 class="font-title text-title-md text-on-surface">Report issue tracking</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Log potential credit report discrepancies and
+                organise supporting notes for bureau review.</p>
+            </article>
+            <article class="bg-background border border-border rounded-lg p-lg flex flex-col gap-sm h-full">
+              <span class="material-symbols-outlined text-[24px] text-secondary-text"
+                aria-hidden="true">smart_toy</span>
+              <h3 class="font-title text-title-md text-on-surface">AI Credit Coach</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Ask questions about credit terminology,
+                utilisation, and priorities in plain language.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Educational Content Preview -->
+      <section id="education" class="py-2xl lg:py-3xl">
+        <div class="max-w-[1200px] mx-auto px-md lg:px-lg">
+          <div class="max-w-2xl mb-xl">
+            <h2 class="font-headline text-headline-lg text-primary mb-sm">Learn at your own pace</h2>
+            <p class="font-body text-body-lg text-on-surface-variant">
+              Practical guides written for first-time cardholders and young professionals building long-term credit
+              habits.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+            <article
+              class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full">
+              <div class="flex flex-col gap-sm">
+                <span
+                  class="self-start font-label text-label-md bg-secondary-container text-on-secondary-container px-sm py-xs rounded-full">Credit
+                  Utilisation · 4 min</span>
+                <h3 class="font-title text-title-md text-on-surface">Why the 30% utilisation guideline matters</h3>
+                <p class="font-body text-body-md text-on-surface-variant">How revolving balances are measured on your
+                  statement date and practical ways to keep ratios low.</p>
+              </div>
+              <a href="../overview-dashboard/OverviewDashboard.html"
+                class="font-label text-label-lg text-secondary-text hover:underline inline-flex items-center gap-xs">
+                <span>Read in Credit Academy</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+
+            <article
+              class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full">
+              <div class="flex flex-col gap-sm">
+                <span
+                  class="self-start font-label text-label-md bg-primary-container text-on-primary-container px-sm py-xs rounded-full">Payment
+                  History · 5 min</span>
+                <h3 class="font-title text-title-md text-on-surface">Building a 100% on-time payment streak</h3>
+                <p class="font-body text-body-md text-on-surface-variant">Set up autopay buffers and mid-cycle reminders
+                  so a busy month never disrupts your record.</p>
+              </div>
+              <a href="../overview-dashboard/OverviewDashboard.html"
+                class="font-label text-label-lg text-secondary-text hover:underline inline-flex items-center gap-xs">
+                <span>Read in Credit Academy</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+
+            <article
+              class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full">
+              <div class="flex flex-col gap-sm">
+                <span
+                  class="self-start font-label text-label-md bg-primary-container text-on-primary-container px-sm py-xs rounded-full">Credit
+                  Reports · 6 min</span>
+                <h3 class="font-title text-title-md text-on-surface">How to spot and document report errors</h3>
+                <p class="font-body text-body-md text-on-surface-variant">A step-by-step checklist for reviewing
+                  authorised bureau reports and preparing dispute records.</p>
+              </div>
+              <a href="../overview-dashboard/OverviewDashboard.html"
+                class="font-label text-label-lg text-secondary-text hover:underline inline-flex items-center gap-xs">
+                <span>Read in Credit Academy</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust & Privacy + FAQ -->
+      <section id="trust" class="bg-surface border-t border-border py-2xl lg:py-3xl">
+        <div class="max-w-[1200px] mx-auto px-md lg:px-lg grid grid-cols-1 lg:grid-cols-12 gap-xl">
+          <div class="lg:col-span-5 flex flex-col gap-md">
+            <div
+              class="inline-flex items-center gap-xs self-start px-sm py-xs rounded-full bg-primary-container text-on-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield</span>
+              <span class="font-label text-label-md">Trust &amp; Transparency</span>
+            </div>
+            <h2 class="font-headline text-headline-lg text-primary">Clear boundaries, zero hidden promises.</h2>
+            <p class="font-body text-body-md text-on-surface-variant">
+              CreditPath is an educational credit-improvement platform. We are not a credit bureau, we never guarantee
+              specific score increases, and we never sell your personal financial data.
+            </p>
+            <div class="bg-background border border-border rounded-lg p-md flex flex-col gap-sm">
+              <div class="flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[20px] text-secondary-text shrink-0"
+                  aria-hidden="true">info</span>
+                <p class="font-body text-body-sm text-on-surface-variant">
+                  Actual bureau report data must be supplied through an authorised source. Figures shown in this
+                  prototype are illustrative sample data for Alex Morgan.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-md">
+            <h3 class="font-headline text-headline-md text-on-surface">Frequently asked questions</h3>
+            <div class="divide-y divide-border border border-border rounded-lg bg-background">
+              <details class="p-md group" open>
+                <summary
+                  class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-on-surface">
+                  <span>Does using CreditPath affect my credit score?</span>
+                  <span class="material-symbols-outlined text-[20px] text-on-surface-variant"
+                    aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="mt-sm font-body text-body-md text-on-surface-variant">
+                  No. Reviewing educational insights, tracking your accounts, and setting reminders on CreditPath never
+                  triggers a hard credit enquiry.
+                </p>
+              </details>
+              <details class="p-md group">
+                <summary
+                  class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-on-surface">
+                  <span>Can CreditPath change my credit bureau record?</span>
+                  <span class="material-symbols-outlined text-[20px] text-on-surface-variant"
+                    aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="mt-sm font-body text-body-md text-on-surface-variant">
+                  No. CreditPath helps you log potential discrepancies and organise supporting documents so you can
+                  submit formal disputes directly with the relevant bureau or lender.
+                </p>
+              </details>
+              <details class="p-md group">
+                <summary
+                  class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-on-surface">
+                  <span>Who is CreditPath designed for?</span>
+                  <span class="material-symbols-outlined text-[20px] text-on-surface-variant"
+                    aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="mt-sm font-body text-body-md text-on-surface-variant">
+                  Young professionals, first-time credit card users, and anyone building or strengthening their credit
+                  habits with structured, step-by-step education.
+                </p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-on-primary py-xl">
+      <div
+        class="max-w-[1200px] mx-auto px-md lg:px-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+            <span class="font-headline text-headline-sm">CreditPath</span>
+          </div>
+          <p class="font-body text-body-sm opacity-80">Understand your credit. Improve your financial habits. Build a
+            healthier credit future.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-lg font-label text-label-md opacity-90">
+          <a href="#features" class="hover:underline">Features</a>
+          <a href="#how-it-works" class="hover:underline">How It Works</a>
+          <a href="#education" class="hover:underline">Credit Academy</a>
+          <a href="#trust" class="hover:underline">Privacy &amp; Security</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body>
+
+</html>

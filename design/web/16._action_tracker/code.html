@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Action Tracker — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142B4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#142B4A',
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'secondary-text': '#006A66',
+        'secondary-container': '#DDF5EF',
+        'on-secondary-container': '#003735',
+        'accent': '#DDF5EF',
+        'on-accent': '#0A1F1C',
+        'background': '#F6F8FB',
+        'on-background': '#182638',
+        'surface': '#FFFFFF',
+        'on-surface': '#182638',
+        'surface-container-low': '#EFF1F4',
+        'surface-container': '#E5EAF0',
+        'on-surface-variant': '#5E6C7F',
+        'border': '#E5EAF0',
+        'outline': '#8E9194',
+        'success': '#159B70',
+        'on-success': '#222222',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#222222',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#650713',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface border-r border-border min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+          <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+        </div>
+        <nav aria-label="Main navigation" class="p-md flex flex-col gap-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../credit-health-details/CreditHealthDetails.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitor_heart</span>
+            <span>Credit Health</span>
+          </a>
+          <a href="../credit-accounts/CreditAccounts.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span>
+            <span>Credit Accounts</span>
+          </a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+            <span>Recommendations</span>
+          </a>
+          <a href="../action-tracker/ActionTracker.html" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+            <span>Action Tracker</span>
+          </a>
+          <a href="../credit-report/CreditReport.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+            <span>Credit Report</span>
+          </a>
+          <a href="../reminders/Reminders.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span>Reminders</span>
+          </a>
+          <a href="#credit-academy" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+            <span>Credit Academy</span>
+          </a>
+          <a href="#ai-coach" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+            <span>AI Credit Coach</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <a href="#help" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+          <span>Help Centre</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+        <div class="mt-xs pt-sm border-t border-border flex items-center gap-sm px-sm py-xs">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label text-label-md">AM</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-on-surface truncate">Alex Morgan</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">Personal Plan</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-md lg:px-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm min-w-0">
+          <button type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-border bg-surface text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-label text-label-md text-on-surface-variant">
+            <a href="../overview-dashboard/OverviewDashboard.html" class="hover:text-on-surface">Overview</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span class="text-on-surface">Action Tracker</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-sm lg:gap-md">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (2 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface border border-border text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></span>
+          </button>
+          <button type="button" aria-label="User account menu" class="inline-flex items-center gap-sm pl-xs pr-sm py-xs rounded-full border border-border bg-surface hover:bg-background transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">AM</span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Alex Morgan</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-md lg:p-xl max-w-[1280px] w-full mx-auto flex flex-col gap-lg">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div>
+            <div class="flex flex-wrap items-center gap-sm mb-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Action Tracker</h1>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+                <span data-design-text-token="label-md">Illustrative sample data</span>
+              </span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">Track your ongoing financial habits and credit-building steps in one place.</p>
+          </div>
+          <button type="button" onclick="toggleAddForm()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-xs px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add habit action</span>
+          </button>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+          <article data-component-id="card-kpi" data-component-type="card" data-component-variant="kpi" class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs h-full">
+            <span class="font-label text-label-md text-on-surface-variant">In progress</span>
+            <div class="flex items-baseline justify-between gap-sm">
+              <span id="kpi-open" class="font-headline text-headline-lg text-primary tabular-nums">3</span>
+              <span class="font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full">Active</span>
+            </div>
+          </article>
+          <article data-component-id="card-kpi" data-component-type="card" data-component-variant="kpi" class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs h-full">
+            <span class="font-label text-label-md text-on-surface-variant">Completed this month</span>
+            <div class="flex items-baseline justify-between gap-sm">
+              <span id="kpi-done" class="font-headline text-headline-lg text-primary tabular-nums">2</span>
+              <span class="font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full">On track</span>
+            </div>
+          </article>
+          <article data-component-id="card-kpi" data-component-type="card" data-component-variant="kpi" class="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs h-full">
+            <span class="font-label text-label-md text-on-surface-variant">Habit consistency streak</span>
+            <div class="flex items-baseline justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-primary tabular-nums">12 wks</span>
+              <span class="font-label text-label-md bg-secondary-container text-on-secondary-container px-sm py-xs rounded-full">Steady</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Collapsible Quick Add Form -->
+        <section id="quick-add-form" hidden class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">New habit action</h2>
+            <button type="button" onclick="toggleAddForm()" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Cancel</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+            <div class="md:col-span-2 flex flex-col gap-xs">
+              <label for="new-action-title" class="font-label text-label-md text-on-surface">Action description</label>
+              <input id="new-action-title" type="text" placeholder="e.g., Check credit card statement before closing date" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="new-action-category" class="font-label text-label-md text-on-surface">Category</label>
+              <select id="new-action-category" class="rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+                <option value="Credit Utilisation">Credit Utilisation</option>
+                <option value="Payment Habits">Payment Habits</option>
+                <option value="Credit Report">Credit Report</option>
+                <option value="Credit Enquiries">Credit Enquiries</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="addActionItem()" class="px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">Save action</button>
+          </div>
+        </section>
+
+        <!-- Filter Tabs & Action List -->
+        <section class="bg-surface border border-border rounded-lg flex flex-col">
+          <div class="p-md lg:px-lg border-b border-border flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-center gap-xs" role="tablist" aria-label="Filter actions">
+              <button type="button" onclick="filterActions(&#39;all&#39;, this)" class="filter-tab px-md py-xs rounded bg-primary text-on-primary font-label text-label-md">All (5)</button>
+              <button type="button" onclick="filterActions(&#39;open&#39;, this)" class="filter-tab px-md py-xs rounded bg-background text-on-surface-variant hover:text-on-surface font-label text-label-md">In progress (3)</button>
+              <button type="button" onclick="filterActions(&#39;done&#39;, this)" class="filter-tab px-md py-xs rounded bg-background text-on-surface-variant hover:text-on-surface font-label text-label-md">Completed (2)</button>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant">Click a checkbox to update status</span>
+          </div>
+
+          <div id="action-list" class="divide-y divide-border">
+            <!-- Row 1 -->
+            <div class="action-row p-md lg:px-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" data-status="open">
+              <label class="flex items-start gap-sm cursor-pointer">
+                <input type="checkbox" onchange="toggleRowStatus(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div class="flex flex-col gap-xs">
+                  <span class="action-title font-label text-label-lg text-on-surface">Pay $480 on Sapphire Rewards Card before statement closing</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Credit Utilisation · Target date: 28 Dec 2026</span>
+                </div>
+              </label>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="status-pill font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full">In progress</span>
+                <a href="../recommendation-details/RecommendationDetails.html" class="font-label text-label-md text-secondary-text hover:underline">View guide</a>
+              </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="action-row p-md lg:px-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" data-status="open">
+              <label class="flex items-start gap-sm cursor-pointer">
+                <input type="checkbox" onchange="toggleRowStatus(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div class="flex flex-col gap-xs">
+                  <span class="action-title font-label text-label-lg text-on-surface">Enable 5-day due-date reminder for Everyday Cashback Card</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Payment Habits · Target date: 31 Dec 2026</span>
+                </div>
+              </label>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="status-pill font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full">In progress</span>
+                <a href="../reminders/Reminders.html" class="font-label text-label-md text-secondary-text hover:underline">Set reminder</a>
+              </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="action-row p-md lg:px-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" data-status="open">
+              <label class="flex items-start gap-sm cursor-pointer">
+                <input type="checkbox" onchange="toggleRowStatus(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div class="flex flex-col gap-xs">
+                  <span class="action-title font-label text-label-lg text-on-surface">Verify Sapphire Rewards Card credit limit on bureau report</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Credit Report · Target date: 05 Jan 2027</span>
+                </div>
+              </label>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="status-pill font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full">In progress</span>
+                <a href="../report-issue-tracker/ReportIssueTracker.html" class="font-label text-label-md text-secondary-text hover:underline">Open tracker</a>
+              </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="action-row p-md lg:px-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" data-status="done">
+              <label class="flex items-start gap-sm cursor-pointer">
+                <input type="checkbox" checked onchange="toggleRowStatus(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div class="flex flex-col gap-xs">
+                  <span class="action-title font-label text-label-lg text-on-surface-variant line-through">Set up autopay for minimum payment across all 4 accounts</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Payment Habits · Completed 10 Dec 2026</span>
+                </div>
+              </label>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="status-pill font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full">Completed</span>
+              </div>
+            </div>
+
+            <!-- Row 5 -->
+            <div class="action-row p-md lg:px-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md" data-status="done">
+              <label class="flex items-start gap-sm cursor-pointer">
+                <input type="checkbox" checked onchange="toggleRowStatus(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div class="flex flex-col gap-xs">
+                  <span class="action-title font-label text-label-lg text-on-surface-variant line-through">Review hard enquiries recorded over the past 12 months</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Credit Enquiries · Completed 02 Dec 2026</span>
+                </div>
+              </label>
+              <div class="flex items-center gap-sm shrink-0">
+                <span class="status-pill font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full">Completed</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleAddForm() {
+      var form = document.getElementById('quick-add-form');
+      if (form) form.hidden = !form.hidden;
+    }
+
+    function addActionItem() {
+      var input = document.getElementById('new-action-title');
+      var cat = document.getElementById('new-action-category');
+      if (!input || !input.value.trim()) return;
+      var list = document.getElementById('action-list');
+      var row = document.createElement('div');
+      row.className = 'action-row p-md lg:px-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md';
+      row.setAttribute('data-status', 'open');
+      row.innerHTML = '<label class="flex items-start gap-sm cursor-pointer">' +
+        '<input type="checkbox" onchange="toggleRowStatus(this)" class="mt-1 rounded border-outline text-primary focus:ring-primary">' +
+        '<div class="flex flex-col gap-xs">' +
+        '<span class="action-title font-label text-label-lg text-on-surface"></span>' +
+        '<span class="font-body text-body-sm text-on-surface-variant">' + cat.value + ' · Added today</span>' +
+        '</div></label>' +
+        '<div class="flex items-center gap-sm shrink-0">' +
+        '<span class="status-pill font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full">In progress</span>' +
+        '</div>';
+      row.querySelector('.action-title').textContent = input.value.trim();
+      list.insertBefore(row, list.firstChild);
+      input.value = '';
+      toggleAddForm();
+      recalcCounts();
+    }
+
+    function toggleRowStatus(checkbox) {
+      var row = checkbox.closest('.action-row');
+      var title = row.querySelector('.action-title');
+      var pill = row.querySelector('.status-pill');
+      if (checkbox.checked) {
+        row.setAttribute('data-status', 'done');
+        title.className = 'action-title font-label text-label-lg text-on-surface-variant line-through';
+        pill.className = 'status-pill font-label text-label-md bg-success-container text-on-success-container px-sm py-xs rounded-full';
+        pill.textContent = 'Completed';
+      } else {
+        row.setAttribute('data-status', 'open');
+        title.className = 'action-title font-label text-label-lg text-on-surface';
+        pill.className = 'status-pill font-label text-label-md bg-warning-container text-on-warning-container px-sm py-xs rounded-full';
+        pill.textContent = 'In progress';
+      }
+      recalcCounts();
+    }
+
+    function recalcCounts() {
+      var rows = document.querySelectorAll('.action-row');
+      var open = 0, done = 0;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].getAttribute('data-status') === 'done') done++;
+        else open++;
+      }
+      document.getElementById('kpi-open').textContent = open;
+      document.getElementById('kpi-done').textContent = done;
+    }
+
+    function filterActions(mode, btn) {
+      var tabs = document.querySelectorAll('.filter-tab');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].className = 'filter-tab px-md py-xs rounded bg-background text-on-surface-variant hover:text-on-surface font-label text-label-md';
+      }
+      btn.className = 'filter-tab px-md py-xs rounded bg-primary text-on-primary font-label text-label-md';
+      var rows = document.querySelectorAll('.action-row');
+      for (var j = 0; j < rows.length; j++) {
+        var st = rows[j].getAttribute('data-status');
+        rows[j].hidden = !(mode === 'all' || st === mode);
+      }
+    }
+  </script>
+
+
+</body></html>

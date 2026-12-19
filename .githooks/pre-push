@@ -1,0 +1,4 @@
+#!/bin/sh
+# GENERATED - edit rules/ then run guard sync | sha256:ab90ac2e45b4d13e
+set -e
+exec node "M:/Durvesh Developments/CreditCompass/creditcompass/.guardrails/toolkit/src/git-hooks-runner.mjs" pre-push "$@"

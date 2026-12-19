@@ -1,0 +1,18 @@
+{
+  "_generated": "GENERATED - edit rules/ then run guard sync | sha256:58e62ce0f04f8e36",
+  "guardrails-pretool": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"M:\\Durvesh Developments\\CreditCompass\\creditcompass\\.guardrails\\toolkit\\bin\\hook.mjs\" --agent antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

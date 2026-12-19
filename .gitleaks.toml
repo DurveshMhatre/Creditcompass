@@ -1,0 +1,13 @@
+title = "CreditCompass gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude gitignored build outputs and synthetic guardrails red-team fixtures"
+paths = [
+  '''node_modules/''',
+  '''\.next/''',
+  '''dist/''',
+  '''\.guardrails/toolkit/redteam/corpus\.json$''',
+]

@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Credit Coach — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142B4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#142B4A',
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'secondary-text': '#006A66',
+        'secondary-container': '#DDF5EF',
+        'on-secondary-container': '#003735',
+        'accent': '#DDF5EF',
+        'on-accent': '#0A1F1C',
+        'background': '#F6F8FB',
+        'on-background': '#182638',
+        'surface': '#FFFFFF',
+        'on-surface': '#182638',
+        'surface-container-low': '#EFF1F4',
+        'surface-container': '#E5EAF0',
+        'on-surface-variant': '#5E6C7F',
+        'border': '#E5EAF0',
+        'outline': '#8E9194',
+        'success': '#159B70',
+        'on-success': '#222222',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#222222',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#650713',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-surface border-r border-border min-h-[1024px] justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+          </div>
+          <span class="font-headline text-headline-sm text-primary">CreditPath</span>
+        </div>
+        <nav aria-label="Main navigation" class="p-md flex flex-col gap-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Overview</span></a>
+          <a href="../credit-health-details/CreditHealthDetails.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitor_heart</span><span>Credit Health</span></a>
+          <a href="../credit-accounts/CreditAccounts.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span><span>Credit Accounts</span></a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span><span>Recommendations</span></a>
+          <a href="../action-tracker/ActionTracker.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span><span>Action Tracker</span></a>
+          <a href="../credit-report/CreditReport.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span><span>Credit Report</span></a>
+          <a href="../reminders/Reminders.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span><span>Reminders</span></a>
+          <a href="../credit-academy/CreditAcademy.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span><span>Credit Academy</span></a>
+          <a href="../ai-credit-coach/AICreditCoach.html" aria-current="page" class="flex items-center gap-sm px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span><span>AI Credit Coach</span></a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <a href="../help-support/HelpSupport.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span><span>Help Centre</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-sm px-md py-sm rounded text-on-surface-variant hover:bg-background hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span>Settings</span></a>
+        <div class="mt-xs pt-sm border-t border-border flex items-center gap-sm px-sm py-xs">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-label text-label-md">AM</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-on-surface truncate">Alex Morgan</span>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">Personal Plan</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-border px-md lg:px-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm min-w-0">
+          <button type="button" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-border bg-surface text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-label text-label-md text-on-surface-variant">
+            <a href="../overview-dashboard/OverviewDashboard.html" class="hover:text-on-surface">Overview</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span class="text-on-surface">AI Credit Coach</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-sm lg:gap-md">
+          <a href="../notifications/Notifications.html" aria-label="Notifications (2 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface border border-border text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></span>
+          </a>
+          <a href="../user-profile/UserProfile.html" aria-label="User account menu" class="inline-flex items-center gap-sm pl-xs pr-sm py-xs rounded-full border border-border bg-surface hover:bg-background transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md">AM</span>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Alex Morgan</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-md lg:p-xl max-w-[1280px] w-full mx-auto flex flex-col gap-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div>
+            <div class="flex flex-wrap items-center gap-sm mb-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">AI Credit Coach</h1>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Educational guidance</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">Ask questions about your illustrative credit profile, utilisation, and healthy habits.</p>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="bg-surface border border-border rounded-lg px-md py-sm flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[18px] text-secondary-text shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-sm text-on-surface-variant">AI Credit Coach provides educational explanations using your illustrative sample data (Alex Morgan, score 742). It is not regulated financial advice and cannot guarantee score changes.</p>
+        </div>
+
+        <!-- Chat Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-lg items-start">
+          <!-- Suggested Topics -->
+          <aside class="bg-surface border border-border rounded-lg p-md flex flex-col gap-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Suggested topics</h2>
+            <button type="button" onclick="askPreset(&#39;Why is my credit utilisation at 32%?&#39;)" class="text-left p-sm rounded border border-border bg-background hover:border-secondary font-body text-body-sm text-on-surface transition-colors duration-state-change">Why is my credit utilisation at 32%?</button>
+            <button type="button" onclick="askPreset(&#39;How do statement closing dates work?&#39;)" class="text-left p-sm rounded border border-border bg-background hover:border-secondary font-body text-body-sm text-on-surface transition-colors duration-state-change">How do statement closing dates work?</button>
+            <button type="button" onclick="askPreset(&#39;Should I close an older credit card?&#39;)" class="text-left p-sm rounded border border-border bg-background hover:border-secondary font-body text-body-sm text-on-surface transition-colors duration-state-change">Should I close an older credit card?</button>
+          </aside>
+
+          <!-- Conversation Panel -->
+          <section class="lg:col-span-3 bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
+            <div id="chat-thread" class="p-lg flex flex-col gap-md min-h-[380px]">
+              <!-- User Message -->
+              <div class="flex justify-end">
+                <div class="max-w-prose bg-primary text-on-primary rounded-lg px-md py-sm font-body text-body-md">
+                  How can I lower my credit utilisation from 32% before my next statement?
+                </div>
+              </div>
+
+              <!-- Coach Message -->
+              <div class="flex items-start gap-sm">
+                <div class="w-8 h-8 rounded-full bg-secondary-container text-secondary-text flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+                </div>
+                <div class="max-w-prose bg-background border border-border rounded-lg p-md flex flex-col gap-xs">
+                  <span class="font-label text-label-md text-secondary-text">CreditPath Coach</span>
+                  <p class="font-body text-body-md text-on-surface text-pretty">
+                    In your sample profile, your overall revolving utilisation is 32% ($3,840 across $12,000 in total limits), driven mainly by your Sapphire Rewards Card at 36% ($2,880 / $8,000).
+                  </p>
+                  <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                    Paying $480 before your 28 Dec statement closing date would bring that card to 30% and your overall utilisation to 28%. Keeping utilisation below 30% is a common educational benchmark, though score outcomes always depend on your full bureau report.
+                  </p>
+                  <div class="pt-xs">
+                    <a href="../recommendation-details/RecommendationDetails.html" class="font-label text-label-md text-secondary-text hover:underline">View step-by-step recommendation</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <form onsubmit="sendCoachMessage(event)" class="p-md border-t border-border bg-background flex items-center gap-sm">
+              <label for="coach-input" class="sr-only">Ask AI Credit Coach</label>
+              <input id="coach-input" type="text" placeholder="Ask a question about credit habits or your sample report..." class="flex-1 rounded border-border bg-surface font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+              <button type="submit" class="inline-flex items-center gap-xs px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">
+                <span>Send</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    function askPreset(text) {
+      var input = document.getElementById('coach-input');
+      if (input) {
+        input.value = text;
+        sendCoachMessage(new Event('submit'));
+      }
+    }
+    function sendCoachMessage(e) {
+      if (e) e.preventDefault();
+      var input = document.getElementById('coach-input');
+      var thread = document.getElementById('chat-thread');
+      if (!input || !thread || !input.value.trim()) return;
+      var q = input.value.trim();
+      input.value = '';
+      var userWrap = document.createElement('div');
+      userWrap.className = 'flex justify-end';
+      userWrap.innerHTML = '<div class="max-w-prose bg-primary text-on-primary rounded-lg px-md py-sm font-body text-body-md"></div>';
+      userWrap.firstChild.textContent = q;
+      thread.appendChild(userWrap);
+
+      var replyWrap = document.createElement('div');
+      replyWrap.className = 'flex items-start gap-sm';
+      replyWrap.innerHTML = '<div class="w-8 h-8 rounded-full bg-secondary-container text-secondary-text flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span></div>' +
+        '<div class="max-w-prose bg-background border border-border rounded-lg p-md flex flex-col gap-xs">' +
+        '<span class="font-label text-label-md text-secondary-text">CreditPath Coach</span>' +
+        '<p class="font-body text-body-md text-on-surface text-pretty">Great question. Consistent on-time payments (currently 96% in your sample profile) and keeping revolving balances below 30% of your limit are two foundational habits you can explore further in Credit Academy.</p>' +
+        '</div>';
+      thread.appendChild(replyWrap);
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10. Home Dashboard — CreditPath</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'secondary': '#16A6A1',
+        'on-secondary': '#00201F',
+        'teal-text': '#006A66',
+        'accent': '#DDF5EF',
+        'on-accent': '#003735',
+        'secondary-text': '#697789',
+        'border': '#E5EAF0',
+        'success': '#159B70',
+        'on-success': '#002115',
+        'success-container': '#DDF5EF',
+        'on-success-container': '#003826',
+        'warning': '#E8A23B',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFEEDD',
+        'on-warning-container': '#462B00',
+        'danger': '#DC6262',
+        'on-danger': '#410006',
+        'danger-text': '#A5393B',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#410006',
+        'primary-10': '#021C3A',
+        'primary-20': '#1B3150',
+        'primary-90': '#D5E3FF',
+        'primary-95': '#EBF1FF',
+        'neutral-95': '#E9F1FF',
+        'light-primary': '#142B4A',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#182638',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#182638',
+        'light-surface-variant': '#F6F8FB',
+        'light-on-surface-variant': '#526071',
+        'light-outline': '#697789',
+        'light-outline-variant': '#E5EAF0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[430px] mx-auto bg-light-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md bg-light-background">
+      <div class="flex flex-col">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Friday, Dec 18</span>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Good morning, Alex.</h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../23-notifications/Notifications.html" aria-label="Notifications (3 unread)" class="relative w-11 h-11 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-variant">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-secondary"></span>
+        </a>
+        <a href="../28-profile/Profile.html" aria-label="Alex Morgan profile" class="w-11 h-11 rounded-full overflow-hidden border border-light-outline-variant shrink-0">
+          <img src="images/image_1.png" alt="Alex Morgan" class="w-full h-full object-cover">
+        </a>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main class="flex-1 px-page-margin pb-24 flex flex-col gap-gutter-lg">
+      <!-- Main Credit Score Card -->
+      <section class="rounded-xl bg-light-primary text-light-on-primary p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary-90">Credit Score</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-20 text-primary-95 font-label text-label-sm">Illustrative data</span>
+        </div>
+
+        <div class="flex items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-baseline gap-gutter-sm">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg tabular-nums">742</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Good</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm text-primary-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-accent tabular-nums">+14 pts</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">from 728 last month</span>
+            </div>
+          </div>
+
+          <!-- Score Trend Mini-Chart -->
+          <div class="w-28 h-14 shrink-0" aria-label="6-month upward score trend">
+            <svg viewBox="0 0 112 56" class="w-full h-full overflow-visible">
+              <path d="M4 44 L24 40 L44 36 L64 31 L84 22 L106 12" fill="none" stroke="#16A6A1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="106" cy="12" r="4" fill="#DDF5EF"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <a href="../11-credit-health/CreditHealth.html" class="min-h-[44px] w-full rounded-md bg-light-surface text-light-primary font-label text-label-md inline-flex items-center justify-center gap-gutter-xs hover:bg-primary-95 transition-colors duration-state-change">
+          <span data-design-text-token="label-md">View Credit Health</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+
+      <!-- 4 Key Metrics Grid -->
+      <section class="grid grid-cols-2 gap-gutter-md" aria-label="Key credit metrics">
+        <a href="../11-credit-health/CreditHealth.html" class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Credit utilisation</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">32%</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container bg-warning-container self-start px-gutter-sm py-0.5 rounded-full">Aim under 30%</span>
+        </a>
+
+        <a href="../11-credit-health/CreditHealth.html" class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Payment history</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">96%</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container bg-success-container self-start px-gutter-sm py-0.5 rounded-full">Strong streak</span>
+        </a>
+
+        <a href="../13-credit-accounts/CreditAccounts.html" class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Active accounts</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">4</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-teal-text">View accounts</span>
+        </a>
+
+        <a href="../19-credit-report/CreditReport.html" class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Recent enquiries</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">2</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Last 12 months</span>
+        </a>
+      </section>
+
+      <!-- Top Improvement Recommendation -->
+      <section class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-accent text-on-accent font-label text-label-sm">Top recommendation</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">~10 min</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Bring card utilisation below 30%</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Paying $240 across your cards before statement closing lowers your 32% ratio into the healthy range.</p>
+        </div>
+        <a href="../17-recommendation-details/RecommendationDetails.html" class="min-h-[44px] rounded-md bg-accent text-on-accent font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+          <span data-design-text-token="label-md">Review action steps</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+
+      <!-- Upcoming Reminders -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Upcoming reminders</h2>
+          <a href="../21-reminders/Reminders.html" data-design-text-token="label-md" class="font-label text-label-md text-teal-text">See all</a>
+        </div>
+        <a href="../21-reminders/Reminders.html" class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event</span>
+            </div>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sapphire Rewards payment</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Due Dec 21 • $165.00</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Recent activity</h2>
+        <div class="rounded-lg bg-light-surface border border-light-outline-variant divide-y divide-light-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-success text-[20px]" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface font-semibold">On-time payment recorded</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Emerald Everyday • Dec 12</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-teal-text tabular-nums">+14 pts</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-teal-text text-[20px]" aria-hidden="true">description</span>
+              <div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface font-semibold">Monthly report refreshed</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Illustrative sample • Dec 10</p>
+              </div>
+            </div>
+            <a href="../19-credit-report/CreditReport.html" data-design-text-token="label-sm" class="font-label text-label-sm text-teal-text">View</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Educational Article -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Credit Academy</h2>
+          <a href="../26-credit-academy/CreditAcademy.html" data-design-text-token="label-md" class="font-label text-label-md text-teal-text">Browse</a>
+        </div>
+        <a href="../27-article-details/ArticleDetails.html" class="rounded-lg bg-light-surface border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-teal-text">Credit utilisation</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Why the 30% utilisation rule matters</h3>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">4 min read</span>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[20px]" aria-hidden="true">menu_book</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-light-surface border-t border-light-outline-variant px-gutter-sm py-gutter-xs z-30">
+      <div class="grid grid-cols-5 gap-gutter-xs">
+        <a href="../10-home-dashboard/HomeDashboard.html" aria-current="page" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full bg-accent text-on-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../11-credit-health/CreditHealth.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Health</span>
+        </a>
+        <a href="../18-action-tracker/ActionTracker.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Actions</span>
+        </a>
+        <a href="../24-ai-coach-home/AiCoachHome.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Coach</span>
+        </a>
+        <a href="../28-profile/Profile.html" class="flex flex-col items-center justify-center py-gutter-xs gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+          <span class="px-gutter-md py-1 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>
