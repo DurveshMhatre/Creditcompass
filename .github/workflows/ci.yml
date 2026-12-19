@@ -81,13 +81,19 @@ jobs:
       - name: Build domain, contracts, and API
         run: pnpm --filter @creditcompass/api... run build
 
-      - name: Apply migration, restricted role, and RLS policy
+      - name: Apply migrations, restricted role, and RLS policies
         env:
           PGPASSWORD: ci_local_only_password
         run: |
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0000_rls_probe_notes.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0001_user_profiles.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0002_onboarding.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0003_scores_and_issues.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE creditcompass_app WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS PASSWORD 'ci_app_local_only'; GRANT USAGE ON SCHEMA public TO creditcompass_app; GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rls_probe_notes TO creditcompass_app;"
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/001_rls_probe_notes.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/002_user_profiles_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/003_onboarding_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/004_scores_and_issues_rls.sql
 
       - name: Run User A vs User B RLS isolation tests
         env:
@@ -152,4 +158,3 @@ jobs:
         uses: semgrep/semgrep-action@v1
         with:
           config: p/typescript
-          generateSarif: false
