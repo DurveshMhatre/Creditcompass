@@ -1,11 +1,11 @@
 ---
-name: "CreditPath Design System"
-description: "Trustworthy, calm, and data-clear fintech design system for CreditPath personal credit health and improvement platform."
+name: "CreditCompass Design System"
+description: "Trustworthy, calm, and data-clear fintech design system for CreditCompass personal credit health and improvement platform."
 ---
 
 ## Overview
 
-CreditPath is an educational personal credit health and improvement platform designed for young professionals, salaried individuals, and first-time credit builders. The interface embodies a **Corporate / Modern Fintech** aesthetic: calm, authoritative, and transparent without visual noise. Deep navy anchors primary navigation and key brand moments, crisp white cards sit on a cool slate-tinted canvas with subtle hairline borders, and teal and soft mint highlight positive momentum and educational guidance.
+CreditCompass is an educational personal credit health and improvement platform designed for young professionals, salaried individuals, and first-time credit builders. The interface embodies a **Corporate / Modern Fintech** aesthetic: calm, authoritative, and transparent without visual noise. Deep navy anchors primary navigation and key brand moments, crisp white cards sit on a cool slate-tinted canvas with subtle hairline borders, and teal and soft mint highlight positive momentum and educational guidance.
 
 ## Colors
 
@@ -49,7 +49,7 @@ colors:
 
 ## Typography
 
-CreditPath uses **Inter** across all display, headline, body, and label roles for crisp legibility at dense financial data scales, paired with **Spline Sans Mono** for account numbers, reference codes, and tabular technical identifiers. All numeric metrics, percentages, currency amounts, and dates use `tabular-nums` so columns align vertically.
+CreditCompass uses **Inter** across all display, headline, body, and label roles for crisp legibility at dense financial data scales, paired with **Spline Sans Mono** for account numbers, reference codes, and tabular technical identifiers. All numeric metrics, percentages, currency amounts, and dates use `tabular-nums` so columns align vertically.
 
 ```yaml
 typography:
@@ -154,7 +154,7 @@ spacing:
 
 ## Elevation & Depth
 
-CreditPath uses **Low-Contrast Outlines** rather than heavy drop shadows. Cards and panels sit on `#FFFFFF` (`surface`) against the `#F6F8FB` (`background`) canvas, separated by `1px solid #E5EAF0` (`border`) hairlines. Interactive cards may use a subtle `shadow-sm` on hover, and modal dialogs or dropdown menus use a crisp `1px` border with a soft ambient shadow. Glassmorphism, `backdrop-blur`, neon glows, and heavy drop shadows are strictly avoided.
+CreditCompass uses **Low-Contrast Outlines** rather than heavy drop shadows. Cards and panels sit on `#FFFFFF` (`surface`) against the `#F6F8FB` (`background`) canvas, separated by `1px solid #E5EAF0` (`border`) hairlines. Interactive cards may use a subtle `shadow-sm` on hover, and modal dialogs or dropdown menus use a crisp `1px` border with a soft ambient shadow. Glassmorphism, `backdrop-blur`, neon glows, and heavy drop shadows are strictly avoided.
 
 ## Shapes
 
@@ -193,8 +193,8 @@ motion:
 ## Voice & Content Strategy
 
 - **Tone:** Clear, encouraging, transparent, and educational. Never alarmist, never salesy, and never making guarantees about credit score outcomes.
-- **Capitalisation:** Sentence case for headings, buttons, navigation items, and labels; title case only for proper nouns (CreditPath, Credit Academy, AI Credit Coach).
-- **Disclaimers:** All sample data is explicitly labelled as **Illustrative sample data**. CreditPath never claims to be a credit bureau, guarantee a specific score increase, or directly alter bureau records.
+- **Capitalisation:** Sentence case for headings, buttons, navigation items, and labels; title case only for proper nouns (CreditCompass, Credit Academy, AI Credit Coach).
+- **Disclaimers:** All sample data is explicitly labelled as **Illustrative sample data**. CreditCompass never claims to be a credit bureau, guarantee a specific score increase, or directly alter bureau records.
 - **Numbers & Dates:** Scores are whole integers (`742`), percentages have no decimals (`32%`, `96%`), currency uses `$` with commas (`$3,840`), and dates use `DD MMM YYYY` (`18 Dec 2026`).
 
 ## Components

@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createApiClient } from '@creditcompass/api-client';
+import { createWebApiClient } from '@/lib/api';
+import { getSafeInternalPath } from '@/lib/safe-route';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000';
 
 /**
  * Automatic post-auth gate: sends new users to distraction-free `/onboarding`,
- * and returning users directly to `/dashboard`.
+ * and returning users to their validated `next` destination or `/dashboard`.
  */
 export default function PostAuthPage() {
   const router = useRouter();
@@ -18,9 +17,12 @@ export default function PostAuthPage() {
   useEffect(() => {
     let active = true;
     async function route() {
+      const requestedNext = getSafeInternalPath(new URLSearchParams(window.location.search).get('next'));
+      const destination = requestedNext ?? '/dashboard';
+
       const supabase = getSupabaseBrowserClient();
       if (!supabase) {
-        router.replace('/dashboard');
+        router.replace(destination);
         return;
       }
 
@@ -31,9 +33,7 @@ export default function PostAuthPage() {
         return;
       }
 
-      const client = createApiClient({
-        baseUrl: API_BASE_URL,
-        timeoutMs: 10_000,
+      const client = createWebApiClient({
         getAccessToken: () => session.access_token,
       });
 
@@ -44,11 +44,11 @@ export default function PostAuthPage() {
             : undefined;
         const profile = await client.bootstrapProfile(fullName ? { displayName: fullName } : undefined);
         if (!active) return;
-        router.replace(profile.onboardingCompletedAt ? '/dashboard' : '/onboarding');
+        router.replace(profile.onboardingCompletedAt ? destination : '/onboarding');
       } catch {
         if (!active) return;
         setStatus('Redirecting to dashboard…');
-        router.replace('/dashboard');
+        router.replace(destination);
       }
     }
     void route();

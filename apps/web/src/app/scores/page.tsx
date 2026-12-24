@@ -2,23 +2,32 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ApiClientError, createApiClient } from '@creditcompass/api-client';
 import type { CreditScoreEntryDto } from '@creditcompass/contracts';
 import { SCORE_RANGE, formatIndianDate } from '@creditcompass/domain';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
 import { AppShell } from '@/components/AppShell';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import {
+  Icon,
+  PageSection,
+  SkeletonBlock,
+  stitchAlertError,
+  stitchAlertSuccess,
+  stitchBtnPrimary,
+  stitchBtnSecondary,
+  stitchChipPrimary,
+  stitchInput,
+  stitchLabel,
+} from '@/components/StitchUI';
+import { createWebApiClient, getWebApiErrorMessage } from '@/lib/api';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000';
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-const inputStyle = {
-  width: '100%',
-  boxSizing: 'border-box' as const,
-  padding: `${spacing.sm}px 12px`,
-  borderRadius: radius.sm,
-  border: `1px solid ${colors.surface.border}`,
-  fontSize: 14,
-};
+function dateInputToIso(value: string): string | null {
+  const trimmed = value.trim();
+  if (!DATE_PATTERN.test(trimmed)) return null;
+  const parsed = new Date(`${trimmed}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString();
+}
 
 export default function ScoresPage() {
   const [items, setItems] = useState<CreditScoreEntryDto[]>([]);
@@ -28,18 +37,16 @@ export default function ScoresPage() {
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editScore, setEditScore] = useState('');
+  const [editProvider, setEditProvider] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editNote, setEditNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const client = createApiClient({
-    baseUrl: API_BASE_URL,
-    timeoutMs: 10_000,
-    getAccessToken: async () => {
-      const supabase = getSupabaseBrowserClient();
-      const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
-      return data.session?.access_token ?? null;
-    },
-  });
+  const client = createWebApiClient();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -47,7 +54,7 @@ export default function ScoresPage() {
     try {
       setItems(await client.listCreditScores());
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load scores.');
+      setError(getWebApiErrorMessage(err, 'Unable to load scores.'));
     } finally {
       setLoading(false);
     }
@@ -66,13 +73,22 @@ export default function ScoresPage() {
       setError(`Score must be an integer between ${SCORE_RANGE.min} and ${SCORE_RANGE.max}.`);
       return;
     }
+    const recordedAt = dateInputToIso(date);
+    if (!recordedAt) {
+      setError('Enter a valid score date as YYYY-MM-DD.');
+      return;
+    }
+    if (!provider.trim()) {
+      setError('Enter a provider or source label.');
+      return;
+    }
 
     setSaving(true);
     try {
       await client.createCreditScore({
         score: num,
         provider: provider.trim(),
-        recordedAt: new Date(`${date}T00:00:00.000Z`).toISOString(),
+        recordedAt,
         note: note.trim() || undefined,
       });
       setScore('');
@@ -80,20 +96,78 @@ export default function ScoresPage() {
       setMessage('Score entry saved (marked User-Provided).');
       await load();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to save score.');
+      setError(getWebApiErrorMessage(err, 'Unable to save score.'));
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm('Delete this score entry from your history?')) return;
+  function startEdit(item: CreditScoreEntryDto) {
     setError(null);
+    setMessage(null);
+    setEditingId(item.id);
+    setEditScore(String(item.score));
+    setEditProvider(item.provider);
+    setEditDate(item.recordedAt.slice(0, 10));
+    setEditNote(item.note ?? '');
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setError(null);
+  }
+
+  async function saveEdit(item: CreditScoreEntryDto, e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    const num = Number(editScore);
+    if (!Number.isInteger(num) || num < SCORE_RANGE.min || num > SCORE_RANGE.max) {
+      setError(`Score must be an integer between ${SCORE_RANGE.min} and ${SCORE_RANGE.max}.`);
+      return;
+    }
+    const recordedAt = dateInputToIso(editDate);
+    if (!recordedAt) {
+      setError('Enter a valid score date as YYYY-MM-DD.');
+      return;
+    }
+    if (!editProvider.trim()) {
+      setError('Enter a provider or source label.');
+      return;
+    }
+
+    setBusyId(item.id);
     try {
-      await client.deleteCreditScore(id);
+      await client.updateCreditScore(item.id, {
+        score: num,
+        provider: editProvider.trim(),
+        recordedAt,
+        note: editNote.trim() ? editNote.trim() : null,
+        expectedVersion: item.version,
+      });
+      setEditingId(null);
+      setMessage('Score entry updated.');
       await load();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to delete entry.');
+      setError(getWebApiErrorMessage(err, 'Unable to update score.'));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDelete(item: CreditScoreEntryDto) {
+    if (!window.confirm('Delete this score entry from your history?')) return;
+    setError(null);
+    setMessage(null);
+    setBusyId(item.id);
+    try {
+      await client.deleteCreditScore(item.id);
+      if (editingId === item.id) setEditingId(null);
+      await load();
+    } catch (err) {
+      setError(getWebApiErrorMessage(err, 'Unable to delete entry.'));
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -107,184 +181,247 @@ export default function ScoresPage() {
       title="Credit Score Tracker"
       subtitle={`India scale ${SCORE_RANGE.min}–${SCORE_RANGE.max} · Source-labelled history`}
     >
-      <div style={{ display: 'grid', gap: spacing.md }}>
-        <section
-          style={{
-            backgroundColor: colors.surface.card,
-            border: `1px solid ${colors.surface.border}`,
-            borderRadius: radius.lg,
-            padding: spacing.lg,
-          }}
+      <div className="flex flex-col gap-lg">
+        <PageSection
+          title="Latest recorded score"
+          subtitle="Scores are self-reported unless clearly marked as bureau-provided. CreditCompass does not pull bureau data."
         >
           {latest ? (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm }}>
-                <div style={{ fontSize: 44, fontWeight: 800, color: colors.navy[900] }}>
+            <div className="flex flex-col gap-sm">
+              <div className="flex flex-wrap items-center justify-between gap-sm">
+                <p className="font-headline text-display-lg-mobile text-primary tabular-nums">
                   {latest.score}{' '}
-                  <span style={{ fontSize: 15, fontWeight: 500, color: colors.text.muted }}>/ {SCORE_RANGE.max}</span>
-                </div>
-                <span
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: radius.full,
-                    backgroundColor: colors.teal[100],
-                    color: colors.teal[600],
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  User-Provided · {latest.provider}
+                  <span className="font-body text-body-md text-on-surface-variant">/ {SCORE_RANGE.max}</span>
+                </p>
+                <span className={stitchChipPrimary}>
+                  <Icon name="verified" className="text-[16px]" />
+                  {latest.isOfficialBureauScore ? 'Bureau-provided' : 'User-Provided'} · {latest.provider}
                 </span>
               </div>
-              <div
-                style={{
-                  marginTop: spacing.sm,
-                  height: 10,
-                  borderRadius: radius.full,
-                  backgroundColor: colors.surface.border,
-                  overflow: 'hidden',
-                }}
-              >
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-container" aria-hidden="true">
                 <div
-                  style={{
-                    width: `${pct}%`,
-                    height: '100%',
-                    background: `linear-gradient(90deg, ${colors.teal[600]}, ${colors.teal[400]})`,
-                  }}
+                  className="h-full rounded-full bg-secondary"
+                  style={{ width: `${pct}%` }}
                 />
               </div>
-              <p style={{ color: colors.text.secondary, fontSize: 13, margin: `${spacing.sm}px 0 0` }}>
+              <p className="font-body text-body-sm text-on-surface-variant">
                 Recorded {formatIndianDate(latest.recordedAt)} · <em>Not officially verified by CreditCompass</em>
               </p>
             </div>
           ) : (
-            <p style={{ color: colors.text.muted, margin: 0 }}>
+            <p className="font-body text-body-md text-on-surface-variant">
               No credit score added yet. Add a score you checked elsewhere to track changes over time.
             </p>
           )}
-        </section>
+        </PageSection>
 
-      <section
-        style={{
-          backgroundColor: colors.surface.card,
-          border: `1px solid ${colors.surface.border}`,
-          borderRadius: radius.lg,
-          padding: spacing.lg,
-        }}
-      >
-        <h2 style={{ color: colors.navy[900], marginTop: 0 }}>Add Score Entry</h2>
-        <form onSubmit={(e) => void handleAdd(e)} style={{ display: 'grid', gap: spacing.sm }}>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            Score ({SCORE_RANGE.min}–{SCORE_RANGE.max})
-            <input
-              type="number"
-              min={SCORE_RANGE.min}
-              max={SCORE_RANGE.max}
-              value={score}
-              onChange={(e) => setScore(e.target.value)}
-              style={inputStyle}
-              required
-            />
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            Provider / source label
-            <input value={provider} onChange={(e) => setProvider(e.target.value)} style={inputStyle} required />
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            Score date
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={inputStyle} required />
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-            Note (optional)
-            <input value={note} onChange={(e) => setNote(e.target.value)} style={inputStyle} />
-          </label>
+        <PageSection title="Add score entry" subtitle="Log a score you checked with a bureau or provider.">
+          <form onSubmit={(e) => void handleAdd(e)} className="grid grid-cols-1 gap-md md:grid-cols-2">
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="score-value" className={stitchLabel}>
+                Score ({SCORE_RANGE.min}–{SCORE_RANGE.max})
+              </label>
+              <input
+                id="score-value"
+                type="number"
+                min={SCORE_RANGE.min}
+                max={SCORE_RANGE.max}
+                value={score}
+                onChange={(e) => setScore(e.target.value)}
+                className={stitchInput}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="score-provider" className={stitchLabel}>
+                Provider / source label
+              </label>
+              <input
+                id="score-provider"
+                value={provider}
+                onChange={(e) => setProvider(e.target.value)}
+                className={stitchInput}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="score-date" className={stitchLabel}>
+                Score date
+              </label>
+              <input
+                id="score-date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={stitchInput}
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="score-note" className={stitchLabel}>
+                Note (optional)
+              </label>
+              <input
+                id="score-note"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className={stitchInput}
+              />
+            </div>
 
-          {error && (
-            <p role="alert" style={{ color: colors.status.danger, fontSize: 13, margin: 0 }}>
-              {error}
-            </p>
-          )}
-          {message && (
-            <p role="status" style={{ color: colors.status.positive, fontSize: 13, margin: 0 }}>
-              {message}
-            </p>
-          )}
+            {error && (
+              <p role="alert" className={`${stitchAlertError} md:col-span-2`}>
+                {error}
+              </p>
+            )}
+            {message && (
+              <p role="status" className={`${stitchAlertSuccess} md:col-span-2`}>
+                {message}
+              </p>
+            )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            style={{
-              justifySelf: 'start',
-              padding: `${spacing.sm}px ${spacing.md}px`,
-              borderRadius: radius.sm,
-              border: 'none',
-              backgroundColor: colors.navy[900],
-              color: colors.text.inverse,
-              fontWeight: 600,
-              cursor: saving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {saving ? 'Saving…' : 'Save Score'}
-          </button>
-        </form>
-      </section>
+            <div className="md:col-span-2">
+              <button type="submit" disabled={saving} className={stitchBtnPrimary}>
+                <Icon name="add" className="text-[18px]" />
+                {saving ? 'Saving…' : 'Save Score'}
+              </button>
+            </div>
+          </form>
+        </PageSection>
 
-      <section
-        style={{
-          backgroundColor: colors.surface.card,
-          border: `1px solid ${colors.surface.border}`,
-          borderRadius: radius.lg,
-          padding: spacing.lg,
-        }}
-      >
-        <h2 style={{ color: colors.navy[900], marginTop: 0 }}>Score History</h2>
-        {loading ? (
-          <p style={{ color: colors.text.muted }}>Loading history…</p>
-        ) : items.length === 0 ? (
-          <p style={{ color: colors.text.muted }}>No history entries yet.</p>
-        ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: spacing.xs }}>
-            {items.map((item) => (
-              <li
-                key={item.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: spacing.sm,
-                  borderRadius: radius.sm,
-                  border: `1px solid ${colors.surface.border}`,
-                }}
-              >
-                <div>
-                  <strong style={{ color: colors.navy[900] }}>{item.score}</strong> ·{' '}
-                  <span style={{ color: colors.text.secondary, fontSize: 13 }}>
-                    {item.provider} ({item.source}) · {formatIndianDate(item.recordedAt)}
-                  </span>
-                  {item.note && (
-                    <div style={{ color: colors.text.muted, fontSize: 12 }}>{item.note}</div>
+        <PageSection title="Score history" subtitle="Edit or remove entries you previously recorded.">
+          {loading ? (
+            <div className="flex flex-col gap-sm" aria-busy="true" aria-label="Loading score history">
+              <SkeletonBlock className="h-16 w-full" />
+              <SkeletonBlock className="h-16 w-full" />
+              <SkeletonBlock className="h-16 w-full" />
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex flex-col items-center gap-sm rounded-lg border border-dashed border-border p-lg text-center">
+              <Icon name="trending_up" className="text-[26px] text-on-surface-variant" />
+              <p className="font-body text-body-md text-on-surface-variant">No history entries yet.</p>
+            </div>
+          ) : (
+            <ul className="flex list-none flex-col gap-sm p-0">
+              {items.map((item) => (
+                <li key={item.id} className="rounded-lg border border-border bg-surface p-md">
+                  {editingId === item.id ? (
+                    <form onSubmit={(e) => void saveEdit(item, e)} className="flex flex-col gap-md">
+                      <strong className="font-label text-label-lg text-on-surface">Edit score entry</strong>
+                      <div className="grid grid-cols-1 gap-md md:grid-cols-2">
+                        <div className="flex flex-col gap-xs">
+                          <label htmlFor={`edit-score-${item.id}`} className={stitchLabel}>
+                            Score ({SCORE_RANGE.min}–{SCORE_RANGE.max})
+                          </label>
+                          <input
+                            id={`edit-score-${item.id}`}
+                            type="number"
+                            min={SCORE_RANGE.min}
+                            max={SCORE_RANGE.max}
+                            value={editScore}
+                            onChange={(e) => setEditScore(e.target.value)}
+                            className={stitchInput}
+                            required
+                          />
+                        </div>
+                        <div className="flex flex-col gap-xs">
+                          <label htmlFor={`edit-provider-${item.id}`} className={stitchLabel}>
+                            Provider / source label
+                          </label>
+                          <input
+                            id={`edit-provider-${item.id}`}
+                            value={editProvider}
+                            onChange={(e) => setEditProvider(e.target.value)}
+                            className={stitchInput}
+                            required
+                          />
+                        </div>
+                        <div className="flex flex-col gap-xs">
+                          <label htmlFor={`edit-date-${item.id}`} className={stitchLabel}>
+                            Score date
+                          </label>
+                          <input
+                            id={`edit-date-${item.id}`}
+                            type="date"
+                            value={editDate}
+                            onChange={(e) => setEditDate(e.target.value)}
+                            className={stitchInput}
+                            required
+                          />
+                        </div>
+                        <div className="flex flex-col gap-xs">
+                          <label htmlFor={`edit-note-${item.id}`} className={stitchLabel}>
+                            Note (optional)
+                          </label>
+                          <input
+                            id={`edit-note-${item.id}`}
+                            value={editNote}
+                            onChange={(e) => setEditNote(e.target.value)}
+                            className={stitchInput}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-sm">
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={cancelEdit}
+                          className={stitchBtnSecondary}
+                        >
+                          Cancel
+                        </button>
+                        <button type="submit" disabled={busyId === item.id} className={stitchBtnPrimary}>
+                          {busyId === item.id ? 'Saving…' : 'Save Changes'}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-sm">
+                      <div className="min-w-0">
+                        <p className="font-label text-label-lg text-on-surface">
+                          <span className="tabular-nums">{item.score}</span> ·{' '}
+                          <span className="font-body text-body-sm text-on-surface-variant">
+                            {item.provider} ({item.source}) · {formatIndianDate(item.recordedAt)}
+                          </span>
+                        </p>
+                        {item.note && (
+                          <p className="mt-xs font-body text-body-sm text-on-surface-variant">{item.note}</p>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 gap-xs">
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() => startEdit(item)}
+                          className={`${stitchBtnSecondary} min-h-[36px] px-sm py-xs`}
+                        >
+                          <Icon name="edit" className="text-[16px]" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() => void handleDelete(item)}
+                          className="inline-flex min-h-[36px] items-center gap-xs rounded border border-border bg-surface px-sm py-xs font-label text-label-md text-on-danger-container hover:bg-danger-container disabled:opacity-60"
+                        >
+                          <Icon name="delete" className="text-[16px]" />
+                          {busyId === item.id ? '…' : 'Delete'}
+                        </button>
+                      </div>
+                    </div>
                   )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(item.id)}
-                  style={{
-                    color: colors.status.danger,
-                    border: `1px solid ${colors.surface.border}`,
-                    backgroundColor: colors.surface.card,
-                    borderRadius: radius.sm,
-                    padding: `${spacing.xs}px ${spacing.sm}px`,
-                    cursor: 'pointer',
-                    fontSize: 12,
-                  }}
-                >
-                  Delete
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                </li>
+              ))}
+            </ul>
+          )}
+        </PageSection>
+
+        <p className="font-body text-body-sm text-on-surface-variant">
+          Want to review your broader credit health?{' '}
+          <Link href="/health" className="text-secondary-text underline underline-offset-2 hover:text-primary">
+            Open Credit Health
+          </Link>
+        </p>
       </div>
     </AppShell>
   );

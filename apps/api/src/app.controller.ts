@@ -1,25 +1,42 @@
-import { Controller, Get, Inject, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Optional,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { FastifyReply } from 'fastify';
+import { z } from 'zod';
 import { PingResponseSchema, type PingResponse } from '@creditcompass/contracts';
 import { INDIA_DEFAULTS, SCORE_RANGE } from '@creditcompass/domain';
+import { AdminGuard } from './auth/admin.guard.js';
+import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 import { DatabaseService } from './db/database.service.js';
+import { MetricsService } from './common/metrics.service.js';
+
+const ClientErrorEventSchema = z.object({
+  source: z.enum(['web', 'mobile']),
+  eventCode: z.enum(['route_boundary', 'global_boundary', 'runtime', 'unhandled_rejection']),
+}).strict();
 
 @Controller()
 export class AppController {
-  constructor(@Inject(DatabaseService) private readonly database: DatabaseService) {}
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Optional() @Inject(MetricsService) private readonly metrics?: MetricsService,
+  ) {}
 
-  /**
-   * Process liveness probe — returns 200 if the NestJS process is running.
-   */
+  /** Process liveness: deliberately independent of DB, AI, and notification state. */
   @Get('healthz')
   health() {
     return { status: 'ok', service: 'creditcompass-api' };
   }
 
-  /**
-   * Database readiness probe — runs SELECT 1 under the restricted app role.
-   * Returns 503 when PostgreSQL is unavailable so orchestrators never see a false positive.
-   */
+  /** DB readiness only. AI/provider failures never make this probe unhealthy. */
   @Get('healthz/ready')
   async readiness(@Res() reply: FastifyReply) {
     const database = await this.database.checkReadiness();
@@ -51,5 +68,25 @@ export class AppController {
         timezone: INDIA_DEFAULTS.timezone,
       },
     });
+  }
+
+  /** Public, rate-limited intake accepts only fixed codes; it never receives error content. */
+  @Post('api/v1/client-errors')
+  reportClientError(@Body() body: unknown): { accepted: boolean } {
+    const parsed = ClientErrorEventSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        code: 'INVALID_CLIENT_ERROR_EVENT',
+        message: 'Client error event is invalid',
+      });
+    }
+    return { accepted: this.metrics?.recordClientError(parsed.data.source, parsed.data.eventCode) ?? false };
+  }
+
+  /** Operational counters are limited to verified administrators and contain no event payloads. */
+  @Get('api/v1/ops/observability')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  getObservabilitySummary() {
+    return this.metrics?.snapshot() ?? { status: 'unavailable' };
   }
 }

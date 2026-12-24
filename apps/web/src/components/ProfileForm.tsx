@@ -1,21 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ApiClientError, createApiClient } from '@creditcompass/api-client';
 import type { UserProfileDto } from '@creditcompass/contracts';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000';
-
-const inputStyle = {
-  width: '100%',
-  boxSizing: 'border-box' as const,
-  padding: `${spacing.sm}px 12px`,
-  borderRadius: radius.sm,
-  border: `1px solid ${colors.surface.border}`,
-  fontSize: 14,
-};
+import {
+  Icon,
+  SkeletonBlock,
+  stitchAlertError,
+  stitchAlertSuccess,
+  stitchBtnPrimary,
+  stitchBtnSecondary,
+  stitchInput,
+  stitchLabel,
+} from '@/components/StitchUI';
+import { createWebApiClient, getWebApiErrorMessage } from '@/lib/api';
 
 export function ProfileForm({ fallbackName }: { fallbackName?: string }) {
   const [profile, setProfile] = useState<UserProfileDto | null>(null);
@@ -26,15 +23,7 @@ export function ProfileForm({ fallbackName }: { fallbackName?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const client = createApiClient({
-    baseUrl: API_BASE_URL,
-    timeoutMs: 10_000,
-    getAccessToken: async () => {
-      const supabase = getSupabaseBrowserClient();
-      const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
-      return data.session?.access_token ?? null;
-    },
-  });
+  const client = createWebApiClient();
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -45,7 +34,7 @@ export function ProfileForm({ fallbackName }: { fallbackName?: string }) {
       setDisplayName(loaded.displayName);
       setPhone(loaded.phone ?? '');
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load profile.');
+      setError(getWebApiErrorMessage(err, 'Unable to load profile.'));
     } finally {
       setLoading(false);
     }
@@ -72,73 +61,93 @@ export function ProfileForm({ fallbackName }: { fallbackName?: string }) {
       setPhone(updated.phone ?? '');
       setMessage('Profile saved.');
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to save profile.');
+      setError(getWebApiErrorMessage(err, 'Unable to save profile.'));
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading) return <p style={{ color: colors.text.muted, fontSize: 14 }}>Loading profile…</p>;
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-sm" aria-busy="true" aria-label="Loading profile">
+        <SkeletonBlock className="h-10 w-full" />
+        <SkeletonBlock className="h-10 w-full" />
+        <SkeletonBlock className="h-10 w-40" />
+      </div>
+    );
+  }
 
   return (
-    <form onSubmit={(e) => void handleSave(e)} style={{ display: 'grid', gap: spacing.sm, marginTop: spacing.md }}>
-      <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-        Display name
-        <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} style={inputStyle} required />
-      </label>
+    <form onSubmit={(e) => void handleSave(e)} className="flex flex-col gap-md">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="profile-name" className={stitchLabel}>
+            Display name
+          </label>
+          <div className="relative flex items-center">
+            <Icon name="person" className="text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" />
+            <input
+              id="profile-name"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              required
+              className={`${stitchInput} pl-10`}
+            />
+          </div>
+        </div>
 
-      <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-        Indian mobile number (optional, e.g. +919876543210)
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+919876543210" style={inputStyle} />
-      </label>
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="profile-phone" className={stitchLabel}>
+            Indian mobile number (optional)
+          </label>
+          <div className="relative flex items-center">
+            <Icon name="call" className="text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" />
+            <input
+              id="profile-phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+919876543210"
+              className={`${stitchInput} pl-10`}
+            />
+          </div>
+        </div>
+      </div>
 
       {profile && (
-        <p style={{ color: colors.text.muted, fontSize: 13, margin: 0 }}>
-          Region: {profile.country} · Currency: {profile.currency} · Timezone: {profile.timezone} · Version:{' '}
-          {profile.version}
-        </p>
+        <div className="flex flex-wrap items-center gap-xs font-body text-body-sm text-on-surface-variant">
+          <span className="inline-flex items-center gap-xs rounded-full bg-surface-container px-sm py-xs">
+            Region: {profile.country}
+          </span>
+          <span className="inline-flex items-center gap-xs rounded-full bg-surface-container px-sm py-xs">
+            Currency: {profile.currency}
+          </span>
+          <span className="inline-flex items-center gap-xs rounded-full bg-surface-container px-sm py-xs">
+            Timezone: {profile.timezone}
+          </span>
+          <span className="inline-flex items-center gap-xs rounded-full bg-surface-container px-sm py-xs tabular-nums">
+            Version: {profile.version}
+          </span>
+        </div>
       )}
 
       {error && (
-        <p role="alert" style={{ color: colors.status.danger, fontSize: 13, margin: 0 }}>
+        <p role="alert" className={stitchAlertError}>
           {error}
         </p>
       )}
       {message && (
-        <p role="status" style={{ color: colors.status.positive, fontSize: 13, margin: 0 }}>
+        <p role="status" className={stitchAlertSuccess}>
           {message}
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: spacing.sm }}>
-        <button
-          type="submit"
-          disabled={saving || !profile}
-          style={{
-            padding: `${spacing.sm}px ${spacing.md}px`,
-            borderRadius: radius.sm,
-            border: 'none',
-            backgroundColor: colors.navy[900],
-            color: colors.text.inverse,
-            fontWeight: 600,
-            cursor: saving ? 'not-allowed' : 'pointer',
-          }}
-        >
+      <div className="flex flex-wrap gap-sm">
+        <button type="submit" disabled={saving || !profile} className={stitchBtnPrimary}>
+          <Icon name="save" className="text-[18px]" />
           {saving ? 'Saving…' : 'Save profile'}
         </button>
-        <button
-          type="button"
-          onClick={() => void loadProfile()}
-          style={{
-            padding: `${spacing.sm}px ${spacing.md}px`,
-            borderRadius: radius.sm,
-            border: `1px solid ${colors.surface.border}`,
-            backgroundColor: colors.surface.card,
-            color: colors.navy[900],
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
+        <button type="button" onClick={() => void loadProfile()} className={stitchBtnSecondary}>
+          <Icon name="refresh" className="text-[18px]" />
           Reload
         </button>
       </div>

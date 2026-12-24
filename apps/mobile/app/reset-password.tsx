@@ -1,8 +1,16 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Link } from 'expo-router';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  AuthLayout,
+  Button,
+  InlineAlert,
+  PasswordField,
+  StitchText,
+  SuccessState,
+} from '../src/components/stitch';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
+import { stitchColors } from '../src/theme/stitch';
 
 export default function ResetPasswordScreen() {
   const [password, setPassword] = useState('');
@@ -43,62 +51,50 @@ export default function ResetPasswordScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Reset password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="New password (min 8 chars)"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Confirm new password"
-          secureTextEntry
-          value={confirm}
-          onChangeText={setConfirm}
-        />
-        {error && <Text style={styles.error}>{error}</Text>}
-        {message && <Text style={styles.success}>{message}</Text>}
-        <Pressable style={styles.primaryBtn} disabled={loading} onPress={() => void handleUpdate()}>
-          <Text style={styles.primaryText}>{loading ? 'Updating…' : 'Update password'}</Text>
-        </Pressable>
-        <Link href="/sign-in" style={styles.link}>
-          Go to sign in
-        </Link>
-      </View>
-    </View>
+    <AuthLayout
+      title="Set a new password"
+      subtitle="Choose a strong password you haven’t used before."
+      showBack={false}
+      footer={
+        <View style={styles.footerRow}>
+          <Link href="/sign-in" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Go to sign in" hitSlop={8}>
+              <StitchText variant="labelMd" color={stitchColors.tealText}>
+                Go to sign in
+              </StitchText>
+            </Pressable>
+          </Link>
+        </View>
+      }
+    >
+      <PasswordField
+        label="New password"
+        placeholder="Minimum 8 characters"
+        autoComplete="new-password"
+        value={password}
+        onChangeText={setPassword}
+        editable={!loading}
+      />
+      <PasswordField
+        label="Confirm new password"
+        placeholder="Re-enter new password"
+        autoComplete="new-password"
+        value={confirm}
+        onChangeText={setConfirm}
+        editable={!loading}
+      />
+      {error ? <InlineAlert message={error} tone="danger" /> : null}
+      {message ? <SuccessState title="Password updated" message={message} inline /> : null}
+      <Button
+        label={loading ? 'Updating…' : 'Update password'}
+        onPress={() => void handleUpdate()}
+        loading={loading}
+        size="lg"
+      />
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface.light, padding: spacing.lg, justifyContent: 'center' },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: { color: colors.navy[900], fontSize: 22, fontWeight: '700' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-  },
-  error: { color: colors.status.danger, fontSize: 13 },
-  success: { color: colors.status.positive, fontSize: 13 },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
-  link: { color: colors.teal[600], fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

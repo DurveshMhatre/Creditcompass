@@ -1,0 +1,23 @@
+{
+  "id": "phase5-5-observability",
+  "intent": "Phase 5.5 Monitoring, Observability & Operational Reliability. Add privacy-safe request logging on top of the Phase 5.3 logger (method, route template, status, duration, request id; never tokens, prompts, bodies, PII, or financial values), in-process counters for AI success/failure/fallback latency and notification delivery backlog/heartbeat, and status/health additions that never expose infrastructure detail and never fail liveness when the AI provider is down. Add Web error boundaries (error.tsx, global-error.tsx, not-found.tsx) and an Android error boundary/not-found route with opt-in, privacy-safe reporting gated by env; no third-party error or analytics service is added without explicit cost approval. Document alert thresholds, log retention, and controlled failure drills (DB outage, AI timeout/outage, notification provider failure, worker restart) with the exact evidence produced. No new tables unless evidence requires them; no paid monitoring service; no sensitive analytics.",
+  "files": [
+    "apps/api/src/common/request-log.middleware.ts",
+    "apps/api/src/common/metrics.service.ts",
+    "apps/api/src/app.controller.ts",
+    "apps/api/src/app.module.ts",
+    "apps/api/src/config/env.ts",
+    "apps/api/.env.example",
+    "apps/api/src/modules/ai/routing/provider-router.service.ts",
+    "apps/api/src/notifications/notification-worker.service.ts",
+    "apps/api/test/observability.test.mjs",
+    "apps/web/src/app/error.tsx",
+    "apps/web/src/app/global-error.tsx",
+    "apps/web/src/app/not-found.tsx",
+    "apps/web/src/lib/report-error.ts",
+    "apps/mobile/app/_layout.tsx",
+    "apps/mobile/app/+not-found.tsx",
+    "apps/mobile/src/lib/report-error.ts",
+    "docs/phase-5/PHASE_5_5_OBSERVABILITY_RELIABILITY_REPORT.md"
+  ]
+}

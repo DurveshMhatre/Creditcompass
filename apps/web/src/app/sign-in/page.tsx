@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthShell } from '@/components/AuthShell';
+import { getSafeInternalPath } from '@/lib/safe-route';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 function GoogleIcon() {
@@ -24,6 +25,18 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nextPath, setNextPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setNextPath(getSafeInternalPath(params.get('next')));
+    const errorCode = params.get('error');
+    if (errorCode === 'auth_not_configured') {
+      setError('Supabase Auth is not configured yet.');
+    } else if (errorCode) {
+      setError('Sign-in could not be completed. Please try again.');
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -47,7 +60,8 @@ export default function SignInPage() {
         setError('Invalid email or password. Please try again.');
         return;
       }
-      router.push('/post-auth');
+      const destination = nextPath ? `/post-auth?next=${encodeURIComponent(nextPath)}` : '/post-auth';
+      router.push(destination);
       router.refresh();
     } catch {
       setError('Network error. Please check your connection and try again.');
@@ -64,9 +78,11 @@ export default function SignInPage() {
       return;
     }
     setLoading(true);
+    const redirectTo = new URL('/auth/callback', window.location.origin);
+    if (nextPath) redirectTo.searchParams.set('next', nextPath);
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: redirectTo.toString() },
     });
     if (oauthError) {
       setError('Unable to start Google sign-in. Please try again.');
@@ -81,7 +97,10 @@ export default function SignInPage() {
       footer={
         <>
           New to CreditCompass?{' '}
-          <Link href="/sign-up" className="font-label text-label-lg text-secondary-text hover:underline">
+          <Link
+            href={nextPath ? `/sign-up?next=${encodeURIComponent(nextPath)}` : '/sign-up'}
+            className="font-label text-label-lg text-secondary-text hover:underline"
+          >
             Create an account
           </Link>
         </>

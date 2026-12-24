@@ -1,0 +1,7 @@
+{
+  "id": "phase6-mobile-page-margin-relax",
+  "intent": "Relax Android screen left/right gutters from 10dp to 16dp for all screens",
+  "files": [
+    "apps/mobile/src/theme/stitch.ts"
+  ]
+}

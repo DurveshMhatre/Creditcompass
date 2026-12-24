@@ -16,8 +16,6 @@ export interface JwtVerificationOptions {
   readonly keyResolver?: JWTVerifyGetKey;
 }
 
-const ALLOWED_ALGORITHMS = ['RS256', 'ES256'] as const;
-
 @Injectable()
 export class JwtService {
   private readonly keyResolver: JWTVerifyGetKey | null;
@@ -47,7 +45,7 @@ export class JwtService {
     }
 
     const { payload } = await jwtVerify(token, this.keyResolver, {
-      algorithms: [...ALLOWED_ALGORITHMS],
+      algorithms: ['RS256', 'ES256'] as const,
       issuer: this.issuer,
       audience: this.audience,
       clockTolerance: 5,
@@ -59,6 +57,7 @@ export class JwtService {
     }
 
     const role = typeof payload.role === 'string' && payload.role.length > 0 ? payload.role : 'authenticated';
+
     return {
       userId: parsedSub.data,
       role,

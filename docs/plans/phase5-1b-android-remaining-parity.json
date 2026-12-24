@@ -1,0 +1,28 @@
+{
+  "id": "phase5-1b-android-remaining-parity",
+  "intent": "Phase 5.1 Batch B: complete remaining Android parity using existing APIs only (no new dependencies, lockfile changes, backend endpoints, contracts, or database changes). Add a shared mobile API hook/helper in apps/mobile/src/lib/api.ts (current session token, one-shot 401 sign-out and redirect to sign-in, consistent safe error messages, safe internal notification link validation) and adopt it across all listed API-calling mobile screens. Academy: category filters, search, bookmark toggle/indicators, mark-read error handling, and safe rich Markdown article rendering through the existing MarkdownText component. Notifications: in-app/email/push channel preference switches with honest status copy, individual mark-read, safe notification link navigation to existing routes, and virtualization/accessibility. Dashboard: add Notifications entry with unread count. Report: category selector and edit/update/delete for report issues with confirmation. Scores: edit existing entries with optimistic version, date input on create, and delete confirmation error handling. Actions: all/open/completed/skipped filter tabs with counts and per-action status history panel. Accounts: search/type filters, show-archived toggle, archive/restore, credit-limit update with effective date, sample-data add/reset controls, explicit snapshot upsert with effective date, snapshot source display, and delete confirmation. Remove OAuth debug console.log statements in apps/mobile/src/lib/oauth.ts. Improve accessibility labels/roles/states and FlatList virtualization for long lists within the modified screens while preserving existing design tokens and platform-specific layout. Write the Batch B parity report.",
+  "files": [
+    "apps/mobile/app/academy.tsx",
+    "apps/mobile/app/account-details.tsx",
+    "apps/mobile/app/accounts.tsx",
+    "apps/mobile/app/actions.tsx",
+    "apps/mobile/app/add-account.tsx",
+    "apps/mobile/app/article-details.tsx",
+    "apps/mobile/app/create-reminder.tsx",
+    "apps/mobile/app/dashboard.tsx",
+    "apps/mobile/app/health-assessment.tsx",
+    "apps/mobile/app/health.tsx",
+    "apps/mobile/app/index.tsx",
+    "apps/mobile/app/notifications.tsx",
+    "apps/mobile/app/onboarding.tsx",
+    "apps/mobile/app/profile.tsx",
+    "apps/mobile/app/recommendation-details.tsx",
+    "apps/mobile/app/recommendations.tsx",
+    "apps/mobile/app/reminders.tsx",
+    "apps/mobile/app/report.tsx",
+    "apps/mobile/app/scores.tsx",
+    "apps/mobile/src/lib/api.ts",
+    "apps/mobile/src/lib/oauth.ts",
+    "docs/phase-5/PHASE_5_1_BATCH_B_ANDROID_PARITY_REPORT.md"
+  ]
+}

@@ -1,17 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiClientError, createApiClient } from '@creditcompass/api-client';
+import { ApiClientError } from '@creditcompass/api-client';
 import type { PingResponse } from '@creditcompass/contracts';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import { Icon, stitchBtnSecondary, stitchChipDanger, stitchChipPrimary, stitchChipSuccess, stitchChipWarning } from '@/components/StitchUI';
+import { createWebApiClient, getWebApiErrorMessage } from '@/lib/api';
 
 type ViewState =
   | { status: 'loading' }
   | { status: 'loaded'; data: PingResponse }
   | { status: 'error'; code: string; message: string };
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000';
-const client = createApiClient({ baseUrl: API_BASE_URL, timeoutMs: 10_000, retries: 1 });
+const client = createWebApiClient({ timeoutMs: 10_000, retries: 1 });
 
 export function ApiStatusCard() {
   const [state, setState] = useState<ViewState>({ status: 'loading' });
@@ -23,9 +23,17 @@ export function ApiStatusCard() {
       setState({ status: 'loaded', data });
     } catch (err) {
       if (err instanceof ApiClientError) {
-        setState({ status: 'error', code: err.code, message: err.message });
+        setState({
+          status: 'error',
+          code: err.code,
+          message: getWebApiErrorMessage(err, 'Unable to reach API'),
+        });
       } else {
-        setState({ status: 'error', code: 'NETWORK_ERROR', message: 'Unable to reach API' });
+        setState({
+          status: 'error',
+          code: 'NETWORK_ERROR',
+          message: getWebApiErrorMessage(err, 'Unable to reach API'),
+        });
       }
     }
   }, []);
@@ -34,63 +42,37 @@ export function ApiStatusCard() {
     void checkPing();
   }, [checkPing]);
 
-  const badgeColor =
-    state.status === 'loading'
-      ? colors.status.info
-      : state.status === 'error'
-        ? colors.status.danger
-        : state.data.database === 'ready'
-          ? colors.status.positive
-          : colors.status.warning;
-
   return (
-    <section
-      style={{
-        marginTop: spacing.md,
-        padding: spacing.md,
-        borderRadius: radius.md,
-        border: `1px solid ${colors.surface.border}`,
-        backgroundColor: colors.surface.light,
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm }}>
-        <strong style={{ color: colors.navy[900] }}>API Connection (Walking Skeleton)</strong>
-        <span style={{ color: badgeColor, fontWeight: 600, fontSize: 13 }}>
-          {state.status === 'loading' && 'Checking…'}
-          {state.status === 'error' && `Unavailable (${state.code})`}
-          {state.status === 'loaded' &&
-            (state.data.database === 'ready' ? 'API & DB Ready' : 'API Up · DB Unavailable')}
-        </span>
+    <section className="bg-surface border border-border rounded-lg p-md flex flex-col gap-sm" aria-label="API connection status">
+      <div className="flex flex-wrap justify-between items-center gap-sm">
+        <div className="flex items-center gap-xs">
+          <Icon name="cloud_sync" className="text-[20px] text-primary" />
+          <strong className="font-label text-label-lg text-on-surface">API Connection</strong>
+        </div>
+        {state.status === 'loading' && <span className={stitchChipPrimary}>Checking…</span>}
+        {state.status === 'error' && <span className={stitchChipDanger}>Unavailable ({state.code})</span>}
+        {state.status === 'loaded' && (
+          <span className={state.data.database === 'ready' ? stitchChipSuccess : stitchChipWarning}>
+            {state.data.database === 'ready' ? 'API & DB Ready' : 'API Up · DB Unavailable'}
+          </span>
+        )}
       </div>
 
       {state.status === 'loaded' && (
-        <p style={{ marginBottom: 0, color: colors.text.secondary, fontSize: 14 }}>
-          {state.data.service} v{state.data.version} · {state.data.defaults.country} /{' '}
-          {state.data.defaults.currency} ({state.data.defaults.locale}) · Score{' '}
-          {state.data.scoreRange.min}–{state.data.scoreRange.max}
+        <p className="font-body text-body-sm text-on-surface-variant m-0">
+          {state.data.service} v{state.data.version} · {state.data.defaults.country} / {state.data.defaults.currency} (
+          {state.data.defaults.locale}) · Score {state.data.scoreRange.min}–{state.data.scoreRange.max}
         </p>
       )}
 
-      {state.status === 'error' && (
-        <p style={{ marginBottom: 0, color: colors.text.muted, fontSize: 13 }}>{state.message}</p>
-      )}
+      {state.status === 'error' && <p className="font-body text-body-sm text-on-surface-variant m-0">{state.message}</p>}
 
-      <button
-        type="button"
-        onClick={() => void checkPing()}
-        style={{
-          marginTop: spacing.sm,
-          padding: `${spacing.xs}px ${spacing.sm}px`,
-          borderRadius: radius.sm,
-          border: `1px solid ${colors.navy[700]}`,
-          backgroundColor: colors.navy[900],
-          color: colors.text.inverse,
-          cursor: 'pointer',
-          fontSize: 13,
-        }}
-      >
-        Retry Ping
-      </button>
+      <div>
+        <button type="button" onClick={() => void checkPing()} className={`${stitchBtnSecondary} !min-h-[36px] !py-xs`}>
+          <Icon name="refresh" className="text-[16px]" />
+          Retry Ping
+        </button>
+      </div>
     </section>
   );
 }

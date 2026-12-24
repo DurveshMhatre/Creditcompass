@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { AuthShell } from '@/components/AuthShell';
+import { getSafeInternalPath } from '@/lib/safe-route';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 function GoogleIcon() {
@@ -26,6 +27,11 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [nextPath, setNextPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNextPath(getSafeInternalPath(new URLSearchParams(window.location.search).get('next')));
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -57,12 +63,14 @@ export default function SignUpPage() {
 
     setLoading(true);
     try {
+      const emailRedirect = new URL('/auth/callback', window.location.origin);
+      if (nextPath) emailRedirect.searchParams.set('next', nextPath);
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
           data: { full_name: fullName.trim() },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: emailRedirect.toString(),
         },
       });
       if (signUpError) {
@@ -89,9 +97,11 @@ export default function SignUpPage() {
       return;
     }
     setLoading(true);
+    const redirectTo = new URL('/auth/callback', window.location.origin);
+    if (nextPath) redirectTo.searchParams.set('next', nextPath);
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: redirectTo.toString() },
     });
     if (oauthError) {
       setError('Unable to start Google sign-in.');
@@ -106,7 +116,10 @@ export default function SignUpPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link href="/sign-in" className="font-label text-label-lg text-secondary-text hover:underline">
+          <Link
+            href={nextPath ? `/sign-in?next=${encodeURIComponent(nextPath)}` : '/sign-in'}
+            className="font-label text-label-lg text-secondary-text hover:underline"
+          >
             Sign in
           </Link>
         </>

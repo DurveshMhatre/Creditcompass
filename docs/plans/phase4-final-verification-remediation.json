@@ -1,0 +1,11 @@
+{
+  "id": "phase4-final-verification-remediation",
+  "intent": "Fix confirmed Phase 4 privacy defects: strict boolean env parsing for provider personalisation and fallback flags, and prevent prior personalised conversation history from being sent when personalisation is disabled or switched to educational mode. Add regression coverage and create docs/reports/PHASE_4_FINAL_VERIFICATION.md with evidence, blockers, and sign-off decision.",
+  "files": [
+    "apps/api/src/config/env.ts",
+    "apps/api/src/modules/ai/ai.controller.ts",
+    "apps/api/src/modules/ai/safety/ai-safety.service.ts",
+    "apps/api/test/phase4-ai.test.mjs",
+    "docs/reports/PHASE_4_FINAL_VERIFICATION.md"
+  ]
+}

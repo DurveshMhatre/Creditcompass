@@ -17,5 +17,5 @@ CREATE TABLE IF NOT EXISTS "rls_probe_notes" (
   CONSTRAINT "rls_probe_notes_currency_iso3_chk" CHECK (char_length("currency") = 3)
 );
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS "rls_probe_notes_user_id_idx"
+CREATE INDEX IF NOT EXISTS "rls_probe_notes_user_id_idx"
   ON "rls_probe_notes" ("user_id");

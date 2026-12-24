@@ -1,15 +1,49 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { getSafeInternalPath } from './lib/safe-route';
 
-const PROTECTED_PREFIXES = ['/dashboard', '/profile', '/onboarding', '/scores', '/report', '/post-auth'];
+const PROTECTED_PREFIXES = [
+  '/dashboard',
+  '/health',
+  '/recommendations',
+  '/actions',
+  '/reminders',
+  '/notifications',
+  '/coach',
+  '/admin',
+  '/accounts',
+  '/profile',
+  '/onboarding',
+  '/scores',
+  '/report',
+  '/post-auth',
+  '/settings',
+  '/help',
+];
 const AUTH_PAGES = ['/sign-in', '/sign-up'];
 
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const isProtected = isProtectedPath(pathname);
+  const intended = `${pathname}${request.nextUrl.search}`;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Fail safely without crashing when public Supabase env vars aren't configured yet.
+  // Fail closed for protected routes when Supabase auth env is missing; public/auth
+  // pages still render so the UI can explain the missing configuration.
   if (!url || !anonKey) {
+    if (isProtected) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/sign-in';
+      redirectUrl.search = '';
+      redirectUrl.searchParams.set('next', intended);
+      redirectUrl.searchParams.set('error', 'auth_not_configured');
+      return NextResponse.redirect(redirectUrl);
+    }
     return NextResponse.next();
   }
 
@@ -32,24 +66,42 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let hasUser = false;
+  try {
+    const result = await supabase.auth.getUser();
+    hasUser = Boolean(result.data.user);
+  } catch {
+    // Fail closed on protected pages if auth validation is unavailable; never
+    // treat a cached/unverified cookie as an authenticated user.
+    if (isProtected) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/sign-in';
+      redirectUrl.search = '';
+      redirectUrl.searchParams.set('next', intended);
+      redirectUrl.searchParams.set('error', 'auth_unavailable');
+      return NextResponse.redirect(redirectUrl);
+    }
+    return response;
+  }
 
-  const pathname = request.nextUrl.pathname;
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
   const isAuthPage = AUTH_PAGES.includes(pathname);
 
-  if (isProtected && !user) {
+  if (isProtected && !hasUser) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/sign-in';
-    redirectUrl.searchParams.set('next', pathname);
+    redirectUrl.search = '';
+    redirectUrl.searchParams.set('next', intended);
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (isAuthPage && user) {
+  if (isAuthPage && hasUser) {
+    const requestedNext = getSafeInternalPath(request.nextUrl.searchParams.get('next'));
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/post-auth';
+    redirectUrl.search = '';
+    if (requestedNext) {
+      redirectUrl.searchParams.set('next', requestedNext);
+    }
     return NextResponse.redirect(redirectUrl);
   }
 
@@ -57,5 +109,26 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/profile/:path*', '/onboarding/:path*', '/scores/:path*', '/report/:path*', '/post-auth', '/sign-in', '/sign-up'],
+  matcher: [
+    '/dashboard/:path*',
+    '/health/:path*',
+    '/recommendations/:path*',
+    '/actions/:path*',
+    '/reminders/:path*',
+    '/notifications/:path*',
+    '/coach/:path*',
+    '/admin/:path*',
+    '/accounts/:path*',
+    '/profile/:path*',
+    '/onboarding/:path*',
+    '/scores/:path*',
+    '/report/:path*',
+    '/post-auth',
+    '/settings/:path*',
+    '/help/:path*',
+    '/settings',
+    '/help',
+    '/sign-in',
+    '/sign-up',
+  ],
 };

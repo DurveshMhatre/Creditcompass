@@ -5,6 +5,10 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'CreditCompass — Take control of your credit health',
   description: 'Understand your credit. Navigate towards better credit health.',
+  icons: {
+    icon: '/brand/creditcompass-mark.png',
+    apple: '/brand/creditcompass-mark.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

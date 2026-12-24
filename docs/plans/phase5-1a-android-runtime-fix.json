@@ -1,0 +1,8 @@
+{
+  "id": "phase5-1a-android-runtime-fix",
+  "intent": "Fix Android Expo runtime crash caused by duplicate React copies: pin react and react/* module resolution in apps/mobile/metro.config.js to apps/mobile/node_modules/react so expo-router does not resolve hoisted react@19.3.1. Update the Phase 5.1 Android parity report with the runtime fix and emulator verification evidence. No dependency or lockfile changes.",
+  "files": [
+    "apps/mobile/metro.config.js",
+    "docs/phase-5/PHASE_5_1_ANDROID_PARITY_REPORT.md"
+  ]
+}

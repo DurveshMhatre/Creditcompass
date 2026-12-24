@@ -1,8 +1,16 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Link } from 'expo-router';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  AuthLayout,
+  Button,
+  InlineAlert,
+  StitchText,
+  SuccessState,
+  TextField,
+} from '../src/components/stitch';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
+import { stitchColors } from '../src/theme/stitch';
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
@@ -32,56 +40,50 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Forgot password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
-        {error && <Text style={styles.error}>{error}</Text>}
-        {message && <Text style={styles.success}>{message}</Text>}
-        <Pressable style={styles.primaryBtn} disabled={loading} onPress={() => void handleReset()}>
-          <Text style={styles.primaryText}>{loading ? 'Sending…' : 'Send reset link'}</Text>
-        </Pressable>
-        <Link href="/sign-in" style={styles.link}>
-          Back to sign in
-        </Link>
-      </View>
-    </View>
+    <AuthLayout
+      title="Forgot password?"
+      subtitle="Enter your email and we’ll send a secure link to reset your password."
+      footer={
+        <View style={styles.footerRow}>
+          <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+            Remembered it?
+          </StitchText>
+          <Link href="/sign-in" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Back to sign in" hitSlop={8}>
+              <StitchText variant="labelMd" color={stitchColors.tealText}>
+                Back to sign in
+              </StitchText>
+            </Pressable>
+          </Link>
+        </View>
+      }
+    >
+      <TextField
+        label="Email address"
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        leftIcon="mail"
+        value={email}
+        onChangeText={setEmail}
+        editable={!loading}
+      />
+      {error ? <InlineAlert message={error} tone="danger" /> : null}
+      {message ? <SuccessState title="Check your inbox" message={message} inline /> : null}
+      <Button
+        label={loading ? 'Sending…' : 'Send reset link'}
+        onPress={() => void handleReset()}
+        loading={loading}
+        size="lg"
+      />
+      <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} align="center">
+        For your security, we don’t reveal whether an email address is registered.
+      </StitchText>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface.light, padding: spacing.lg, justifyContent: 'center' },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: { color: colors.navy[900], fontSize: 22, fontWeight: '700' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-  },
-  error: { color: colors.status.danger, fontSize: 13 },
-  success: { color: colors.status.positive, fontSize: 13 },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
-  link: { color: colors.teal[600], fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

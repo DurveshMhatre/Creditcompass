@@ -7,8 +7,56 @@ import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 const CARDS = [
   {
-    href: '/scores',
+    href: '/health',
     icon: 'monitor_heart',
+    title: 'Credit Health',
+    desc: 'Mode 2 habit self-assessment & transparent factor breakdown (no fake score).',
+  },
+  {
+    href: '/recommendations',
+    icon: 'lightbulb',
+    title: 'Recommendations',
+    desc: 'Deterministic, explainable next steps backed by your habits & tracked accounts.',
+  },
+  {
+    href: '/actions',
+    icon: 'checklist',
+    title: 'Action Tracker',
+    desc: 'Convert guidance into trackable credit-building habits with status history.',
+  },
+  {
+    href: '/reminders',
+    icon: 'calendar_month',
+    title: 'Reminders & Alerts',
+    desc: 'Persistent due-date reminders with idempotent in-app notifications.',
+  },
+  {
+    href: '/notifications',
+    icon: 'notifications',
+    title: 'Notifications',
+    desc: 'In-app alerts from your reminders with channel preferences and safe links.',
+  },
+  {
+    href: '/academy',
+    icon: 'school',
+    title: 'Credit Academy',
+    desc: 'Public India-first credit education served from PostgreSQL CMS.',
+  },
+  {
+    href: '/coach',
+    icon: 'smart_toy',
+    title: 'AI Credit Coach',
+    desc: 'Hybrid educational & consent-based personalised assistant with plans.',
+  },
+  {
+    href: '/accounts',
+    icon: 'credit_card',
+    title: 'Credit Accounts',
+    desc: 'Optionally track cards and instalment loans with integer INR utilisation.',
+  },
+  {
+    href: '/scores',
+    icon: 'trending_up',
     title: 'Credit Score Tracker',
     desc: `Log and track your scores on the ${SCORE_RANGE.min}–${SCORE_RANGE.max} scale with clear source badges.`,
   },

@@ -1,0 +1,30 @@
+{
+  "id": "phase5-3-security-privacy",
+  "intent": "Phase 5.3 Security, Privacy & Data Protection Hardening. Add a request-id middleware and a global exception filter that always returns the single ApiErrorSchema envelope with a real request id and no stack traces, SQL, or PII; add endpoint-category rate limiting that does not break legitimate reads, auth-adjacent flows, AI calls, feedback, or notifications; add API security headers and an env-driven CORS allowlist (replacing the hardcoded localhost list); add a structured logger with mandatory redaction of tokens, prompts, and financial fields. Add an account-deletion lifecycle: an authenticated endpoint that removes user-owned data under the restricted RLS role and an explicit, founder-approved path for the Supabase auth identity, plus an additive admin audit table with RLS for privileged CMS mutations. Optionally support Idempotency-Key on create endpoints only where the existing schema and client make it safe. Web: security headers and a conservative CSP compatible with Google Fonts and existing inline styles, and 401 handling through the shared client. Android: global 401 signed-out state, removal of remaining debug logging, and secure-storage verification. No service-role key or secret ever reaches a client; account deletion is irreversible, so it is exercised only against a disposable local database and documented as founder-run in production.",
+  "files": [
+    "apps/api/src/common/request-id.middleware.ts",
+    "apps/api/src/common/api-exception.filter.ts",
+    "apps/api/src/common/rate-limit.guard.ts",
+    "apps/api/src/common/security-headers.middleware.ts",
+    "apps/api/src/common/logger.service.ts",
+    "apps/api/src/config/env.ts",
+    "apps/api/src/main.ts",
+    "apps/api/src/app.module.ts",
+    "apps/api/.env.example",
+    "apps/api/src/auth/jwt-auth.guard.ts",
+    "apps/api/src/auth/jwt.service.ts",
+    "apps/api/src/account/account.controller.ts",
+    "apps/api/src/account/account.service.ts",
+    "db/migrations/0011_admin_audit_log.sql",
+    "db/policies/012_admin_audit_rls.sql",
+    "apps/api/test/security-hardening.test.mjs",
+    "apps/api/test/account-deletion-rls.test.mjs",
+    "apps/web/next.config.mjs",
+    "apps/web/src/middleware.ts",
+    "apps/mobile/src/lib/api.ts",
+    "apps/mobile/src/lib/auth-context.tsx",
+    "packages/contracts/src/index.ts",
+    "packages/api-client/src/index.ts",
+    "docs/phase-5/PHASE_5_3_SECURITY_PRIVACY_AUDIT.md"
+  ]
+}

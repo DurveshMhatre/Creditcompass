@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { BrandLockup, Icon } from '@/components/StitchUI';
 
 export function AuthShell({
   title,
@@ -16,17 +17,14 @@ export function AuthShell({
     <div className="min-h-screen flex flex-col justify-between p-md lg:p-lg bg-background text-on-background">
       {/* Top Bar (Stitch Exact) */}
       <header className="max-w-[1200px] w-full mx-auto flex items-center justify-between py-sm">
-        <Link href="/" className="flex items-center gap-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
-          <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
-          </div>
-          <span className="font-headline text-headline-sm text-primary">CreditCompass</span>
+        <Link href="/" className="inline-flex items-center gap-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary" aria-label="CreditCompass home">
+          <BrandLockup size={32} />
         </Link>
         <Link
           href="/"
           className="inline-flex items-center gap-xs font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors"
         >
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <Icon name="arrow_back" className="text-[16px]" />
           <span>Back to home</span>
         </Link>
       </header>

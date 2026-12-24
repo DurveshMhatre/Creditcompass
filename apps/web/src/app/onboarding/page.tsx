@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ApiClientError, createApiClient } from '@creditcompass/api-client';
 import type { CreditSituation, OnboardingGoalCode } from '@creditcompass/contracts';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000';
+import { createWebApiClient, getWebApiErrorMessage } from '@/lib/api';
+import { BrandLockup } from '@/components/StitchUI';
 
 const GOALS: Array<{ code: OnboardingGoalCode; icon: string; title: string; desc: string }> = [
   { code: 'understand_scores', icon: 'speed', title: 'Understand credit scores', desc: 'Learn the 300–900 India scale clearly.' },
@@ -37,15 +35,7 @@ export default function OnboardingPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const client = createApiClient({
-    baseUrl: API_BASE_URL,
-    timeoutMs: 10_000,
-    getAccessToken: async () => {
-      const supabase = getSupabaseBrowserClient();
-      const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
-      return data.session?.access_token ?? null;
-    },
-  });
+  const client = createWebApiClient({ timeoutMs: 10_000 });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,7 +45,7 @@ export default function OnboardingPage() {
       setGoals(state.goals);
       setSituation(state.creditSituation);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load onboarding.');
+      setError(getWebApiErrorMessage(err, 'Unable to load onboarding.'));
     } finally {
       setLoading(false);
     }
@@ -80,7 +70,7 @@ export default function OnboardingPage() {
       await client.saveOnboardingGoals(goals);
       setStep(3);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to save goals.');
+      setError(getWebApiErrorMessage(err, 'Unable to save goals.'));
     } finally {
       setSaving(false);
     }
@@ -95,7 +85,7 @@ export default function OnboardingPage() {
       setSituation(selected);
       setStep(4);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to save selection.');
+      setError(getWebApiErrorMessage(err, 'Unable to save selection.'));
     } finally {
       setSaving(false);
     }
@@ -109,7 +99,7 @@ export default function OnboardingPage() {
       router.replace('/dashboard');
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to finish onboarding.');
+      setError(getWebApiErrorMessage(err, 'Unable to finish onboarding.'));
     } finally {
       setSaving(false);
     }
@@ -121,11 +111,8 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-background text-on-background flex flex-col justify-between p-md lg:p-lg">
       <header className="max-w-2xl w-full mx-auto flex flex-col gap-sm py-sm">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-sm">
-            <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
-            </div>
-            <span className="font-headline text-headline-sm text-primary">CreditCompass</span>
+          <div className="inline-flex items-center gap-sm">
+            <BrandLockup size={30} />
           </div>
           <span className="font-label text-label-md text-on-surface-variant">Step {step} of 4</span>
         </div>

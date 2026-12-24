@@ -28,11 +28,32 @@ export function createMoneyPaise(
   return { paise: normalizedPaise, currency: normalizedCurrency };
 }
 
+/**
+ * Pure string-based digit grouping so BigInt formatting works identically in Node,
+ * browsers, and React Native Hermes (where Intl.NumberFormat.format(BigInt) throws
+ * "TypeError: Cannot convert BigInt to number") with zero floating-point drift.
+ */
+function groupIntegerDigits(digits: string, locale: string): string {
+  if (digits.length <= 3) return digits;
+  if (locale.toLowerCase().startsWith('en-in')) {
+    const lastThree = digits.slice(-3);
+    const rest = digits.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    return `${rest},${lastThree}`;
+  }
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
 export function formatIndianNumber(
   value: number | bigint,
   options?: { readonly maximumFractionDigits?: number; readonly locale?: string },
 ): string {
   const locale = options?.locale ?? INDIA_DEFAULTS.locale;
+  if (typeof value === 'bigint') {
+    const isNegative = value < 0n;
+    const digits = (isNegative ? -value : value).toString();
+    const grouped = groupIntegerDigits(digits, locale);
+    return isNegative ? `-${grouped}` : grouped;
+  }
   const formatter = new Intl.NumberFormat(locale, {
     maximumFractionDigits: options?.maximumFractionDigits ?? 2,
   });
@@ -41,7 +62,8 @@ export function formatIndianNumber(
 
 /**
  * Formats an integer-paise monetary amount using Indian numbering grouping (e.g. ₹1,25,000.50).
- * Keeps storage strictly numeric (bigint paise) and avoids floating-point rounding drift.
+ * Keeps storage strictly numeric (bigint paise) and avoids floating-point rounding drift
+ * and Hermes BigInt Intl.NumberFormat crashes.
  */
 export function formatINR(
   money: MoneyPaise,
@@ -58,9 +80,7 @@ export function formatINR(
   const remainderPaise = absPaise % 100n;
   const showPaise = options?.showPaise ?? remainderPaise !== 0n;
 
-  const groupedRupees = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 0,
-  }).format(wholeRupees);
+  const groupedRupees = groupIntegerDigits(wholeRupees.toString(), locale);
 
   const prefix = isNegative ? `-${INDIA_DEFAULTS.currencySymbol}` : INDIA_DEFAULTS.currencySymbol;
   if (!showPaise) {

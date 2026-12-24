@@ -1,9 +1,19 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  AuthLayout,
+  Button,
+  GoogleSignInButton,
+  InlineAlert,
+  PasswordField,
+  StitchText,
+  SuccessState,
+  TextField,
+} from '../src/components/stitch';
 import { signInWithGoogleOAuth } from '../src/lib/oauth';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
+import { stitchColors } from '../src/theme/stitch';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -55,7 +65,9 @@ export default function SignUpScreen() {
       // Supabase returns an obfuscated user with empty `identities` when the email already exists
       // (including accounts created via Google OAuth).
       if (signUpData?.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0) {
-        setError('An account with this email already exists. Please sign in (with password or Google) or use Forgot Password.');
+        setError(
+          'An account with this email already exists. Please sign in (with password or Google) or use Forgot Password.',
+        );
         return;
       }
       setSuccess('Account created! Please check your email to verify your address.');
@@ -82,85 +94,87 @@ export default function SignUpScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Create account</Text>
-        <TextInput style={styles.input} placeholder="Full name" value={fullName} onChangeText={setFullName} />
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Password (min 8 chars)"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Confirm password"
-          secureTextEntry
-          value={confirm}
-          onChangeText={setConfirm}
-        />
-        {error && <Text style={styles.error}>{error}</Text>}
-        {success && <Text style={styles.success}>{success}</Text>}
-
-        <Pressable style={styles.primaryBtn} disabled={loading} onPress={() => void handleSignUp()}>
-          <Text style={styles.primaryText}>{loading ? 'Creating…' : 'Create account'}</Text>
-        </Pressable>
-
-        <Pressable style={styles.secondaryBtn} disabled={loading} onPress={() => void handleGoogle()}>
-          <Text style={styles.secondaryText}>Continue with Google</Text>
-        </Pressable>
-
-        <Link href="/sign-in" style={styles.link}>
-          Already have an account? Sign in
-        </Link>
+    <AuthLayout
+      title="Create your account"
+      subtitle="A calmer way to understand and strengthen your credit habits."
+      footer={
+        <View style={styles.footerRow}>
+          <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+            Already have an account?
+          </StitchText>
+          <Link href="/sign-in" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Sign in" hitSlop={8}>
+              <StitchText variant="labelMd" color={stitchColors.tealText}>
+                Sign in
+              </StitchText>
+            </Pressable>
+          </Link>
+        </View>
+      }
+    >
+      <TextField
+        label="Full name"
+        placeholder="Your name"
+        autoCapitalize="words"
+        autoComplete="name"
+        leftIcon="person"
+        value={fullName}
+        onChangeText={setFullName}
+        editable={!loading}
+      />
+      <TextField
+        label="Email address"
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        leftIcon="mail"
+        value={email}
+        onChangeText={setEmail}
+        editable={!loading}
+      />
+      <PasswordField
+        label="Password"
+        placeholder="Minimum 8 characters"
+        autoComplete="new-password"
+        hint="Use at least 8 characters."
+        value={password}
+        onChangeText={setPassword}
+        editable={!loading}
+      />
+      <PasswordField
+        label="Confirm password"
+        placeholder="Re-enter your password"
+        autoComplete="new-password"
+        value={confirm}
+        onChangeText={setConfirm}
+        editable={!loading}
+      />
+      {error ? <InlineAlert message={error} tone="danger" /> : null}
+      {success ? <SuccessState title="Account created" message={success} inline /> : null}
+      <Button
+        label={loading ? 'Creating…' : 'Create account'}
+        onPress={() => void handleSignUp()}
+        loading={loading}
+        size="lg"
+      />
+      <View style={styles.dividerRow}>
+        <View style={styles.divider} />
+        <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+          or
+        </StitchText>
+        <View style={styles.divider} />
       </View>
-    </View>
+      <GoogleSignInButton onPress={() => void handleGoogle()} loading={loading} />
+      <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} align="center">
+        By continuing you agree to use CreditCompass for educational purposes. We never ask for account numbers or SSN.
+      </StitchText>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface.light, padding: spacing.lg, justifyContent: 'center' },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: { color: colors.navy[900], fontSize: 22, fontWeight: '700' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-  },
-  error: { color: colors.status.danger, fontSize: 13 },
-  success: { color: colors.status.positive, fontSize: 13 },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
-  secondaryBtn: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  secondaryText: { color: colors.navy[900], fontWeight: '600' },
-  link: { color: colors.teal[600], fontSize: 13, fontWeight: '600', marginTop: spacing.xs },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  divider: { flex: 1, height: 1, backgroundColor: stitchColors.lightOutlineVariant },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

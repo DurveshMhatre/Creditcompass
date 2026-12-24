@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  AuthLayout,
+  Button,
+  GoogleSignInButton,
+  InlineAlert,
+  PasswordField,
+  StitchText,
+  TextField,
+} from '../src/components/stitch';
 import { signInWithGoogleOAuth } from '../src/lib/oauth';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
+import { stitchColors } from '../src/theme/stitch';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -57,83 +66,72 @@ export default function SignInScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Sign in</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          secureTextEntry
-          autoComplete="current-password"
-          value={password}
-          onChangeText={setPassword}
-        />
-        {error && <Text style={styles.error}>{error}</Text>}
-
-        <Pressable style={styles.primaryBtn} disabled={loading} onPress={() => void handleSignIn()}>
-          <Text style={styles.primaryText}>{loading ? 'Signing in…' : 'Sign in'}</Text>
-        </Pressable>
-
-        <Pressable style={styles.secondaryBtn} disabled={loading} onPress={() => void handleGoogle()}>
-          <Text style={styles.secondaryText}>Continue with Google</Text>
-        </Pressable>
-
-        <View style={styles.links}>
-          <Link href="/forgot-password" style={styles.link}>
-            Forgot password?
-          </Link>
-          <Link href="/sign-up" style={styles.link}>
-            Create account
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to keep building your credit confidence."
+      footer={
+        <View style={styles.footerRow}>
+          <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+            New to CreditCompass?
+          </StitchText>
+          <Link href="/sign-up" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Create an account" hitSlop={8}>
+              <StitchText variant="labelMd" color={stitchColors.tealText}>
+                Create account
+              </StitchText>
+            </Pressable>
           </Link>
         </View>
+      }
+    >
+      <TextField
+        label="Email address"
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        leftIcon="mail"
+        value={email}
+        onChangeText={setEmail}
+        editable={!loading}
+      />
+      <PasswordField
+        label="Password"
+        placeholder="Enter your password"
+        autoComplete="current-password"
+        value={password}
+        onChangeText={setPassword}
+        editable={!loading}
+      />
+      <View style={styles.forgotRow}>
+        <Link href="/forgot-password" asChild>
+          <Pressable accessibilityRole="link" accessibilityLabel="Forgot password" hitSlop={8}>
+            <StitchText variant="labelMd" color={stitchColors.tealText}>
+              Forgot password?
+            </StitchText>
+          </Pressable>
+        </Link>
       </View>
-    </View>
+      {error ? <InlineAlert message={error} tone="danger" /> : null}
+      <Button label={loading ? 'Signing in…' : 'Sign in'} onPress={() => void handleSignIn()} loading={loading} size="lg" />
+      <View style={styles.dividerRow}>
+        <View style={styles.divider} />
+        <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+          or
+        </StitchText>
+        <View style={styles.divider} />
+      </View>
+      <GoogleSignInButton onPress={() => void handleGoogle()} loading={loading} />
+      <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} align="center">
+        Educational platform. CreditCompass is not a credit bureau.
+      </StitchText>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface.light, padding: spacing.lg, justifyContent: 'center' },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: { color: colors.navy[900], fontSize: 22, fontWeight: '700' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-  },
-  error: { color: colors.status.danger, fontSize: 13 },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
-  secondaryBtn: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  secondaryText: { color: colors.navy[900], fontWeight: '600' },
-  links: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.xs },
-  link: { color: colors.teal[600], fontSize: 13, fontWeight: '600' },
+  forgotRow: { alignItems: 'flex-end', marginTop: -4 },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  divider: { flex: 1, height: 1, backgroundColor: stitchColors.lightOutlineVariant },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });

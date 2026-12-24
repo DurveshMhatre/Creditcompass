@@ -1,0 +1,7 @@
+{
+  "id": "phase5-1c-closure-report",
+  "intent": "Phase 5.1 Batch C closure report update: document the completed and already-verified Batch C implementation (shared Web API/error helpers, safe internal-route validation with Node tests, fail-closed auth middleware with validated next preservation, Academy Markdown unification, notification link allowlisting and mark-read-on-open, Web score edit with expectedVersion, report-issue edit/status/delete, dashboard Notifications card, Android read-only emulator matrix, accessibility touch-target observations) in docs/phase-5/PHASE_5_1_ANDROID_PARITY_REPORT.md, including exact command outputs, per-area status classifications, and honest remaining blockers. Documentation-only change: no source, config, dependency, contract, migration, or RLS edits.",
+  "files": [
+    "docs/phase-5/PHASE_5_1_ANDROID_PARITY_REPORT.md"
+  ]
+}

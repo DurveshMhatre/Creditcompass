@@ -1,0 +1,24 @@
+{
+  "id": "phase5-4-production-deployment",
+  "intent": "Phase 5.4 Production Deployment Architecture (documentation and configuration only; no deployment and no remote migration performed by the agent). Document the confirmed hosting topology, dev/staging/production separation, full environment-variable inventory with placeholder-only .env.example updates, production config validation (strict env in production, CORS origin, log level, worker enablement), graceful shutdown verification, and pool/timeout configurability where justified. Document migration ordering, pre-deployment validation, roll-forward strategy, RLS verification, and backup/restore RPO/RTO after the founder confirms the Supabase plan. Add Android release configuration: eas.json dev/preview/production profiles, app icon/splash/version/versionCode, notification and OAuth redirect settings, and a release signing plan where EAS credentials remain founder-managed; do not publish to Google Play. Propose the protected CI workflow changes in a document for the founder to apply, since .github/workflows/ is a protected path. No Kubernetes, Kafka, or microservices; no secrets committed; no production deployment or remote migration executed.",
+  "files": [
+    "docs/phase-5/PHASE_5_4_PRODUCTION_DEPLOYMENT_PLAN.md",
+    "docs/phase-5/PHASE_5_4_ENVIRONMENT_INVENTORY.md",
+    "docs/phase-5/PHASE_5_4_MIGRATION_AND_RELEASE_RUNBOOK.md",
+    "docs/phase-5/PHASE_5_4_CI_WORKFLOW_PROPOSAL.md",
+    "apps/api/.env.example",
+    "apps/web/.env.example",
+    "apps/mobile/.env.example",
+    "apps/api/src/config/env.ts",
+    "apps/api/src/main.ts",
+    "apps/web/next.config.mjs",
+    "apps/mobile/app.json",
+    "apps/mobile/eas.json",
+    "apps/mobile/package.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "apps/mobile/assets/icon.png",
+    "apps/mobile/assets/adaptive-icon.png",
+    "apps/mobile/assets/splash.png"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "fix-ai-coach-json-response",
+  "intent": "Stop the AI Credit Coach chat from showing raw JSON when the LLM replies with JSON: add a deterministic normalizeCoachReply() sanitizer in ai-safety.service.ts, harden buildCoachSystemPrompt() to forbid JSON/code-fenced replies, apply normalization on write and when serializing assistant messages in ai.controller.ts, and cover the behavior with unit tests in phase4-ai.test.mjs.",
+  "files": [
+    "apps/api/src/modules/ai/safety/ai-safety.service.ts",
+    "apps/api/src/modules/ai/ai.controller.ts",
+    "apps/api/test/phase4-ai.test.mjs"
+  ]
+}

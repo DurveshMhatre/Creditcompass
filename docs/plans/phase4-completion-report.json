@@ -1,0 +1,7 @@
+{
+  "id": "phase4-completion-report",
+  "intent": "Create docs/PHASE_4_COMPLETION_REPORT.md summarizing Phase 4 AI Credit Coach delivery: provider routing/fallback, consent/privacy gates, chat/conversations, improvement plans, safety and Markdown formatting, database migrations/RLS, Web and Android UI, tests, verification results, known limitations, and founder handover actions.",
+  "files": [
+    "docs/PHASE_4_COMPLETION_REPORT.md"
+  ]
+}

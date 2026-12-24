@@ -1,182 +1,148 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ApiClientError, createApiClient } from '@creditcompass/api-client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, Switch, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import type { ReportIssueDto } from '@creditcompass/contracts';
-import { createMoneyPaise, formatINR, formatIndianDate } from '@creditcompass/domain';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  Button,
+  Card,
+  Header,
+  InlineAlert,
+  LoadingState,
+  Pill,
+  Screen,
+  StitchText,
+} from '../src/components/stitch';
+import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
+import { stitchColors, stitchLayout } from '../src/theme/stitch';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0.2.2:4000';
-
+/** Stitch 19 Credit Report overview; no bureau report fetch. */
 export default function ReportScreen() {
+  const router = useRouter();
   const { session } = useAuth();
+  const client = useMobileApiClient();
   const [showSample, setShowSample] = useState(false);
   const [issues, setIssues] = useState<ReportIssueDto[]>([]);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const client = createApiClient({
-    baseUrl: API_BASE_URL,
-    timeoutMs: 10_000,
-    getAccessToken: () => session?.access_token ?? null,
-  });
+  const loadSeq = useRef(0);
 
   const load = useCallback(async () => {
     if (!session) {
       setLoading(false);
       return;
     }
+    const seq = ++loadSeq.current;
     setLoading(true);
-    try {
-      setIssues(await client.listReportIssues());
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load issues.');
-    } finally {
-      setLoading(false);
-    }
-  }, [session]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function handleLogIssue() {
     setError(null);
-    if (title.trim().length < 2 || description.trim().length < 2) {
-      setError('Enter a title and description.');
-      return;
-    }
-    setSaving(true);
     try {
-      await client.createReportIssue({
-        category: 'wrong_balance',
-        title: title.trim(),
-        description: description.trim(),
-      });
-      setTitle('');
-      setDescription('');
-      await load();
+      const loaded = await client.listReportIssues();
+      if (seq === loadSeq.current) setIssues(loaded);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to save issue.');
+      if (seq === loadSeq.current) setError(getApiErrorMessage(err, 'Unable to load report summary.'));
     } finally {
-      setSaving(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
-  }
+  }, [client, session]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const openCount = issues.filter((issue) => issue.status !== 'resolved').length;
+  const resolvedCount = issues.filter((issue) => issue.status === 'resolved').length;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Credit Report Workspace</Text>
-        <Text style={styles.meta}>
-          No report added yet. CreditCompass does not fetch official bureau reports.
-        </Text>
-        <Pressable style={styles.secondaryBtn} onPress={() => setShowSample((v) => !v)}>
-          <Text style={styles.secondaryText}>{showSample ? 'Hide Sample' : 'View Sample Report'}</Text>
-        </Pressable>
+    <Screen padded={false} refreshing={loading} onRefresh={() => void load()}>
+      <Header title="Credit Report" />
+      <View style={styles.body}>
+        <InlineAlert
+          tone="info"
+          message="CreditCompass does not fetch official bureau reports or submit disputes. This workspace is educational and only tracks issues you enter."
+        />
+        {error ? <InlineAlert message={error} tone="danger" /> : null}
 
-        {showSample && (
-          <View style={styles.sampleBox}>
-            <Text style={styles.sampleBadge}>ILLUSTRATIVE SAMPLE — NOT A REAL CREDIT REPORT</Text>
-            <Text style={styles.meta}>
-              Example Card (Demo Lender A, •••• 0000) · Limit {formatINR(createMoneyPaise(15000000n))} · Balance{' '}
-              {formatINR(createMoneyPaise(2450000n))}
-            </Text>
+        <Card variant="primary">
+          <View style={styles.reportHeader}>
+            <View style={styles.reportText}>
+              <StitchText variant="labelMd" color={stitchColors.primary90}>REPORT WORKSPACE</StitchText>
+              <StitchText variant="headlineSm" color={stitchColors.lightOnPrimary}>No official report connected</StitchText>
+              <StitchText variant="bodySm" color={stitchColors.primary90}>No bureau fetch is performed.</StitchText>
+            </View>
+            <Pill label="Illustrative" tone="accent" />
           </View>
-        )}
-      </View>
+        </Card>
 
-      <View style={styles.card}>
-        <Text style={styles.subtitle}>Report Issue Tracker</Text>
-        <Text style={styles.meta}>Tracked inside CreditCompass only — not submitted to any bureau.</Text>
-        {session && (
-          <>
-            <TextInput style={styles.input} placeholder="Issue title" value={title} onChangeText={setTitle} />
-            <TextInput
-              style={styles.input}
-              placeholder="Description"
-              value={description}
-              onChangeText={setDescription}
-            />
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Pressable style={styles.primaryBtn} disabled={saving} onPress={() => void handleLogIssue()}>
-              <Text style={styles.primaryText}>{saving ? 'Saving…' : 'Log Issue'}</Text>
-            </Pressable>
-          </>
-        )}
+        <View style={styles.toggleCard}>
+          <View style={styles.toggleText}>
+            <StitchText variant="titleMd">View sample report</StitchText>
+            <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Clearly labelled educational example only.</StitchText>
+          </View>
+          <Switch
+            value={showSample}
+            onValueChange={setShowSample}
+            accessibilityRole="switch"
+            accessibilityLabel="View illustrative sample report"
+            accessibilityState={{ checked: showSample }}
+            trackColor={{ false: stitchColors.border, true: stitchColors.secondary }}
+            thumbColor={stitchColors.lightSurface}
+          />
+        </View>
+
+        {showSample ? (
+          <Card style={styles.sampleCard}>
+            <View style={styles.cardHeader}>
+              <StitchText variant="headlineSm">Illustrative report summary</StitchText>
+              <Pill label="Sample only" tone="warning" />
+            </View>
+            <View style={styles.metricGrid}>
+              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Active accounts</StitchText><StitchText variant="headlineSm">4</StitchText></View>
+              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Recent enquiries</StitchText><StitchText variant="headlineSm">2</StitchText></View>
+              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Utilisation</StitchText><StitchText variant="headlineSm">32%</StitchText></View>
+              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Self-reported score</StitchText><StitchText variant="headlineSm">742*</StitchText></View>
+            </View>
+            <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>*Illustrative sample — not an official bureau score or real report.</StitchText>
+          </Card>
+        ) : null}
 
         {loading ? (
-          <ActivityIndicator color={colors.teal[600]} />
-        ) : issues.length === 0 ? (
-          <Text style={styles.meta}>No issues logged yet.</Text>
+          <LoadingState label="Loading discrepancy summary…" rows={2} />
         ) : (
-          issues.map((issue) => (
-            <View key={issue.id} style={styles.issueRow}>
-              <Text style={styles.issueTitle}>{issue.title} [{issue.status}]</Text>
-              <Text style={styles.meta}>
-                {issue.description} · {formatIndianDate(issue.createdAt)}
-              </Text>
+          <Card>
+            <View style={styles.cardHeader}>
+              <StitchText variant="headlineSm">Discrepancy tracker</StitchText>
+              <Pill label={`${openCount} open`} tone={openCount > 0 ? 'warning' : 'success'} />
             </View>
-          ))
+            <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant}>
+              {issues.length === 0
+                ? 'No discrepancies recorded yet.'
+                : `${openCount} open and ${resolvedCount} resolved in your private tracker.`}
+            </StitchText>
+            <Button
+              label="Open issue tracker"
+              iconRight="arrow_forward"
+              onPress={() => router.push('/report-issues')}
+            />
+          </Card>
         )}
+
+        <Card>
+          <StitchText variant="headlineSm">Next official step</StitchText>
+          <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant}>
+            If you identify a real discrepancy, contact the relevant official bureau or lender and follow their dispute process. CreditCompass cannot verify or submit the dispute.
+          </StitchText>
+        </Card>
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.surface.light },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: { color: colors.navy[900], fontSize: 22, fontWeight: '700' },
-  subtitle: { color: colors.navy[900], fontSize: 16, fontWeight: '600' },
-  meta: { color: colors.text.muted, fontSize: 13 },
-  sampleBox: {
-    marginTop: spacing.xs,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.status.warning,
-    backgroundColor: '#FFFBEB',
-    gap: 4,
-  },
-  sampleBadge: { color: colors.status.warning, fontSize: 12, fontWeight: '700' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-  },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
-  secondaryBtn: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-  },
-  secondaryText: { color: colors.navy[900], fontWeight: '600', fontSize: 13 },
-  issueRow: {
-    paddingTop: spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: colors.surface.border,
-  },
-  issueTitle: { color: colors.navy[900], fontSize: 14, fontWeight: '600' },
-  error: { color: colors.status.danger, fontSize: 13 },
+  body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
+  reportHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
+  reportText: { flex: 1, gap: 4 },
+  toggleCard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, borderRadius: 12, backgroundColor: stitchColors.lightSurface, padding: 12 },
+  toggleText: { flex: 1, gap: 3 },
+  sampleCard: { gap: 12 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  metric: { width: '48%', minHeight: 76, borderRadius: 12, backgroundColor: stitchColors.lightSurfaceVariant, padding: 12, gap: 4 },
 });

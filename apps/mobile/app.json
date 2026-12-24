@@ -7,9 +7,44 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "android": {
-      "package": "com.creditcompass.app"
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F5F7FA"
     },
-    "plugins": ["expo-router"]
+    "android": {
+      "package": "com.creditcompass.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F5F7FA"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#142B4A",
+          "defaultChannel": "creditcompass-reminders"
+        }
+      ],
+      "expo-web-browser"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4cc1c3b6-996e-457a-bf98-c1becf154f72"
+      }
+    },
+    "owner": "durvesh-developments",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4cc1c3b6-996e-457a-bf98-c1becf154f72"
+    },
+    "ios": {}
   }
 }

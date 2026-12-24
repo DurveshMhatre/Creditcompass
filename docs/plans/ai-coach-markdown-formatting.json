@@ -1,0 +1,12 @@
+{
+  "id": "ai-coach-markdown-formatting",
+  "intent": "Render AI Coach assistant messages as sanitized GitHub Flavored Markdown on web using react-markdown, remark-gfm, rehype-raw, and rehype-sanitize; replace the whitespace-pre-wrap raw text bubble in the coach page; install the required web dependencies (package.json + pnpm-lock.yaml); and update the AI Coach system prompt to prefer chat-friendly bullets/paragraphs and forbid wide Markdown tables and raw <br> HTML, with test coverage.",
+  "files": [
+    "apps/web/package.json",
+    "pnpm-lock.yaml",
+    "apps/web/src/components/MarkdownContent.tsx",
+    "apps/web/src/app/coach/page.tsx",
+    "apps/api/src/modules/ai/safety/ai-safety.service.ts",
+    "apps/api/test/phase4-ai.test.mjs"
+  ]
+}

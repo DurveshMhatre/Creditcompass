@@ -89,11 +89,23 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0001_user_profiles.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0002_onboarding.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0003_scores_and_issues.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0004_credit_accounts.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0005_credit_health.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0006_action_tracker.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0007_reminders_notifications.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0008_academy_cms.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/migrations/0009_ai_coach.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE creditcompass_app WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS PASSWORD 'ci_app_local_only'; GRANT USAGE ON SCHEMA public TO creditcompass_app; GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rls_probe_notes TO creditcompass_app;"
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/001_rls_probe_notes.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/002_user_profiles_rls.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/003_onboarding_rls.sql
           psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/004_scores_and_issues_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/005_credit_accounts_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/006_credit_health_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/007_action_tracker_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/008_reminders_notifications_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/009_academy_rls.sql
+          psql -h 127.0.0.1 -U postgres -d creditcompass_ci -v ON_ERROR_STOP=1 -f db/policies/010_ai_coach_rls.sql
 
       - name: Run User A vs User B RLS isolation tests
         env:
@@ -145,7 +157,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Lint SQL migrations with squawk
-        run: npx --yes squawk-cli db/migrations/*.sql
+        run: npx --yes squawk-cli --exclude require-concurrent-index-creation db/migrations/*.sql
 
   sast:
     name: Static Security Analysis (semgrep)

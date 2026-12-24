@@ -1,0 +1,18 @@
+{
+  "id": "phase5-6-e2e-launch-readiness",
+  "intent": "Phase 5.6 End-to-End QA, Performance & Launch Readiness (tooling, scripts, and evidence documents; no production accounts, no production data, no Play Store publishing). Add a minimal Playwright Web E2E setup that runs only against a local Web + local API + disposable PostgreSQL database plus an isolated test Supabase project or documented manual flows when auth env cannot be provided, with safe scripted seeding/reset that refuses to run against non-local hosts. Add an Android manual emulator/device test script covering fresh install, existing session, expired session, offline/poor network, background/resume, and app restart. Execute journeys A-G where the environment permits, record cross-platform consistency checks (INR formatting, score interpretation, reminder state, notification preferences, consent, Action Tracker), capture Web/Android performance baselines, and document accessibility findings. Deliver the launch readiness report with explicit Implemented and verified / Implemented but not verified / Blocked classifications. Any product defect found during journeys is fixed only under a separate approved remediation proposal; this proposal covers test tooling, scripts, and documents only.",
+  "files": [
+    "apps/web/playwright.config.ts",
+    "apps/web/e2e/fixtures.ts",
+    "apps/web/e2e/journeys.spec.ts",
+    "apps/web/package.json",
+    "pnpm-lock.yaml",
+    "scripts/e2e/seed.mjs",
+    "scripts/e2e/reset.mjs",
+    "docs/phase-5/PHASE_5_6_E2E_TEST_PLAN.md",
+    "docs/phase-5/PHASE_5_6_ANDROID_MANUAL_TEST_SCRIPT.md",
+    "docs/phase-5/PHASE_5_6_ACCESSIBILITY_AUDIT.md",
+    "docs/phase-5/PHASE_5_6_PERFORMANCE_BASELINE.md",
+    "docs/phase-5/PHASE_5_6_LAUNCH_READINESS_REPORT.md"
+  ]
+}

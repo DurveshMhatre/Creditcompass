@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "credit_scores" (
   CONSTRAINT "credit_scores_range_chk" CHECK ("score" >= 300 AND "score" <= 900)
 );
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS "credit_scores_user_recorded_idx"
+CREATE INDEX IF NOT EXISTS "credit_scores_user_recorded_idx"
   ON "credit_scores" ("user_id", "recorded_at" DESC);
 
 CREATE TABLE IF NOT EXISTS "report_issues" (
@@ -34,5 +34,5 @@ CREATE TABLE IF NOT EXISTS "report_issues" (
   "updated_at" timestamptz DEFAULT now() NOT NULL
 );
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS "report_issues_user_id_idx"
+CREATE INDEX IF NOT EXISTS "report_issues_user_id_idx"
   ON "report_issues" ("user_id");

@@ -1,14 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ApiClientError, createApiClient } from '@creditcompass/api-client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import type { UserProfileDto } from '@creditcompass/contracts';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  Button,
+  Card,
+  ErrorState,
+  Header,
+  InlineAlert,
+  ListRow,
+  LoadingState,
+  Screen,
+  StitchText,
+  SuccessState,
+  TextField,
+} from '../src/components/stitch';
+import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
+import { getInitials, getUserDisplayName } from '../src/lib/stitch-format';
+import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0.2.2:4000';
-
+/** Stitch 28 Profile. */
 export default function ProfileScreen() {
+  const router = useRouter();
   const { session, user } = useAuth();
+  const client = useMobileApiClient();
   const [profile, setProfile] = useState<UserProfileDto | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
@@ -16,42 +32,41 @@ export default function ProfileScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-
-  const client = createApiClient({
-    baseUrl: API_BASE_URL,
-    timeoutMs: 10_000,
-    getAccessToken: () => session?.access_token ?? null,
-  });
+  const loadSeq = useRef(0);
 
   const load = useCallback(async () => {
     if (!session) {
       setLoading(false);
       return;
     }
+    const seq = ++loadSeq.current;
     setLoading(true);
     setError(null);
     try {
-      const fullName =
-        typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : undefined;
+      const fullName = typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : undefined;
       const loaded = await client.bootstrapProfile(fullName ? { displayName: fullName } : undefined);
+      if (seq !== loadSeq.current) return;
       setProfile(loaded);
       setDisplayName(loaded.displayName);
       setPhone(loaded.phone ?? '');
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to load profile.');
+      if (seq !== loadSeq.current) return;
+      setError(getApiErrorMessage(err, 'Unable to load profile.'));
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
-  }, [session, user]);
+  }, [client, session, user]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   async function handleSave() {
-    if (!profile) return;
+    if (!profile || saving) return;
     setError(null);
     setMessage(null);
+    if (!displayName.trim()) {
+      setError('Display name is required.');
+      return;
+    }
     setSaving(true);
     try {
       const updated = await client.updateProfile({
@@ -64,80 +79,62 @@ export default function ProfileScreen() {
       setPhone(updated.phone ?? '');
       setMessage('Profile saved.');
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Unable to save profile.');
+      setError(getApiErrorMessage(err, 'Unable to save profile.'));
     } finally {
       setSaving(false);
     }
   }
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Your Profile</Text>
-        {user?.email && <Text style={styles.meta}>Account: {user.email}</Text>}
+  const name = profile?.displayName ?? getUserDisplayName(user, 'CreditCompass Member');
 
+  return (
+    <Screen bottomTab="profile" padded={false} refreshing={loading} onRefresh={() => void load()}>
+      <Header title="Profile" showBack={false} />
+      <View style={styles.body}>
         {!session ? (
-          <Text style={styles.meta}>Please sign in to view your profile.</Text>
-        ) : loading ? (
-          <ActivityIndicator color={colors.teal[600]} />
+          <ErrorState kind="session" onAction={() => router.replace('/sign-in')} />
+        ) : loading && !profile ? (
+          <LoadingState label="Loading profile…" />
         ) : (
           <>
-            <TextInput
-              style={styles.input}
-              placeholder="Display name"
-              value={displayName}
-              onChangeText={setDisplayName}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Mobile (+919876543210)"
-              keyboardType="phone-pad"
-              value={phone}
-              onChangeText={setPhone}
-            />
-            {profile && (
-              <Text style={styles.meta}>
-                {profile.country} · {profile.currency} · {profile.timezone} · v{profile.version}
-              </Text>
-            )}
-            {error && <Text style={styles.error}>{error}</Text>}
-            {message && <Text style={styles.success}>{message}</Text>}
-            <Pressable style={styles.primaryBtn} disabled={saving || !profile} onPress={() => void handleSave()}>
-              <Text style={styles.primaryText}>{saving ? 'Saving…' : 'Save profile'}</Text>
-            </Pressable>
+            <Card style={styles.identityCard}>
+              <View style={styles.avatar}><StitchText variant="headlineMd" color={stitchColors.lightPrimary}>{getInitials(name)}</StitchText></View>
+              <View style={styles.identityText}>
+                <StitchText variant="headlineSm" accessibilityRole="header">{name}</StitchText>
+                {user?.email ? <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>{user.email}</StitchText> : null}
+                {profile ? <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>{profile.country} · {profile.currency} · {profile.timezone}</StitchText> : null}
+              </View>
+            </Card>
+
+            {error ? <InlineAlert message={error} tone="danger" /> : null}
+            {message ? <SuccessState title="Saved successfully" message={message} inline /> : null}
+
+            <Card style={styles.formCard}>
+              <StitchText variant="headlineSm">Edit profile</StitchText>
+              <TextField label="Display name" value={displayName} onChangeText={setDisplayName} required />
+              <TextField label="Mobile" placeholder="+91XXXXXXXXXX" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
+              <Button label={saving ? 'Saving…' : 'Save profile'} onPress={() => void handleSave()} loading={saving} disabled={!profile} />
+            </Card>
+
+            <Card padded={false}>
+              <ListRow title="Credit Academy" subtitle="Plain-language credit education" icon="school" showChevron onPress={() => router.push('/academy')} />
+              <View style={styles.divider} />
+              <ListRow title="App settings" subtitle="Notifications, privacy and account controls" icon="settings" showChevron onPress={() => router.push('/settings')} />
+              <View style={styles.divider} />
+              <ListRow title="Help & Support" subtitle="FAQs and official bureau guidance" icon="help" showChevron onPress={() => router.push('/help')} />
+            </Card>
           </>
         )}
       </View>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface.light, padding: spacing.lg, justifyContent: 'center' },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  title: { color: colors.navy[900], fontSize: 22, fontWeight: '700' },
-  meta: { color: colors.text.muted, fontSize: 13 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-  },
-  error: { color: colors.status.danger, fontSize: 13 },
-  success: { color: colors.status.positive, fontSize: 13 },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
+  body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
+  identityCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: stitchColors.accent, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, alignItems: 'center', justifyContent: 'center' },
+  identityText: { flex: 1, gap: 2 },
+  formCard: { gap: 12 },
+  divider: { height: 1, marginHorizontal: 16, backgroundColor: stitchColors.lightOutlineVariant },
 });

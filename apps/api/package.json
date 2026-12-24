@@ -9,8 +9,8 @@
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/security.test.mjs test/health.test.mjs test/me.test.mjs test/phase2-controllers.test.mjs",
-    "test:rls": "node --test test/rls-integration.test.mjs test/profile-rls.test.mjs test/credit-rls.test.mjs"
+    "test": "node --test test/security.test.mjs test/health.test.mjs test/me.test.mjs test/phase2-controllers.test.mjs test/phase3-health.test.mjs test/phase3-actions.test.mjs test/phase3-reminders.test.mjs test/phase3-academy.test.mjs test/phase4-ai.test.mjs",
+    "test:rls": "node --test test/rls-integration.test.mjs test/profile-rls.test.mjs test/credit-rls.test.mjs test/accounts-rls.test.mjs test/credit-health-rls.test.mjs test/actions-rls.test.mjs test/reminders-rls.test.mjs test/academy-rls.test.mjs test/ai-rls.test.mjs"
   },
   "dependencies": {
     "@creditcompass/contracts": "workspace:*",

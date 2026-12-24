@@ -60,6 +60,59 @@ describe('@creditcompass/api-client walking skeleton & 5 failure scenarios', () 
         res.end('{not-valid-json');
         return;
       }
+      if (mode === 'http-429-envelope') {
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            error: {
+              code: 'AI_QUOTA_EXCEEDED',
+              message: 'Daily AI Coach message limit reached.\nPlease\u0000 try   again tomorrow.',
+              requestId: 'req-body-429',
+            },
+          }),
+        );
+        return;
+      }
+      if (mode === 'http-400-flat-body') {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            code: 'INVALID_MESSAGE',
+            message: '  Message must be between 1 and 2000 characters  ',
+            requestId: 'req-flat-400',
+          }),
+        );
+        return;
+      }
+      if (mode === 'http-400-header-wins') {
+        res.writeHead(400, {
+          'Content-Type': 'application/json',
+          'x-request-id': 'req-header-400',
+        });
+        res.end(
+          JSON.stringify({
+            error: { code: 'VALIDATION', message: 'Invalid request', requestId: 'req-body-400' },
+          }),
+        );
+        return;
+      }
+      if (mode === 'http-502-html') {
+        res.writeHead(502, { 'Content-Type': 'text/html' });
+        res.end('<html><body><h1>502 Bad Gateway</h1><pre>upstream stack trace</pre></body></html>');
+        return;
+      }
+      if (mode === 'http-400-long-message') {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            error: {
+              code: 'X'.repeat(120),
+              message: `Bad ${String.fromCharCode(1)}request ${'a'.repeat(500)}`,
+            },
+          }),
+        );
+        return;
+      }
       if (mode === 'timeout') {
         // Deliberately delay longer than client timeoutMs
         setTimeout(() => {
@@ -138,5 +191,75 @@ describe('@creditcompass/api-client walking skeleton & 5 failure scenarios', () 
     const data = await client.ping();
     assert.equal(data.status, 'ok');
     assert.equal(data.database, 'unavailable');
+  });
+
+  it('error envelope: surfaces sanitized server message, code, status and body requestId', async () => {
+    mode = 'http-429-envelope';
+    const client = createApiClient({ baseUrl, timeoutMs: 2000 });
+    await assert.rejects(() => client.ping(), (err) => {
+      assert.ok(err instanceof ApiClientError);
+      assert.equal(err.code, 'HTTP_ERROR');
+      assert.equal(err.status, 429);
+      assert.equal(err.serverCode, 'AI_QUOTA_EXCEEDED');
+      assert.equal(err.requestId, 'req-body-429');
+      assert.equal(
+        err.message,
+        'Daily AI Coach message limit reached. Please try again tomorrow.',
+      );
+      assert.ok(!/[\u0000-\u001F]/.test(err.message));
+      return true;
+    });
+  });
+
+  it('flat error body: surfaces trimmed message and body requestId', async () => {
+    mode = 'http-400-flat-body';
+    const client = createApiClient({ baseUrl, timeoutMs: 2000 });
+    await assert.rejects(() => client.ping(), (err) => {
+      assert.ok(err instanceof ApiClientError);
+      assert.equal(err.status, 400);
+      assert.equal(err.serverCode, 'INVALID_MESSAGE');
+      assert.equal(err.requestId, 'req-flat-400');
+      assert.equal(err.message, 'Message must be between 1 and 2000 characters');
+      return true;
+    });
+  });
+
+  it('header requestId takes precedence over body requestId', async () => {
+    mode = 'http-400-header-wins';
+    const client = createApiClient({ baseUrl, timeoutMs: 2000 });
+    await assert.rejects(() => client.ping(), (err) => {
+      assert.ok(err instanceof ApiClientError);
+      assert.equal(err.requestId, 'req-header-400');
+      assert.equal(err.message, 'Invalid request');
+      return true;
+    });
+  });
+
+  it('non-JSON/HTML error body never leaks upstream markup or stack traces', async () => {
+    mode = 'http-502-html';
+    const client = createApiClient({ baseUrl, timeoutMs: 2000 });
+    await assert.rejects(() => client.ping(), (err) => {
+      assert.ok(err instanceof ApiClientError);
+      assert.equal(err.status, 502);
+      assert.equal(err.message, 'Request failed with status 502');
+      assert.equal(err.serverCode, undefined);
+      assert.equal(err.requestId, undefined);
+      return true;
+    });
+  });
+
+  it('oversized server messages are truncated and control characters removed', async () => {
+    mode = 'http-400-long-message';
+    const client = createApiClient({ baseUrl, timeoutMs: 2000 });
+    await assert.rejects(() => client.ping(), (err) => {
+      assert.ok(err instanceof ApiClientError);
+      assert.equal(err.status, 400);
+      assert.ok(err.message.startsWith('Bad request aaa'));
+      assert.ok(err.message.length <= 300);
+      assert.ok(err.message.endsWith('...'));
+      assert.ok(!/[\u0000-\u001F]/.test(err.message));
+      assert.equal(err.serverCode.length, 80);
+      return true;
+    });
   });
 });

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { createMoneyPaise, formatINR, SCORE_RANGE } from '@creditcompass/domain';
+import { BrandMark, BrandLockup } from '@/components/StitchUI';
 
 export default function LandingPage() {
   const sampleBalance = formatINR(createMoneyPaise(3840000n)); // ₹38,400
@@ -10,11 +11,8 @@ export default function LandingPage() {
       {/* Public Navigation Header */}
       <header className="sticky top-0 z-30 bg-surface border-b border-border">
         <div className="max-w-[1200px] mx-auto px-md lg:px-lg h-16 flex items-center justify-between gap-md">
-          <Link href="/" className="flex items-center gap-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
-            <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
-            </div>
-            <span className="font-headline text-headline-sm text-primary">CreditCompass</span>
+          <Link href="/" aria-label="CreditCompass home" className="inline-flex items-center gap-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+            <BrandLockup size={32} />
           </Link>
 
           <nav aria-label="Public navigation" className="hidden md:flex items-center gap-lg">
@@ -353,7 +351,9 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-md lg:px-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-lg">
           <div className="flex flex-col gap-xs">
             <div className="flex items-center gap-sm">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded bg-surface">
+                <BrandMark size={26} />
+              </span>
               <span className="font-headline text-headline-sm">CreditCompass</span>
             </div>
             <p className="font-body text-body-sm opacity-80">

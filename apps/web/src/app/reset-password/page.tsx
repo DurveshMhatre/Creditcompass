@@ -2,13 +2,14 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
 import { AuthShell } from '@/components/AuthShell';
+import { stitchAlertError, stitchAlertSuccess, stitchBtnPrimary, stitchInput, stitchLabel } from '@/components/StitchUI';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,73 +54,73 @@ export default function ResetPasswordPage() {
       title="Reset password"
       subtitle="Choose a new password for your CreditCompass account."
       footer={
-        <Link href="/sign-in" style={{ color: colors.teal[600], textDecoration: 'none' }}>
+        <Link href="/sign-in" className="font-label text-label-lg text-secondary-text hover:underline">
           Go to sign in
         </Link>
       }
     >
-      <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'grid', gap: spacing.sm }}>
-        <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-          New password (min 8 characters)
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: `${spacing.sm}px 12px`,
-              borderRadius: radius.sm,
-              border: `1px solid ${colors.surface.border}`,
-              fontSize: 14,
-            }}
-          />
-        </label>
-        <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-          Confirm new password
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: `${spacing.sm}px 12px`,
-              borderRadius: radius.sm,
-              border: `1px solid ${colors.surface.border}`,
-              fontSize: 14,
-            }}
-          />
-        </label>
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-md">
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="reset-password" className={stitchLabel}>
+            New password (min 8 characters)
+          </label>
+          <div className="relative flex items-center">
+            <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">
+              lock
+            </span>
+            <input
+              id="reset-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className={`${stitchInput} pl-10 pr-11`}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2 inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:text-on-surface hover:bg-background"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {showPassword ? 'visibility_off' : 'visibility'}
+              </span>
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="reset-confirm" className={stitchLabel}>
+            Confirm new password
+          </label>
+          <div className="relative flex items-center">
+            <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">
+              lock
+            </span>
+            <input
+              id="reset-confirm"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              required
+              className={`${stitchInput} pl-10`}
+            />
+          </div>
+        </div>
 
         {error && (
-          <p role="alert" style={{ color: colors.status.danger, fontSize: 13, margin: 0 }}>
+          <p role="alert" className={stitchAlertError}>
             {error}
           </p>
         )}
         {message && (
-          <p role="status" style={{ color: colors.status.positive, fontSize: 13, margin: 0 }}>
+          <p role="status" className={stitchAlertSuccess}>
             {message}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: `${spacing.sm}px 12px`,
-            borderRadius: radius.sm,
-            border: 'none',
-            backgroundColor: colors.navy[900],
-            color: colors.text.inverse,
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-          }}
-        >
+        <button type="submit" disabled={loading} className={`${stitchBtnPrimary} w-full`}>
           {loading ? 'Updating…' : 'Update password'}
         </button>
       </form>

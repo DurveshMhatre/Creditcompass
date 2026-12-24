@@ -1,0 +1,13 @@
+{
+  "id": "phase5-1a-android-ai-coach-parity",
+  "intent": "Phase 5.1 Batch A: complete Android AI Credit Coach parity using existing Phase 4 APIs. Add conversation list/create/select/delete, quota display, consent explanation/error handling, safe non-HTML Markdown rendering, provider/context metadata, feedback with submitted state and duplicate protection, AI plan list/generate/review/explicit accept-to-Action-Tracker, loading/empty/error states, and 401 sign-out handling. Add shared mobile API helper and URL-validation/Markdown helpers. Improve shared api-client to surface sanitized server error messages while preserving status/requestId. Add api-client regression tests. Do not add dependencies, new backend APIs, or database changes.",
+  "files": [
+    "apps/mobile/app/coach.tsx",
+    "apps/mobile/src/lib/api.ts",
+    "apps/mobile/src/lib/markdown.ts",
+    "apps/mobile/src/components/MarkdownText.tsx",
+    "packages/api-client/src/index.ts",
+    "packages/api-client/test/api-client.test.mjs",
+    "docs/phase-5/PHASE_5_1_ANDROID_PARITY_REPORT.md"
+  ]
+}

@@ -3,6 +3,15 @@ module.exports = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      boxShadow: {
+        sm: '0 1px 2px 0 rgb(20 43 74 / 0.05)',
+        card: '0 1px 3px 0 rgb(20 43 74 / 0.06), 0 1px 2px -1px rgb(20 43 74 / 0.04)',
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
       colors: {
         primary: '#142B4A',
         'on-primary': '#FFFFFF',

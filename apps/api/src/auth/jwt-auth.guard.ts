@@ -11,6 +11,7 @@ import { JwtService, type AuthUser } from './jwt.service.js';
 
 export interface AuthenticatedFastifyRequest extends FastifyRequest {
   authUser?: AuthUser;
+  requestId?: string;
 }
 
 @Injectable()
@@ -19,10 +20,11 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedFastifyRequest>();
-    const requestId =
-      typeof request.headers['x-request-id'] === 'string'
-        ? request.headers['x-request-id']
-        : crypto.randomUUID();
+    const headerRequestId = request.headers['x-request-id'];
+    const requestId = request.requestId ??
+      (typeof headerRequestId === 'string'
+        ? headerRequestId.replace(/[\\r\\n\\u0000-\\u001f\\u007f]/g, '').slice(0, 128)
+        : crypto.randomUUID());
 
     const authHeader = request.headers.authorization;
     if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {

@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS "user_goals" (
   CONSTRAINT "user_goals_user_goal_unique" UNIQUE ("user_id", "goal_code")
 );
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS "user_goals_user_id_idx"
+CREATE INDEX IF NOT EXISTS "user_goals_user_id_idx"
   ON "user_goals" ("user_id");
 
 CREATE TABLE IF NOT EXISTS "onboarding_responses" (

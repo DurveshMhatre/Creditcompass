@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
 import { AuthShell } from '@/components/AuthShell';
+import { stitchAlertError, stitchAlertSuccess, stitchBtnPrimary, stitchInput, stitchLabel } from '@/components/StitchUI';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export default function ForgotPasswordPage() {
@@ -40,57 +40,47 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Forgot password"
-      subtitle="Enter your email to receive a password reset link."
+      subtitle="Enter your email and we will send a secure reset link if an account matches."
       footer={
-        <Link href="/sign-in" style={{ color: colors.teal[600], textDecoration: 'none' }}>
+        <Link href="/sign-in" className="font-label text-label-lg text-secondary-text hover:underline">
           Back to sign in
         </Link>
       }
     >
-      <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'grid', gap: spacing.sm }}>
-        <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
-          Email
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: `${spacing.sm}px 12px`,
-              borderRadius: radius.sm,
-              border: `1px solid ${colors.surface.border}`,
-              fontSize: 14,
-            }}
-          />
-        </label>
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-md">
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="forgot-email" className={stitchLabel}>
+            Email address
+          </label>
+          <div className="relative flex items-center">
+            <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">
+              mail
+            </span>
+            <input
+              id="forgot-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+              className={`${stitchInput} pl-10`}
+            />
+          </div>
+        </div>
 
         {error && (
-          <p role="alert" style={{ color: colors.status.danger, fontSize: 13, margin: 0 }}>
+          <p role="alert" className={stitchAlertError}>
             {error}
           </p>
         )}
         {message && (
-          <p role="status" style={{ color: colors.status.positive, fontSize: 13, margin: 0 }}>
+          <p role="status" className={stitchAlertSuccess}>
             {message}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: `${spacing.sm}px 12px`,
-            borderRadius: radius.sm,
-            border: 'none',
-            backgroundColor: colors.navy[900],
-            color: colors.text.inverse,
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-          }}
-        >
+        <button type="submit" disabled={loading} className={`${stitchBtnPrimary} w-full`}>
           {loading ? 'Sending…' : 'Send reset link'}
         </button>
       </form>
