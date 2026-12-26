@@ -148,7 +148,7 @@ export default function ActionTrackerPage() {
 
       {/* Real KPI Row (matches Stitch 16._action_tracker) */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
-        <article className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
+        <article className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
           <span className="font-label text-label-md text-on-surface-variant">Open actions</span>
           <div className="flex items-baseline justify-between gap-sm">
             <span className="font-headline text-headline-lg text-primary tabular-nums">{counts.open}</span>
@@ -157,7 +157,7 @@ export default function ActionTrackerPage() {
             </span>
           </div>
         </article>
-        <article className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
+        <article className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
           <span className="font-label text-label-md text-on-surface-variant">Completed</span>
           <div className="flex items-baseline justify-between gap-sm">
             <span className="font-headline text-headline-lg text-primary tabular-nums">{counts.completed}</span>
@@ -166,7 +166,7 @@ export default function ActionTrackerPage() {
             </span>
           </div>
         </article>
-        <article className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
+        <article className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
           <span className="font-label text-label-md text-on-surface-variant">Overdue target date</span>
           <div className="flex items-baseline justify-between gap-sm">
             <span className="font-headline text-headline-lg text-primary tabular-nums">{counts.overdue}</span>
@@ -184,7 +184,7 @@ export default function ActionTrackerPage() {
       )}
 
       {showForm && (
-        <form onSubmit={(e) => void handleCreate(e)} className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+        <form onSubmit={(e) => void handleCreate(e)} className="glass border border-border rounded-lg p-lg flex flex-col gap-md">
           <h2 className="font-title text-title-md text-on-surface">New habit action</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
             <div className="md:col-span-2 flex flex-col gap-xs">
@@ -197,7 +197,7 @@ export default function ActionTrackerPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Pay card balance below 30% before statement closing"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface focus:border-primary focus:outline-none"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface focus:border-primary focus:outline-none"
               />
             </div>
             <div className="flex flex-col gap-xs">
@@ -206,7 +206,7 @@ export default function ActionTrackerPage() {
                 id="action-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CreditActionDto['category'])}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               >
                 {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
                   <option key={k} value={k}>{label}</option>
@@ -219,7 +219,7 @@ export default function ActionTrackerPage() {
                 id="action-pri"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as CreditActionDto['priority'])}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               >
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
@@ -233,7 +233,7 @@ export default function ActionTrackerPage() {
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </div>
             <div className="flex flex-col gap-xs">
@@ -244,7 +244,7 @@ export default function ActionTrackerPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Avoid card numbers or passwords"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </div>
           </div>
@@ -252,7 +252,7 @@ export default function ActionTrackerPage() {
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-md py-sm rounded border border-border bg-surface font-label text-label-md text-on-surface"
+              className="px-md py-sm rounded border border-border glass-soft font-label text-label-md text-on-surface"
             >
               Cancel
             </button>
@@ -268,7 +268,7 @@ export default function ActionTrackerPage() {
       )}
 
       {/* Filter Tabs & List */}
-      <section className="bg-surface border border-border rounded-lg flex flex-col">
+      <section className="glass border border-border rounded-lg flex flex-col">
         <div className="p-md lg:px-lg border-b border-border flex flex-wrap items-center justify-between gap-md">
           <div className="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Filter actions">
             {([
@@ -373,7 +373,7 @@ export default function ActionTrackerPage() {
                   </div>
 
                   {openHistoryId === action.id && (
-                    <div className="ml-6 bg-background border border-border rounded-md p-sm flex flex-col gap-xs">
+                    <div className="ml-6 glass-soft border border-border rounded-md p-sm flex flex-col gap-xs">
                       <span className="font-label text-label-sm text-on-surface-variant">Status history</span>
                       {(historyMap[action.id] ?? []).length === 0 ? (
                         <span className="text-body-sm text-on-surface-variant">No status entries recorded yet.</span>

@@ -11,6 +11,7 @@ import {
   NestModule,
 } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { SentryModule } from '@sentry/nestjs/setup';
 import { sql } from 'drizzle-orm';
 import { mergeMap } from 'rxjs';
 import type { FastifyReply } from 'fastify';
@@ -18,10 +19,15 @@ import { AcademyController, AdminAcademyController } from './academy/academy.con
 import { AppController } from './app.controller.js';
 import { AdminGuard } from './auth/admin.guard.js';
 import { JwtAuthGuard, type AuthenticatedFastifyRequest } from './auth/jwt-auth.guard.js';
-import { JwtService } from './auth/jwt.service.js';
+import {
+  createSupabaseMfaStatusResolver,
+  JwtService,
+  type MfaStatusResolver,
+} from './auth/jwt.service.js';
 import { MeController } from './auth/me.controller.js';
 import { AccountController } from './account/account.controller.js';
 import { AccountService } from './account/account.service.js';
+import { SessionsController } from './sessions/sessions.controller.js';
 import type { AppEnv } from './config/env.js';
 import { ActionsController } from './credit/actions.controller.js';
 import { CreditAccountsController } from './credit/credit-accounts.controller.js';
@@ -117,6 +123,13 @@ export class AppModule implements NestModule {
       (env.SUPABASE_URL
         ? `${env.SUPABASE_URL.replace(/\/+$/, '')}/auth/v1/.well-known/jwks.json`
         : undefined);
+    const mfaStatusResolver: MfaStatusResolver | undefined =
+      env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+        ? createSupabaseMfaStatusResolver({
+            supabaseUrl: env.SUPABASE_URL,
+            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+          })
+        : undefined;
     const notificationWiring: Provider[] = notificationProviders(env).filter((provider) => {
       if (typeof provider !== 'object' || provider === null || !('provide' in provider)) return true;
       return provider.provide !== NotificationWorkerService;
@@ -124,6 +137,7 @@ export class AppModule implements NestModule {
 
     return {
       module: AppModule,
+      imports: [SentryModule.forRoot()],
       controllers: [
         AppController,
         MeController,
@@ -143,6 +157,7 @@ export class AppModule implements NestModule {
         ...NOTIFICATION_CONTROLLERS,
         RlsProbeController,
         AccountController,
+        SessionsController,
       ],
       providers: [
         {
@@ -156,6 +171,7 @@ export class AppModule implements NestModule {
               jwksUrl,
               issuer,
               audience: env.SUPABASE_JWT_AUDIENCE,
+              mfaStatusResolver,
             }),
         },
         {
@@ -222,6 +238,13 @@ export class AppModule implements NestModule {
         },
         JwtAuthGuard,
         AdminGuard,
+        {
+          provide: 'ACCOUNT_DELETE_AUTH_CONFIG',
+          useValue: {
+            supabaseUrl: env.SUPABASE_URL,
+            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+          },
+        },
         AccountService,
         { provide: APP_GUARD, useClass: RateLimitGuard },
         { provide: APP_INTERCEPTOR, useClass: RequestLogInterceptor },

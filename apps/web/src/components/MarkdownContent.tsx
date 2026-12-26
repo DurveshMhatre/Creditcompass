@@ -63,7 +63,7 @@ const markdownComponents: Components = {
   ),
   pre: ({ node: _node, ...props }) => (
     <pre
-      className="my-sm overflow-x-auto rounded-md border border-border bg-surface-container-low p-sm font-mono text-body-sm text-on-surface [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-body-sm"
+      className="my-sm overflow-x-auto rounded-md border border-border glass-soft p-sm font-mono text-body-sm text-on-surface [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-body-sm"
       {...props}
     />
   ),

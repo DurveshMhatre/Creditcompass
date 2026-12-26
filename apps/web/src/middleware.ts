@@ -18,6 +18,8 @@ const PROTECTED_PREFIXES = [
   '/report',
   '/post-auth',
   '/settings',
+  '/security',
+  '/mfa',
   '/help',
 ];
 const AUTH_PAGES = ['/sign-in', '/sign-up'];
@@ -68,8 +70,12 @@ export async function middleware(request: NextRequest) {
 
   let hasUser = false;
   try {
-    const result = await supabase.auth.getUser();
-    hasUser = Boolean(result.data.user);
+    // getClaims verifies the JWT signature/expiry locally when Supabase uses
+    // asymmetric signing keys (and falls back to a server check for symmetric
+    // keys), avoiding a remote /auth/v1/user round trip on every navigation.
+    const result = await supabase.auth.getClaims();
+    const claims = result.data?.claims;
+    hasUser = !result.error && typeof claims?.sub === 'string' && claims.sub.length > 0;
   } catch {
     // Fail closed on protected pages if auth validation is unavailable; never
     // treat a cached/unverified cookie as an authenticated user.
@@ -125,6 +131,8 @@ export const config = {
     '/report/:path*',
     '/post-auth',
     '/settings/:path*',
+    '/security/:path*',
+    '/mfa',
     '/help/:path*',
     '/settings',
     '/help',

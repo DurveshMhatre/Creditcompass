@@ -79,7 +79,7 @@ export default function RemindersPage() {
       <div className="flex flex-wrap justify-end gap-sm">
         <Link
           href="/notifications"
-          className="inline-flex items-center gap-xs px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-md hover:bg-background"
+          className="inline-flex items-center gap-xs px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-md hover:bg-background"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
           <span>Notifications</span>
@@ -95,17 +95,17 @@ export default function RemindersPage() {
 
       {/* Summary Strip (Stitch 19._reminders parity, real counts) */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
-        <article className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
+        <article className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
           <span className="font-label text-label-md text-on-surface-variant">Upcoming (next 14 days)</span>
           <span className="font-headline text-headline-lg text-primary tabular-nums">{upcomingCount}</span>
         </article>
-        <article className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
+        <article className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
           <span className="font-label text-label-md text-on-surface-variant">Autopay marked enabled</span>
           <span className="font-headline text-headline-lg text-primary tabular-nums">
             {autopayCount} of {activeCount}
           </span>
         </article>
-        <article className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
+        <article className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-xs">
           <span className="font-label text-label-md text-on-surface-variant">Delivery channels</span>
           <span className="font-title text-title-md text-secondary-text">In-app active</span>
           <span className="font-body text-body-sm text-on-surface-variant">Email &amp; push providers pending</span>
@@ -118,7 +118,7 @@ export default function RemindersPage() {
         </div>
       )}
 
-      <section className="bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
+      <section className="glass border border-border rounded-lg flex flex-col overflow-hidden">
         <div className="p-md lg:px-lg border-b border-border flex flex-wrap items-center justify-between gap-md">
           <h2 className="font-title text-title-md text-on-surface">Scheduled reminders ({items.length})</h2>
           <div className="flex items-center gap-xs">
@@ -184,7 +184,7 @@ export default function RemindersPage() {
                       type="button"
                       disabled={busyId === rem.id}
                       onClick={() => void markPaid(rem)}
-                      className="px-md py-xs rounded border border-border bg-surface font-label text-label-md text-on-surface hover:bg-background disabled:opacity-60"
+                      className="px-md py-xs rounded border border-border glass-soft font-label text-label-md text-on-surface hover:bg-background disabled:opacity-60"
                     >
                       {rem.recurrence === 'once' ? 'Mark completed' : 'Mark paid (advance)'}
                     </button>

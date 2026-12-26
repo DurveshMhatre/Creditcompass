@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { SignOutButton } from '@/components/SignOutButton';
 import { Icon, PageSection } from '@/components/StitchUI';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 
 const PREFERENCE_LINKS = [
@@ -31,13 +32,12 @@ export default async function SettingsPage() {
   let email: string | null = null;
 
   if (supabase) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
+    const { data, error } = await supabase.auth.getClaims();
+    const claims = data?.claims;
+    if (error || typeof claims?.sub !== 'string') {
       redirect('/sign-in?next=/settings');
     }
-    email = user.email ?? null;
+    email = typeof claims.email === 'string' ? claims.email : null;
   }
 
   return (
@@ -72,35 +72,46 @@ export default async function SettingsPage() {
           </PageSection>
 
           <PageSection
+            title="Appearance"
+            subtitle="Choose how CreditCompass looks on this device. System follows your OS light or dark setting."
+            icon="palette"
+          >
+            <ThemeToggle />
+          </PageSection>
+
+          <PageSection
             title="Security & privacy"
-            subtitle="Only capabilities active in this build are shown as available."
+            subtitle="Authenticator-app two-factor authentication and your active browser session."
+            icon="shield"
           >
             <div className="flex flex-col gap-sm">
-              <div className="flex items-start justify-between gap-sm rounded-lg border border-border bg-surface-container-low p-md">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md rounded-xl border border-border glass-soft p-md">
                 <div className="flex items-start gap-sm">
-                  <Icon name="shield" className="mt-0.5 text-[20px] text-primary" />
+                  <Icon name="verified_user" className="mt-0.5 text-[22px] text-secondary-text" />
                   <div>
-                    <p className="font-label text-label-lg text-on-surface">Connected credit services</p>
+                    <p className="font-label text-label-lg text-on-surface">Account protection</p>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      No live credit bureau connection is active. Scores and reports in CreditCompass are
-                      self-reported or clearly labelled illustrative samples.
+                      Set up an authenticator app (TOTP) for two-factor authentication and review the
+                      browser currently signed in to your account.
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full bg-surface-container px-sm py-xs font-label text-label-md text-on-surface-variant">
-                  None connected
-                </span>
+                <Link
+                  href="/security"
+                  className="shrink-0 inline-flex items-center justify-center gap-xs rounded-full bg-primary px-md py-sm min-h-[40px] font-label text-label-md text-on-primary hover:opacity-95"
+                >
+                  Open Security &amp; Privacy
+                  <Icon name="arrow_forward" className="text-[16px]" />
+                </Link>
               </div>
 
-              <div className="flex items-start gap-sm rounded-lg border border-border bg-surface-container-low p-md">
-                <Icon name="enhanced_encryption" className="mt-0.5 text-[20px] text-primary" />
-                <div>
-                  <p className="font-label text-label-lg text-on-surface">Security controls</p>
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    Advanced options such as two-factor authentication and biometric lock are not enabled in this
-                    build and are not presented as saved preferences.
-                  </p>
-                </div>
+              <div className="flex items-start gap-sm rounded-xl border border-border glass-soft p-md">
+                <Icon name="info" className="mt-0.5 text-[20px] text-secondary-text shrink-0" />
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  CreditCompass does not connect to a credit bureau. Scores and reports you see are
+                  self-reported or clearly labelled illustrative samples. On Android, the mobile app also
+                  supports fingerprint app lock.
+                </p>
               </div>
             </div>
           </PageSection>
@@ -128,7 +139,7 @@ export default async function SettingsPage() {
             <SignOutButton />
           </PageSection>
 
-          <div className="rounded-lg border border-border bg-surface p-md">
+          <div className="rounded-lg border border-border glass-soft p-md">
             <p className="font-label text-label-lg text-on-surface">Delete account</p>
             <p className="mt-xs font-body text-body-sm text-on-surface-variant">
               Account deletion is unavailable in this build. The approved production identity-removal procedure is
@@ -138,7 +149,7 @@ export default async function SettingsPage() {
               type="button"
               disabled
               aria-label="Account deletion is unavailable in this build"
-              className="mt-sm inline-flex min-h-[44px] items-center justify-center rounded border border-border bg-surface-container px-md py-sm font-label text-label-lg text-on-surface-variant opacity-60"
+              className="mt-sm inline-flex min-h-[44px] items-center justify-center rounded border border-border glass-soft px-md py-sm font-label text-label-lg text-on-surface-variant opacity-60"
             >
               Delete account — unavailable
             </button>

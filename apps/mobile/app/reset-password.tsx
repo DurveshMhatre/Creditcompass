@@ -10,7 +10,7 @@ import {
   SuccessState,
 } from '../src/components/stitch';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
-import { stitchColors } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors } from '../src/theme/stitch';
 
 export default function ResetPasswordScreen() {
   const [password, setPassword] = useState('');
@@ -95,6 +95,6 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-});
+}));

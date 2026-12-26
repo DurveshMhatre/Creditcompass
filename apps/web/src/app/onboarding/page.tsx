@@ -122,7 +122,7 @@ export default function OnboardingPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center py-lg">
-        <div className="max-w-2xl w-full bg-surface border border-border rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
+        <div className="max-w-2xl w-full glass border border-border rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
           {loading ? (
             <p className="font-body text-body-md text-on-surface-variant">Loading your setup…</p>
           ) : step === 1 ? (

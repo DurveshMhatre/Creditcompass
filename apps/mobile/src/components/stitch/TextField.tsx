@@ -7,7 +7,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import { stitchColors, stitchRadius } from '../../theme/stitch';
+import { createThemedStyles, stitchColors, stitchRadius } from '../../theme/stitch';
 import { Icon } from './Icon';
 import { StitchText } from './StitchText';
 
@@ -97,13 +97,13 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   wrap: { gap: 4 },
   inputWrap: {
-    minHeight: 44,
-    borderRadius: stitchRadius.sm,
-    backgroundColor: stitchColors.lightSurface,
-    paddingHorizontal: 12,
+    minHeight: 46,
+    borderRadius: stitchRadius.full,
+    backgroundColor: colors.glassSurface,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -112,11 +112,11 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minHeight: 40,
-    color: stitchColors.lightOnSurface,
-    fontFamily: 'InstrumentSans_400Regular',
+    color: colors.lightOnSurface,
+    fontFamily: 'Inter_400Regular',
     fontSize: 14,
     lineHeight: 20,
     paddingVertical: 8,
   },
   multilineInput: { minHeight: 92, textAlignVertical: 'top' },
-});
+}));

@@ -93,7 +93,7 @@ export default function AdminAcademyCmsPage() {
       subtitle="Protected admin workspace — requires server-side app_role = 'admin' verified by AdminGuard and RLS."
     >
       {loading ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-on-surface-variant">
+        <div className="glass border border-border rounded-lg p-xl text-on-surface-variant">
           Checking admin access...
         </div>
       ) : forbidden ? (
@@ -112,7 +112,7 @@ export default function AdminAcademyCmsPage() {
             </div>
           )}
 
-          <form onSubmit={(e) => void handleCreate(e)} className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <form onSubmit={(e) => void handleCreate(e)} className="glass border border-border rounded-lg p-lg flex flex-col gap-md">
             <h2 className="font-title text-title-md text-on-surface">Create new guide</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
               <input
@@ -186,7 +186,7 @@ export default function AdminAcademyCmsPage() {
             </div>
           </form>
 
-          <section className="bg-surface border border-border rounded-lg overflow-hidden divide-y divide-border">
+          <section className="glass border border-border rounded-lg overflow-hidden divide-y divide-border">
             {articles.map((a) => (
               <div key={a.id} className="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
                 <div>

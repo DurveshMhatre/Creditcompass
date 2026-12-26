@@ -1,0 +1,16 @@
+{
+  "id": "phase6-score-flow-and-web-stitch-charts",
+  "intent": "Mobile: make the dashboard Add a score flow land on the Stitch-structured Credit Health screen and give Credit Health an Add credit score CTA when no score exists / Update credit score CTA when a score already exists (opening the score tracker). Restyle apps/mobile/app/scores.tsx from the old generic tracker UI to the shared Stitch Screen/Header/footer/bottom-tab structure and components, preserving existing score CRUD, validation, source labelling and honest self-reported/illustrative wording. Web: align the dashboard, Credit Health and Credit Score History pages with the Stitch web reference (08 overview dashboard, 09 credit health details, 10 credit score history), adding real data-driven analysis, metric cards, score-history charts with time-range selection, and score event timeline while preserving existing Supabase auth, API client usage, error/loading/empty states and honest illustrative/self-reported labelling; no fabricated bureau scores or sample data. Update documentation with the changes and verification limits. No backend, API, contracts, domain, database, migration, RLS, production-data or auth-behavior changes.",
+  "files": [
+    "apps/mobile/app/dashboard.tsx",
+    "apps/mobile/app/health.tsx",
+    "apps/mobile/app/scores.tsx",
+    "apps/web/src/app/dashboard/page.tsx",
+    "apps/web/src/components/DashboardOverview.tsx",
+    "apps/web/src/app/health/page.tsx",
+    "apps/web/src/app/scores/page.tsx",
+    "apps/web/src/components/StitchCharts.tsx",
+    "apps/web/src/components/StitchUI.tsx",
+    "docs/phase-6/PHASE_6_SCORE_FLOW_AND_WEB_STITCH_CHARTS.md"
+  ]
+}

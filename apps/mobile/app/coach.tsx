@@ -11,16 +11,18 @@ import {
   Screen,
   StitchText,
   Header,
+  IconButton,
 } from '../src/components/stitch';
+import { CoachHistoryDrawer } from '../src/features/coach/CoachChat';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 const SUGGESTED = [
   'What is credit utilisation and why does 30% matter in India?',
   'Explain statement closing date vs payment due date.',
   'Should I close an older unused credit card?',
-  'What is the difference between a bureau score and Credit Health?',
+  'What is the difference between an official credit score and Credit Health?',
 ];
 
 /** Stitch 24 AI Coach home. Full chat logic lives in /coach-chat and CoachChat. */
@@ -34,6 +36,8 @@ export default function AiCoachScreen() {
   const [loading, setLoading] = useState(true);
   const [updatingConsent, setUpdatingConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const loadSeq = useRef(0);
 
   const load = useCallback(async () => {
@@ -92,9 +96,38 @@ export default function AiCoachScreen() {
     });
   }
 
+  async function openHistory() {
+    setHistoryOpen(true);
+    if (!session) return;
+    setHistoryLoading(true);
+    try {
+      setConversations(await client.listAiConversations());
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to refresh chat history.'));
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
+  function startNewChat() {
+    setHistoryOpen(false);
+    router.push({ pathname: '/coach-chat', params: { newChat: '1' } });
+  }
+
   return (
     <Screen bottomTab="coach" padded={false} refreshing={loading} onRefresh={() => void load()}>
-      <Header title="AI Credit Coach" showBack={false} />
+      <Header
+        title="AI Credit Coach"
+        showBack={false}
+        right={
+          <IconButton
+            icon="menu"
+            variant="outline"
+            accessibilityLabel="Open chat history"
+            onPress={() => void openHistory()}
+          />
+        }
+      />
       <View style={styles.body}>
         {error ? <InlineAlert message={error} tone="danger" /> : null}
         {loading && !availability ? (
@@ -106,7 +139,7 @@ export default function AiCoachScreen() {
                 <Pill label="Educational guidance" tone="accent" />
                 <StitchText variant="headlineSm" color={stitchColors.lightOnPrimary}>A clearer next step for your credit habits.</StitchText>
                 <StitchText variant="bodyMd" color={stitchColors.primary90}>
-                  Ask general questions or, with consent, personalised questions based on your tracked context. CreditCompass is not a bureau or guaranteed financial advice.
+                  Ask general questions or, with consent, personalised questions based on your tracked context. CreditCompass does not access credit reports or provide guaranteed financial advice.
                 </StitchText>
               </View>
               <Button
@@ -189,19 +222,31 @@ export default function AiCoachScreen() {
           </>
         )}
       </View>
+      <CoachHistoryDrawer
+        visible={historyOpen}
+        conversations={conversations}
+        activeConversationId={null}
+        loading={historyLoading}
+        onClose={() => setHistoryOpen(false)}
+        onSelect={(conversation) => {
+          setHistoryOpen(false);
+          openChat(undefined, conversation.id);
+        }}
+        onNewChat={startNewChat}
+      />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 16, paddingHorizontal: stitchLayout.pageMargin, gap: 16 },
   hero: { gap: 8, marginBottom: 14 },
   consentRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   consentText: { flex: 1, gap: 3 },
   section: { gap: 10 },
   suggestions: { gap: 8 },
-  suggestion: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, borderRadius: 12, backgroundColor: stitchColors.lightSurface, paddingHorizontal: 12, paddingVertical: 8 },
-  suggestionIndex: { width: 28, height: 28, borderRadius: 14, backgroundColor: stitchColors.accent, alignItems: 'center', justifyContent: 'center' },
+  suggestion: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.lightOutlineVariant, borderRadius: 12, backgroundColor: colors.lightSurface, paddingHorizontal: 12, paddingVertical: 8 },
+  suggestionIndex: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   suggestionText: { flex: 1 },
   stack: { gap: 8 },
-});
+}));

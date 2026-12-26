@@ -53,6 +53,9 @@ const EnvSchema = z.object({
   SUPABASE_JWKS_URL: optionalUrl,
   SUPABASE_JWT_ISSUER: optionalUrl,
   SUPABASE_JWT_AUDIENCE: z.string().min(1).default('authenticated'),
+  // Server-only Supabase service-role credential for MFA factor lookups.
+  // Leave empty to run without API-side MFA enforcement (legacy/local mode).
+  SUPABASE_SERVICE_ROLE_KEY: optionalString,
 
   // Phase 4: Server-only AI provider configuration (never exposed to clients)
   GROQ_API_KEY: optionalString,
@@ -143,6 +146,13 @@ const EnvSchema = z.object({
       code: z.ZodIssueCode.custom,
       path: ['NOTIFICATION_EMAIL_ENABLED'],
       message: 'Email delivery requires provider URL, API key, sender, and approved test recipient',
+    });
+  }
+  if (env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_URL) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['SUPABASE_SERVICE_ROLE_KEY'],
+      message: 'SUPABASE_SERVICE_ROLE_KEY requires SUPABASE_URL for API-side MFA enforcement',
     });
   }
   if (env.NODE_ENV === 'production' && env.NOTIFICATION_EMAIL_ENABLED) {

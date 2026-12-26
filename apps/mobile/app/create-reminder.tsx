@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Header, Screen } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchLayout, stitchColors } from '../src/theme/stitch';
 
 const REMINDER_TYPES = [
   { value: 'payment_due', label: 'Payment due' },
@@ -81,7 +82,9 @@ export default function CreateReminderScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <Screen padded={false} keyboardAvoiding contentStyle={styles.container}>
+      <Header title="New reminder" subtitle="Stay on top of due dates" />
+      <View style={styles.body}>
       {error && (
         <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
           {error}
@@ -94,7 +97,7 @@ export default function CreateReminderScreen() {
           value={title}
           onChangeText={setTitle}
           placeholder="e.g., Card bill due"
-          placeholderTextColor="#5E6C7F"
+          placeholderTextColor={stitchColors.lightOnSurfaceVariant}
           style={styles.input}
           accessibilityLabel="Reminder title"
         />
@@ -127,7 +130,7 @@ export default function CreateReminderScreen() {
           value={nextDueDate}
           onChangeText={setNextDueDate}
           placeholder="2026-12-28"
-          placeholderTextColor="#5E6C7F"
+          placeholderTextColor={stitchColors.lightOnSurfaceVariant}
           maxLength={10}
           style={styles.input}
           accessibilityLabel="Next due date"
@@ -141,7 +144,7 @@ export default function CreateReminderScreen() {
           onChangeText={setAmountRupees}
           keyboardType="decimal-pad"
           placeholder="e.g., 4500"
-          placeholderTextColor="#5E6C7F"
+          placeholderTextColor={stitchColors.lightOnSurfaceVariant}
           style={styles.input}
           accessibilityLabel="Expected amount in INR"
         />
@@ -183,7 +186,7 @@ export default function CreateReminderScreen() {
           value={note}
           onChangeText={setNote}
           placeholder="e.g., Pay from salary account"
-          placeholderTextColor="#5E6C7F"
+          placeholderTextColor={stitchColors.lightOnSurfaceVariant}
           style={styles.input}
           accessibilityLabel="Reminder note"
         />
@@ -223,23 +226,25 @@ export default function CreateReminderScreen() {
       >
         <Text style={styles.submitText}>{saving ? 'Saving...' : 'Save Reminder'}</Text>
       </Pressable>
-    </ScrollView>
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, gap: 10, paddingBottom: 16 },
-  error: { color: '#650713', backgroundColor: '#FFEDEB', padding: 10, borderRadius: 8, fontSize: 13 },
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  container: { gap: 10, paddingBottom: 24 },
+  body: { paddingHorizontal: stitchLayout.pageMargin, gap: 12 },
+  error: { color: stitchColors.onDangerContainer, backgroundColor: stitchColors.dangerContainer, padding: 10, borderRadius: 8, fontSize: 13 },
   field: { gap: 6 },
-  label: { color: '#142B4A', fontSize: 13, fontWeight: '600' },
+  label: { color: stitchColors.lightOnSurface, fontSize: 13, fontWeight: '600' },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.glassSurface,
     borderWidth: 1,
-    borderColor: '#E5EAF0',
+    borderColor: stitchColors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: '#182638',
+    color: stitchColors.lightOnSurface,
     fontSize: 14,
     minHeight: 44,
   },
@@ -249,23 +254,23 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5EAF0',
-    backgroundColor: '#FFFFFF',
+    borderColor: stitchColors.border,
+    backgroundColor: colors.glassSurface,
     minHeight: 44,
     justifyContent: 'center',
   },
-  pillActive: { backgroundColor: '#142B4A', borderColor: '#142B4A' },
-  pillText: { color: '#182638', fontSize: 13, textTransform: 'capitalize' },
-  pillTextActive: { color: '#FFFFFF' },
+  pillActive: { backgroundColor: stitchColors.lightPrimaryDeep, borderColor: stitchColors.lightPrimaryDeep },
+  pillText: { color: stitchColors.lightOnSurface, fontSize: 13, textTransform: 'capitalize' },
+  pillTextActive: { color: '#FFFFFF', fontWeight: '600' },
   submitBtn: {
-    backgroundColor: '#16A6A1',
-    paddingVertical: 8,
-    borderRadius: 10,
+    backgroundColor: stitchColors.lightPrimaryDeep,
+    paddingVertical: 10,
+    borderRadius: 999,
     alignItems: 'center',
     marginTop: 4,
-    minHeight: 44,
+    minHeight: 46,
     justifyContent: 'center',
   },
-  submitText: { color: '#00201F', fontWeight: '700', fontSize: 15 },
+  submitText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   btnDisabled: { opacity: 0.55 },
-});
+}));

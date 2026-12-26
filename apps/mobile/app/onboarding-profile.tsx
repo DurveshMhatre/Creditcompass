@@ -10,7 +10,7 @@ import {
   StitchText,
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
-import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
 
 type YesNo = 'yes' | 'no' | null;
 type ScoreAccess = 'yes' | 'no' | 'not_sure' | null;
@@ -145,30 +145,30 @@ function ChoiceButton({ label, selected, onPress }: { label: string; selected: b
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8 },
   backBtn: {
-    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface, alignItems: 'center', justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface, alignItems: 'center', justifyContent: 'center',
   },
   backPlaceholder: { width: 44, height: 44 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 6, borderRadius: 3, backgroundColor: stitchColors.lightOutlineVariant },
-  dotWide: { width: 24, height: 6, borderRadius: 3, backgroundColor: stitchColors.lightOutlineVariant },
-  dotActive: { backgroundColor: stitchColors.secondary },
+  dot: { width: 8, height: 6, borderRadius: 3, backgroundColor: colors.lightOutlineVariant },
+  dotWide: { width: 24, height: 6, borderRadius: 3, backgroundColor: colors.lightOutlineVariant },
+  dotActive: { backgroundColor: colors.secondary },
   content: { paddingHorizontal: stitchLayout.pageMargin, paddingVertical: 10, gap: 8 },
   heading: { gap: 6 },
   questionCard: {
-    borderRadius: stitchRadius.lg, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurfaceVariant, padding: 12, gap: 8,
+    borderRadius: stitchRadius.lg, borderWidth: 1, borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurfaceVariant, padding: 12, gap: 8,
   },
   twoCol: { flexDirection: 'row', gap: 8 },
   threeCol: { flexDirection: 'row', gap: 8 },
   choice: {
     flex: 1, minHeight: 44, paddingHorizontal: 10, borderRadius: stitchRadius.sm,
-    borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, backgroundColor: stitchColors.lightSurface,
+    borderWidth: 1, borderColor: colors.lightOutlineVariant, backgroundColor: colors.lightSurface,
     alignItems: 'center', justifyContent: 'center',
   },
-  choiceSelected: { borderWidth: 2, borderColor: stitchColors.secondary, backgroundColor: stitchColors.accent },
-  footer: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, paddingBottom: 10, gap: 8, backgroundColor: stitchColors.lightSurface },
-});
+  choiceSelected: { borderWidth: 2, borderColor: colors.secondary, backgroundColor: colors.accent },
+  footer: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, paddingBottom: 10, gap: 8, backgroundColor: colors.lightSurface },
+}));

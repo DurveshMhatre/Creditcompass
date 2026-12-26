@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { stitchColors, stitchRadius, stitchShadows } from '../../theme/stitch';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { stitchShadows } from '../../theme/stitch';
+import { useStitchTheme } from '../../theme/ThemeProvider';
+import { GlassSurface, splitGlassStyle } from './GlassSurface';
 
 export interface CardProps {
   children: ReactNode;
@@ -11,7 +13,7 @@ export interface CardProps {
   variant?: 'default' | 'elevated' | 'primary' | 'muted' | 'accent';
 }
 
-/** Stitch bordered surface card with optional press behavior. */
+/** Ocean Glass card: blurred frosted surface, #DCE6EF specular border and soft top highlight. */
 export function Card({
   children,
   style,
@@ -20,44 +22,53 @@ export function Card({
   padded = true,
   variant = 'default',
 }: CardProps) {
-  const bg =
-    variant === 'primary'
-      ? stitchColors.lightPrimary
-      : variant === 'muted'
-        ? stitchColors.lightSurfaceVariant
+  const { colors } = useStitchTheme();
+  const paddingStyle = padded ? styles.padded : undefined;
+  const surfaceProps = {
+    strong: variant === 'elevated' || variant === 'primary',
+    soft: variant === 'muted',
+    backgroundColor:
+      variant === 'primary'
+        ? colors.heroStart
         : variant === 'accent'
-          ? stitchColors.accent
-          : stitchColors.lightSurface;
-  const content = <>{children}</>;
-  const cardStyle = [
-    styles.card,
-    padded && styles.padded,
-    {
-      backgroundColor: bg,
-      borderColor: variant === 'primary' ? stitchColors.lightPrimary : stitchColors.lightOutlineVariant,
-    },
-    variant === 'elevated' && stitchShadows.card,
-    style,
-  ];
-  if (!onPress) return <View style={cardStyle}>{content}</View>;
+          ? colors.accent
+          : variant === 'muted'
+            ? colors.lightSurfaceVariant
+            : undefined,
+    borderColor: variant === 'primary' || variant === 'accent' ? colors.glassBorder : undefined,
+  };
+
+  if (!onPress) {
+    return (
+      <GlassSurface style={style} contentStyle={paddingStyle} {...surfaceProps}>
+        {children}
+      </GlassSurface>
+    );
+  }
+
+  const split = splitGlassStyle(style);
+  const fillParent = split.item.flex !== undefined || split.item.height !== undefined;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [cardStyle, pressed && { opacity: 0.82 }]}
+      style={({ pressed }) => [split.item, pressed && styles.pressed, stitchShadows.card]}
     >
-      {content}
+      <GlassSurface
+        style={[split.shell, fillParent && styles.fillParent]}
+        contentStyle={[paddingStyle, split.content]}
+        {...surfaceProps}
+      >
+        {children}
+      </GlassSurface>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: stitchRadius.md,
-    borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    overflow: 'hidden',
-  },
   padded: { padding: 16 },
+  // flexGrow (not flex: 1) preserves auto flexBasis inside ScrollView rows while equalising heights.
+  fillParent: { flexGrow: 1 },
+  pressed: { opacity: 0.82 },
 });

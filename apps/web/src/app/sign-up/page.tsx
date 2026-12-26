@@ -129,7 +129,7 @@ export default function SignUpPage() {
         type="button"
         disabled={loading}
         onClick={() => void handleGoogle()}
-        className="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-surface border border-border text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors disabled:opacity-60"
+        className="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[46px] rounded-full glass-soft border border-border text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors disabled:opacity-60"
       >
         <GoogleIcon />
         <span>Continue with Google</span>
@@ -151,7 +151,7 @@ export default function SignUpPage() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Your full name"
-            className="w-full rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
+            className="w-full rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
           />
         </label>
 
@@ -166,7 +166,7 @@ export default function SignUpPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded border border-border bg-surface pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
+              className="w-full rounded border border-border glass-soft pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             />
           </div>
         </label>
@@ -183,7 +183,7 @@ export default function SignUpPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full rounded border border-border bg-surface pl-10 pr-11 py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
+              className="w-full rounded border border-border glass-soft pl-10 pr-11 py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             />
             <button
               type="button"
@@ -210,7 +210,7 @@ export default function SignUpPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter your password"
-              className="w-full rounded border border-border bg-surface pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
+              className="w-full rounded border border-border glass-soft pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             />
           </div>
         </label>
@@ -223,17 +223,17 @@ export default function SignUpPage() {
             className="mt-0.5 w-4 h-4 rounded-sm border-border text-primary focus:ring-secondary"
           />
           <span className="font-body text-body-sm text-on-surface-variant">
-            I understand CreditCompass provides educational credit guidance only and is not a credit bureau.
+            I understand CreditCompass provides educational credit guidance only.
           </span>
         </label>
 
         {error && (
-          <p role="alert" className="font-body text-body-sm text-danger bg-danger-container px-sm py-xs rounded">
+          <p role="alert" className="font-body text-body-sm text-on-danger-container bg-danger-container border border-danger/20 px-md py-sm rounded-xl">
             {error}
           </p>
         )}
         {success && (
-          <p role="status" className="font-body text-body-sm text-on-success-container bg-success-container px-sm py-xs rounded">
+          <p role="status" className="font-body text-body-sm text-on-primary-container bg-primary-container border border-secondary/20 px-md py-sm rounded-xl">
             {success}
           </p>
         )}
@@ -241,7 +241,7 @@ export default function SignUpPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[46px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-card hover:opacity-95 hover:-translate-y-px transition-all disabled:opacity-60 disabled:pointer-events-none"
         >
           {loading ? 'Creating account…' : 'Create account'}
         </button>

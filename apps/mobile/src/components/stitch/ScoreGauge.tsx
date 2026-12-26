@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { stitchColors } from '../../theme/stitch';
+import { createThemedStyles, stitchColors } from '../../theme/stitch';
 
 /** Semi-circular Stitch score gauge. Score range is clamped to the product 300-900 scale. */
 export function ScoreGauge({
@@ -46,6 +46,6 @@ export function ScoreGauge({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   wrap: { width: '100%' },
-});
+}));

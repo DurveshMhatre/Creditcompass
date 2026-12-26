@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark, StitchText } from '../src/components/stitch';
 import { useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { getSupabaseMobileClient } from '../src/lib/supabase';
+import { getMfaStatus, needsMfaChallenge } from '../src/lib/mfa';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 /**
  * Stitch 01 Splash. Gate for session restore/bootstrap; signed-out users move
@@ -29,19 +31,36 @@ export default function SplashScreen() {
       return;
     }
     let active = true;
-    const fullName =
-      typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : undefined;
+    void (async () => {
+      // Accounts with authenticator 2FA need an AAL2 session before any API
+      // call; check this before bootstrap so an AAL1 token is not rejected.
+      const supabase = getSupabaseMobileClient();
+      if (supabase) {
+        try {
+          const mfaStatus = await getMfaStatus(supabase);
+          if (!active) return;
+          if (needsMfaChallenge(mfaStatus)) {
+            router.replace('/mfa?next=/');
+            return;
+          }
+        } catch {
+          // If the MFA status check is unavailable, continue; the API remains
+          // the enforcement boundary and will reject AAL1 for enrolled users.
+        }
+      }
 
-    void client
-      .bootstrapProfile(fullName ? { displayName: fullName } : undefined)
-      .then((profile) => {
+      const fullName =
+        typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : undefined;
+
+      try {
+        const profile = await client.bootstrapProfile(fullName ? { displayName: fullName } : undefined);
         if (!active) return;
         router.replace(profile.onboardingCompletedAt ? '/dashboard' : '/onboarding');
-      })
-      .catch(() => {
+      } catch {
         if (!active) return;
         router.replace('/dashboard');
-      });
+      }
+    })();
 
     return () => {
       active = false;
@@ -73,15 +92,15 @@ export default function SplashScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: stitchColors.lightSurface },
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.lightSurface },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: stitchLayout.pageMargin },
   glow: {
     position: 'absolute',
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: stitchColors.accent,
+    backgroundColor: colors.accent,
     opacity: 0.65,
   },
   brandRow: {
@@ -93,4 +112,4 @@ const styles = StyleSheet.create({
   },
   titleWrap: { alignItems: 'center', gap: 6 },
   footer: { paddingHorizontal: stitchLayout.pageMargin, paddingBottom: 16 },
-});
+}));

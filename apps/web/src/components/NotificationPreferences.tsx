@@ -102,7 +102,7 @@ export function NotificationPreferences({
 
   return (
     <div className="flex flex-col gap-lg">
-      <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-sm">
+      <section className="glass border border-border rounded-lg p-lg flex flex-col gap-sm">
         <h2 className="font-title text-title-md text-on-surface">Channel preferences</h2>
         <label className="flex items-center justify-between gap-sm cursor-pointer">
           <span className="font-body text-body-md text-on-surface">In-app alerts</span>
@@ -141,12 +141,12 @@ export function NotificationPreferences({
         </p>
       </section>
 
-      <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-sm">
+      <section className="glass border border-border rounded-lg p-lg flex flex-col gap-sm">
         <div className="flex items-center justify-between gap-sm">
           <h2 className="font-title text-title-md text-on-surface">Category overrides</h2>
           {saving && (
             <span className="font-label text-label-md text-on-surface-variant" role="status">
-              Savingâ€¦
+              Saving…
             </span>
           )}
         </div>
@@ -198,7 +198,7 @@ export function NotificationPreferences({
                             type="checkbox"
                             checked={state.checked}
                             disabled={saving}
-                            aria-label={`${CATEGORY_LABEL[category]} â€“ ${CHANNEL_LABEL[channel]}${
+                            aria-label={`${CATEGORY_LABEL[category]} – ${CHANNEL_LABEL[channel]}${
                               state.overridden ? ' (override)' : ' (channel default)'
                             }`}
                             onChange={(event) =>
@@ -231,7 +231,7 @@ export function NotificationPreferences({
         </div>
       </section>
 
-      <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-sm">
+      <section className="glass border border-border rounded-lg p-lg flex flex-col gap-sm">
         <h2 className="font-title text-title-md text-on-surface">Recent delivery attempts</h2>
         {recentDeliveries.length === 0 ? (
           <p className="font-body text-body-sm text-on-surface-variant">
@@ -249,7 +249,7 @@ export function NotificationPreferences({
                   <span className="font-body text-body-sm text-on-surface">
                     {CHANNEL_LABEL[delivery.channel]}
                     {delivery.attempts > 0
-                      ? ` Â· attempt ${delivery.attempts}/${delivery.maxAttempts}`
+                      ? ` · attempt ${delivery.attempts}/${delivery.maxAttempts}`
                       : ''}
                   </span>
                   <span className="font-body text-body-sm text-on-surface-variant">

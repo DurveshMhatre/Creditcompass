@@ -63,7 +63,7 @@ export default function CreateReminderPage() {
       subtitle="Persistent date-based reminders trigger in-app notifications automatically when within your lead window."
     >
       <div className="max-w-2xl">
-        <form onSubmit={(e) => void handleSubmit(e)} className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+        <form onSubmit={(e) => void handleSubmit(e)} className="glass border border-border rounded-lg p-lg flex flex-col gap-md">
           {error && (
             <div role="alert" className="bg-danger-container text-on-danger-container border border-danger rounded-md p-md text-body-md">
               {error}
@@ -80,7 +80,7 @@ export default function CreateReminderPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Card statement closing check"
-              className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+              className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
             />
           </div>
 
@@ -91,7 +91,7 @@ export default function CreateReminderPage() {
                 id="rem-type"
                 value={reminderType}
                 onChange={(e) => setReminderType(e.target.value as CreateReminderInput['reminderType'])}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               >
                 <option value="payment_due">Payment due</option>
                 <option value="statement_closing">Statement closing</option>
@@ -108,7 +108,7 @@ export default function CreateReminderPage() {
                 required
                 value={nextDueDate}
                 onChange={(e) => setNextDueDate(e.target.value)}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </div>
             <div className="flex flex-col gap-xs">
@@ -117,7 +117,7 @@ export default function CreateReminderPage() {
                 id="rem-rec"
                 value={recurrence}
                 onChange={(e) => setRecurrence(e.target.value as CreateReminderInput['recurrence'])}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               >
                 <option value="monthly">Monthly</option>
                 <option value="weekly">Weekly</option>
@@ -133,7 +133,7 @@ export default function CreateReminderPage() {
                 max={30}
                 value={remindDaysBefore}
                 onChange={(e) => setRemindDaysBefore(e.target.value)}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </div>
             <div className="flex flex-col gap-xs">
@@ -146,7 +146,7 @@ export default function CreateReminderPage() {
                 value={amountRupees}
                 onChange={(e) => setAmountRupees(e.target.value)}
                 placeholder="e.g., 4500"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </div>
             <div className="flex items-end pb-sm">
@@ -170,7 +170,7 @@ export default function CreateReminderPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Never store card numbers or passwords"
-              className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+              className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
             />
           </div>
 

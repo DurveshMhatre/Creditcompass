@@ -6,7 +6,7 @@ const FAQS = [
   {
     question: 'Is CreditCompass a credit bureau?',
     answer:
-      'No. CreditCompass is an educational credit-health and habit-tracking platform. It does not issue official bureau scores or directly modify bureau records. Scores and reports you see are self-reported or clearly labelled illustrative samples.',
+      'No. CreditCompass is an educational credit-health and habit-tracking platform. It does not issue official credit scores or modify credit records. Scores and reports you see are self-reported or clearly labelled illustrative samples.',
   },
   {
     question: 'Does CreditCompass guarantee a credit score increase?',
@@ -79,7 +79,7 @@ export default function HelpPage() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex items-center gap-sm rounded-md border border-border bg-surface px-md py-sm min-h-[44px] font-label text-label-lg text-on-surface hover:bg-background transition-colors"
+                  className="flex items-center gap-sm rounded-md border border-border glass-soft px-md py-sm min-h-[44px] font-label text-label-lg text-on-surface hover:bg-background transition-colors"
                 >
                   <Icon name={link.icon} className="text-[20px] text-primary" />
                   <span className="flex-1">{link.label}</span>

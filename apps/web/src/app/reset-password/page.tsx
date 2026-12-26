@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
             New password (min 8 characters)
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">
+            <span className="material-symbols-outlined text-[18px] text-secondary-text absolute left-3 pointer-events-none" aria-hidden="true">
               lock
             </span>
             <input
@@ -81,7 +81,7 @@ export default function ResetPasswordPage() {
               type="button"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-2 inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:text-on-surface hover:bg-background"
+              className="absolute right-2 inline-flex items-center justify-center w-9 h-9 rounded text-secondary-text hover:text-primary hover:bg-primary-container/60"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 {showPassword ? 'visibility_off' : 'visibility'}
@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
             Confirm new password
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">
+            <span className="material-symbols-outlined text-[18px] text-secondary-text absolute left-3 pointer-events-none" aria-hidden="true">
               lock
             </span>
             <input

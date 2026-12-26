@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Link, useRouter } from 'expo-router';
-import type { CreditHealthSummaryDto } from '@creditcompass/contracts';
+import type { CreditHealthSummaryDto, CreditScoreEntryDto } from '@creditcompass/contracts';
 import {
   Button,
   Card,
@@ -16,12 +24,33 @@ import {
   ScoreGauge,
   Screen,
   StitchText,
+  TextField,
   type PillTone,
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { formatIndianDate } from '@creditcompass/domain';
-import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { SCORE_RANGE, formatIndianDate } from '@creditcompass/domain';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function todayDateInput(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function dateInputToIso(value: string): string | null {
+  const trimmed = value.trim();
+  if (!DATE_PATTERN.test(trimmed)) return null;
+  const parsed = new Date(`${trimmed}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString();
+}
+
+function scoreInputToNumber(value: string): number | null {
+  const num = Number(value.trim());
+  if (!Number.isInteger(num) || num < SCORE_RANGE.min || num > SCORE_RANGE.max) return null;
+  return num;
+}
 
 const CARD_PAYMENT_LABELS: Record<string, string> = {
   always: 'Always in full',
@@ -130,12 +159,12 @@ function factorProgress(factor: CreditHealthSummaryDto['factors'][number]): numb
 }
 
 function scoreSourceCopy(source: string | null): string {
-  if (!source) return 'Illustrative — not a credit bureau score.';
+  if (!source) return 'Illustrative — not an official credit score.';
   const key = source.toLowerCase();
-  if (key === 'bureau_provided') return 'Bureau-provided — educational tracking only, not a credit repair claim.';
-  if (key === 'user_provided') return 'Self-reported / illustrative — not a credit bureau score.';
-  if (key === 'illustrative' || key === 'sample') return 'Illustrative — not a credit bureau score.';
-  return `Source: ${source} · illustrative only — not a credit bureau score.`;
+  if (key === 'bureau_provided') return 'Tracked entry — educational tracking only, not a credit repair claim.';
+  if (key === 'user_provided') return 'Self-reported / illustrative — not an official credit score.';
+  if (key === 'illustrative' || key === 'sample') return 'Illustrative — not an official credit score.';
+  return `Source: ${source} · illustrative only — not an official credit score.`;
 }
 
 function DataPoint({ label, value }: { label: string; value: string }) {
@@ -154,9 +183,17 @@ export default function CreditHealthScreen() {
   const { session } = useAuth();
   const client = useMobileApiClient();
   const [summary, setSummary] = useState<CreditHealthSummaryDto | null>(null);
+  const [scoreEntries, setScoreEntries] = useState<CreditScoreEntryDto[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
+  const [scoreDialogOpen, setScoreDialogOpen] = useState(false);
+  const [dialogScore, setDialogScore] = useState('');
+  const [dialogProvider, setDialogProvider] = useState('Self-reported');
+  const [dialogDate, setDialogDate] = useState(todayDateInput);
+  const [dialogNote, setDialogNote] = useState('');
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [dialogSaving, setDialogSaving] = useState(false);
   const loadSeq = useRef(0);
 
   const load = useCallback(async () => {
@@ -168,12 +205,21 @@ export default function CreditHealthScreen() {
     setLoading(true);
     setError(null);
     try {
-      const loaded = await client.getCreditHealth();
+      const [healthResult, scoresResult] = await Promise.allSettled([
+        client.getCreditHealth(),
+        client.listCreditScores(),
+      ]);
       if (seq !== loadSeq.current) return;
-      setSummary(loaded);
-    } catch (err) {
-      if (seq !== loadSeq.current) return;
-      setError(getApiErrorMessage(err, 'Unable to load credit health.'));
+      if (healthResult.status === 'fulfilled') {
+        setSummary(healthResult.value);
+      } else {
+        setError(
+          getApiErrorMessage(healthResult.reason, 'Unable to load credit health.'),
+        );
+      }
+      if (scoresResult.status === 'fulfilled') {
+        setScoreEntries(scoresResult.value);
+      }
     } finally {
       if (seq === loadSeq.current) setLoading(false);
     }
@@ -182,6 +228,77 @@ export default function CreditHealthScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const latestEntry = useMemo(() => {
+    if (!scoreEntries || scoreEntries.length === 0) return null;
+    return [...scoreEntries].sort(
+      (a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime(),
+    )[0];
+  }, [scoreEntries]);
+
+  const openScoreDialog = () => {
+    setDialogError(null);
+    setDialogScore(latestEntry ? String(latestEntry.score) : '');
+    setDialogProvider(latestEntry?.provider ?? 'Self-reported');
+    setDialogDate(latestEntry ? latestEntry.recordedAt.slice(0, 10) : todayDateInput());
+    setDialogNote(latestEntry?.note ?? '');
+    setScoreDialogOpen(true);
+  };
+
+  const closeScoreDialog = () => {
+    if (dialogSaving) return;
+    setScoreDialogOpen(false);
+    setDialogError(null);
+  };
+
+  async function handleSaveScore() {
+    setDialogError(null);
+    const num = scoreInputToNumber(dialogScore);
+    if (num === null) {
+      setDialogError(`Score must be an integer between ${SCORE_RANGE.min} and ${SCORE_RANGE.max}.`);
+      return;
+    }
+    const recordedAt = dateInputToIso(dialogDate);
+    if (!recordedAt) {
+      setDialogError('Enter a valid score date as YYYY-MM-DD.');
+      return;
+    }
+    const provider = dialogProvider.trim();
+    if (!provider) {
+      setDialogError('Enter a provider or source label.');
+      return;
+    }
+    setDialogSaving(true);
+    try {
+      if (latestEntry) {
+        await client.updateCreditScore(latestEntry.id, {
+          score: num,
+          provider,
+          recordedAt,
+          note: dialogNote.trim() ? dialogNote.trim() : null,
+          expectedVersion: latestEntry.version,
+        });
+      } else {
+        await client.createCreditScore({
+          score: num,
+          provider,
+          recordedAt,
+          note: dialogNote.trim() || undefined,
+        });
+      }
+      setScoreDialogOpen(false);
+      await load();
+    } catch (err) {
+      setDialogError(
+        getApiErrorMessage(
+          err,
+          latestEntry ? 'Unable to update score.' : 'Unable to save score.',
+        ),
+      );
+    } finally {
+      setDialogSaving(false);
+    }
+  }
 
   const toggleFactor = (key: string, defaultOpen: boolean) => {
     setOpenKeys((prev) => ({ ...prev, [key]: !(prev[key] ?? defaultOpen) }));
@@ -199,15 +316,15 @@ export default function CreditHealthScreen() {
         title="Credit Health"
         showBack={false}
         right={
-          <Link href="/report" asChild>
+          <Link href="/score-simulator" asChild>
             <Pressable
               style={styles.headerChip}
               accessibilityRole="link"
-              accessibilityLabel="Open full credit report"
+              accessibilityLabel="Open Score Simulator"
               hitSlop={6}
             >
               <StitchText variant="labelSm" color={stitchColors.tealText}>
-                Full report
+                Simulator
               </StitchText>
             </Pressable>
           </Link>
@@ -282,13 +399,24 @@ export default function CreditHealthScreen() {
                 </StitchText>
               ) : (
                 <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} align="center">
-                  Add a self-reported score to see an illustrative gauge. Not a credit bureau score.
+                  Add a self-reported score to see an illustrative gauge. Not an official credit score.
                 </StitchText>
               )}
 
               <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} align="center">
                 Rules {summary.rulesVersion}
               </StitchText>
+
+              <Button
+                label={summary.latestScore !== null ? 'Update credit score' : 'Add credit score'}
+                accessibilityLabel={
+                  summary.latestScore !== null
+                    ? 'Update credit score in a dialog'
+                    : 'Add credit score in a dialog'
+                }
+                icon={summary.latestScore !== null ? 'edit' : 'add'}
+                onPress={openScoreDialog}
+              />
 
               <View style={styles.actionRow}>
                 <Button
@@ -322,11 +450,11 @@ export default function CreditHealthScreen() {
                   fullWidth={false}
                 />
                 <Button
-                  label="Full report"
-                  accessibilityLabel="Open full credit report"
+                  label="Score simulator"
+                  accessibilityLabel="Open Score Simulator"
                   variant="secondary"
-                  icon="description"
-                  onPress={() => router.push('/report')}
+                  icon="tune"
+                  onPress={() => router.push('/score-simulator')}
                   style={styles.halfBtn}
                   fullWidth={false}
                 />
@@ -395,7 +523,7 @@ export default function CreditHealthScreen() {
                   />
                 </View>
                 <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
-                  Self-reported check — illustrative guidance only, not a credit bureau score.
+                  Self-reported check — illustrative guidance only, not an official credit score.
                 </StitchText>
               </Card>
             ) : (
@@ -514,17 +642,118 @@ export default function CreditHealthScreen() {
               color={stitchColors.lightOnSurfaceVariant}
               style={styles.disclaimer}
             >
-              CreditCompass is an educational tool and is not a credit bureau. Scores and bands shown here
-              are illustrative or self-reported unless explicitly labelled bureau-provided.
+              CreditCompass is an educational tool and does not access credit reports. Scores and bands shown here
+              are illustrative or self-reported unless explicitly labelled as a tracked entry.
             </StitchText>
           </>
         ) : null}
       </View>
+
+      <Modal
+        visible={scoreDialogOpen}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={closeScoreDialog}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={closeScoreDialog}
+            accessibilityLabel="Close score dialog"
+          />
+          <View style={styles.modalCard} accessibilityViewIsModal>
+            <View style={styles.modalHeader}>
+              <StitchText variant="headlineSm" accessibilityRole="header">
+                {latestEntry ? 'Update credit score' : 'Add credit score'}
+              </StitchText>
+              <Pressable
+                onPress={closeScoreDialog}
+                style={styles.modalCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close score dialog"
+                disabled={dialogSaving}
+                hitSlop={6}
+              >
+                <Icon name="close" size={20} color={stitchColors.lightOnSurfaceVariant} />
+              </Pressable>
+            </View>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.modalContent}
+            >
+              <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                {latestEntry
+                  ? 'Update your latest score entry. Scores are self-reported unless clearly labelled as a tracked entry and are not an official credit score.'
+                  : 'Log a self-reported score you checked elsewhere. CreditCompass does not access credit reports.'}
+              </StitchText>
+              <TextField
+                label={`Score (${SCORE_RANGE.min}–${SCORE_RANGE.max})`}
+                placeholder={`${SCORE_RANGE.min}–${SCORE_RANGE.max}`}
+                keyboardType="number-pad"
+                value={dialogScore}
+                onChangeText={setDialogScore}
+                accessibilityLabel="Credit score value"
+              />
+              <TextField
+                label="Provider or source"
+                placeholder="Self-reported"
+                value={dialogProvider}
+                onChangeText={setDialogProvider}
+                accessibilityLabel="Score provider or source label"
+              />
+              <TextField
+                label="Score date"
+                placeholder="YYYY-MM-DD"
+                value={dialogDate}
+                onChangeText={setDialogDate}
+                maxLength={10}
+                accessibilityLabel="Score date"
+              />
+              <TextField
+                label="Note (optional)"
+                placeholder="e.g. Monthly score check"
+                value={dialogNote}
+                onChangeText={setDialogNote}
+                accessibilityLabel="Score note"
+              />
+              {dialogError ? <InlineAlert message={dialogError} tone="danger" /> : null}
+              <View style={styles.modalActions}>
+                <Button
+                  label="Cancel"
+                  variant="secondary"
+                  disabled={dialogSaving}
+                  onPress={closeScoreDialog}
+                  style={styles.halfBtn}
+                  fullWidth={false}
+                />
+                <Button
+                  label={
+                    dialogSaving
+                      ? 'Saving…'
+                      : latestEntry
+                        ? 'Update credit score'
+                        : 'Add credit score'
+                  }
+                  loading={dialogSaving}
+                  disabled={dialogSaving}
+                  onPress={() => void handleSaveScore()}
+                  style={styles.halfBtn}
+                  fullWidth={false}
+                />
+              </View>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   screenContent: { gap: 0 },
   headerChip: {
     minHeight: 44,
@@ -532,8 +761,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -574,7 +803,7 @@ const styles = StyleSheet.create({
     width: '47%',
     flexGrow: 1,
     borderRadius: stitchRadius.md,
-    backgroundColor: stitchColors.lightSurfaceVariant,
+    backgroundColor: colors.lightSurfaceVariant,
     padding: 10,
     gap: 2,
   },
@@ -584,7 +813,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: stitchColors.warningContainer,
+    backgroundColor: colors.warningContainer,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -601,6 +830,43 @@ const styles = StyleSheet.create({
   factorTitleWrap: { flex: 1, gap: 2 },
   factorRight: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
-  factorBody: { gap: 6, paddingTop: 4, borderTopWidth: 1, borderTopColor: stitchColors.lightOutlineVariant },
+  factorBody: { gap: 6, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.lightOutlineVariant },
   disclaimer: { lineHeight: 17 },
-});
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(2, 28, 58, 0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: stitchLayout.pageMargin,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 430,
+    maxHeight: '88%',
+    borderRadius: stitchRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lightOutlineVariant,
+  },
+  modalCloseBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: stitchRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalContent: { padding: 16, gap: 12 },
+  modalActions: { flexDirection: 'row', gap: 10, marginTop: 4 },
+}));

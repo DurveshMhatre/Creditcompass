@@ -455,3 +455,19 @@ export const aiUsageLogs = pgTable('ai_usage_logs', {
   promptVersion: text('prompt_version').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Synced active device sessions across Web, Android, and iOS.
+ * Stores no IP addresses or auth tokens — only a random per-device key and display label.
+ */
+export const userSessions = pgTable('user_sessions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id').notNull(),
+  deviceKey: text('device_key').notNull(),
+  platform: text('platform').notNull(),
+  deviceLabel: text('device_label').notNull(),
+  lastActiveAt: timestamp('last_active_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type UserSessionRow = typeof userSessions.$inferSelect;

@@ -5,32 +5,39 @@
     "scheme": "creditcompass",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5F7FA"
+      "backgroundColor": "#E7F1F8"
     },
     "android": {
       "package": "com.creditcompass.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F5F7FA"
+        "backgroundColor": "#E7F1F8"
       }
     },
     "plugins": [
+      "@sentry/react-native/expo",
       "expo-router",
       [
         "expo-notifications",
         {
-          "color": "#142B4A",
+          "color": "#2673A6",
           "defaultChannel": "creditcompass-reminders"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.replace-before-ios-build"
+        }
+      ]
     ],
     "extra": {
       "router": {},

@@ -15,8 +15,9 @@ import {
 import type { OnboardingStateDto } from '@creditcompass/contracts';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
+import { markFingerprintOfferEligible } from '../src/lib/biometric';
 import { getUserDisplayName } from '../src/lib/stitch-format';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 const GOAL_LABELS: Record<string, string> = {
   understand_scores: 'Understand my credit score',
@@ -68,6 +69,7 @@ export default function OnboardingCompleteScreen() {
     setSaving(true);
     try {
       await client.completeOnboarding();
+      await markFingerprintOfferEligible();
       router.replace('/dashboard');
     } catch (err) {
       setError(getApiErrorMessage(err, 'Unable to complete onboarding.'));
@@ -146,7 +148,7 @@ export default function OnboardingCompleteScreen() {
             <View style={styles.noteRow}>
               <Icon name="info" size={20} color={stitchColors.lightOnPrimary} />
               <StitchText variant="bodySm" color={stitchColors.lightOnPrimary} style={{ flex: 1 }}>
-                Scores and reports in CreditCompass are self-entered or clearly labelled illustrative samples. We never fabricate an official bureau score.
+                Scores in CreditCompass are self-entered or clearly labelled illustrative samples. We never fabricate an official credit score.
               </StitchText>
             </View>
           </Card>
@@ -156,14 +158,14 @@ export default function OnboardingCompleteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   hero: { alignItems: 'center', gap: 10, paddingVertical: 10 },
   successRing: {
-    width: 104, height: 104, borderRadius: 52, backgroundColor: stitchColors.successContainer,
+    width: 104, height: 104, borderRadius: 52, backgroundColor: colors.successContainer,
     alignItems: 'center', justifyContent: 'center',
   },
   successInner: {
-    width: 76, height: 76, borderRadius: 38, backgroundColor: stitchColors.lightSurface,
+    width: 76, height: 76, borderRadius: 38, backgroundColor: colors.lightSurface,
     alignItems: 'center', justifyContent: 'center',
   },
   heading: { gap: 6 },
@@ -172,10 +174,10 @@ const styles = StyleSheet.create({
   goalList: { gap: 10 },
   goalRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   goalCheck: {
-    width: 24, height: 24, borderRadius: 12, backgroundColor: stitchColors.accent,
+    width: 24, height: 24, borderRadius: 12, backgroundColor: colors.accent,
     alignItems: 'center', justifyContent: 'center',
   },
-  noteCard: { backgroundColor: stitchColors.lightPrimary },
+  noteCard: { backgroundColor: colors.lightPrimary },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   footer: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, paddingBottom: 12, gap: 10 },
-});
+}));

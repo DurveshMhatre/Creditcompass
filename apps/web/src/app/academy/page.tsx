@@ -50,7 +50,7 @@ export default function CreditAcademyPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search guides (e.g., utilisation, statement date)..."
-          className="w-full md:max-w-md rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+          className="w-full md:max-w-md rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
         />
         <Link
           href="/admin/academy"
@@ -96,11 +96,11 @@ export default function CreditAcademyPage() {
       )}
 
       {loading ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-on-surface-variant">
+        <div className="glass border border-border rounded-lg p-xl text-on-surface-variant">
           Loading published guides...
         </div>
       ) : articles.length === 0 ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-center text-on-surface-variant">
+        <div className="glass border border-border rounded-lg p-xl text-center text-on-surface-variant">
           No published guides match your filter right now.
         </div>
       ) : (
@@ -108,7 +108,7 @@ export default function CreditAcademyPage() {
           {articles.map((article) => (
             <article
               key={article.id}
-              className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full"
+              className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full"
             >
               <div className="flex flex-col gap-xs">
                 <div className="flex flex-wrap items-center justify-between gap-xs">

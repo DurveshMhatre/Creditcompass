@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { ReportIssueDto } from '@creditcompass/contracts';
 import {
@@ -14,14 +14,13 @@ import {
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchShadows } from '../src/theme/stitch';
 
-/** Stitch 19 Credit Report overview; no bureau report fetch. */
+/** Internal Report Issue Tracker overview; no credit-report integration. */
 export default function ReportScreen() {
   const router = useRouter();
   const { session } = useAuth();
   const client = useMobileApiClient();
-  const [showSample, setShowSample] = useState(false);
   const [issues, setIssues] = useState<ReportIssueDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +38,7 @@ export default function ReportScreen() {
       const loaded = await client.listReportIssues();
       if (seq === loadSeq.current) setIssues(loaded);
     } catch (err) {
-      if (seq === loadSeq.current) setError(getApiErrorMessage(err, 'Unable to load report summary.'));
+      if (seq === loadSeq.current) setError(getApiErrorMessage(err, 'Unable to load report issues.'));
     } finally {
       if (seq === loadSeq.current) setLoading(false);
     }
@@ -52,63 +51,31 @@ export default function ReportScreen() {
 
   return (
     <Screen padded={false} refreshing={loading} onRefresh={() => void load()}>
-      <Header title="Credit Report" />
+      <Header title="Report Issue Tracker" />
       <View style={styles.body}>
         <InlineAlert
           tone="info"
-          message="CreditCompass does not fetch official bureau reports or submit disputes. This workspace is educational and only tracks issues you enter."
+          message="A private workspace for noting suspected credit-profile discrepancies. Nothing is fetched from a credit reporting agency or submitted to a lender."
         />
         {error ? <InlineAlert message={error} tone="danger" /> : null}
 
-        <Card variant="primary">
+        <Card variant="primary" style={styles.heroCard}>
           <View style={styles.reportHeader}>
             <View style={styles.reportText}>
-              <StitchText variant="labelMd" color={stitchColors.primary90}>REPORT WORKSPACE</StitchText>
-              <StitchText variant="headlineSm" color={stitchColors.lightOnPrimary}>No official report connected</StitchText>
-              <StitchText variant="bodySm" color={stitchColors.primary90}>No bureau fetch is performed.</StitchText>
+              <StitchText variant="labelMd" color={stitchColors.primary90}>REPORT ISSUE TRACKER</StitchText>
+              <StitchText variant="headlineSm" color={stitchColors.lightOnPrimary}>Track discrepancies privately</StitchText>
+              <StitchText variant="bodySm" color={stitchColors.primary90}>Your notes stay in your account until you delete them.</StitchText>
             </View>
-            <Pill label="Illustrative" tone="accent" />
+            <Pill label="Internal notes" tone="accent" />
           </View>
         </Card>
-
-        <View style={styles.toggleCard}>
-          <View style={styles.toggleText}>
-            <StitchText variant="titleMd">View sample report</StitchText>
-            <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Clearly labelled educational example only.</StitchText>
-          </View>
-          <Switch
-            value={showSample}
-            onValueChange={setShowSample}
-            accessibilityRole="switch"
-            accessibilityLabel="View illustrative sample report"
-            accessibilityState={{ checked: showSample }}
-            trackColor={{ false: stitchColors.border, true: stitchColors.secondary }}
-            thumbColor={stitchColors.lightSurface}
-          />
-        </View>
-
-        {showSample ? (
-          <Card style={styles.sampleCard}>
-            <View style={styles.cardHeader}>
-              <StitchText variant="headlineSm">Illustrative report summary</StitchText>
-              <Pill label="Sample only" tone="warning" />
-            </View>
-            <View style={styles.metricGrid}>
-              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Active accounts</StitchText><StitchText variant="headlineSm">4</StitchText></View>
-              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Recent enquiries</StitchText><StitchText variant="headlineSm">2</StitchText></View>
-              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Utilisation</StitchText><StitchText variant="headlineSm">32%</StitchText></View>
-              <View style={styles.metric}><StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>Self-reported score</StitchText><StitchText variant="headlineSm">742*</StitchText></View>
-            </View>
-            <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>*Illustrative sample — not an official bureau score or real report.</StitchText>
-          </Card>
-        ) : null}
 
         {loading ? (
           <LoadingState label="Loading discrepancy summary…" rows={2} />
         ) : (
-          <Card>
+          <Card style={styles.card}>
             <View style={styles.cardHeader}>
-              <StitchText variant="headlineSm">Discrepancy tracker</StitchText>
+              <StitchText variant="headlineSm">Your tracker</StitchText>
               <Pill label={`${openCount} open`} tone={openCount > 0 ? 'warning' : 'success'} />
             </View>
             <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant}>
@@ -117,17 +84,17 @@ export default function ReportScreen() {
                 : `${openCount} open and ${resolvedCount} resolved in your private tracker.`}
             </StitchText>
             <Button
-              label="Open issue tracker"
+              label="Open Report Issue Tracker"
               iconRight="arrow_forward"
               onPress={() => router.push('/report-issues')}
             />
           </Card>
         )}
 
-        <Card>
-          <StitchText variant="headlineSm">Next official step</StitchText>
+        <Card style={styles.card}>
+          <StitchText variant="headlineSm">Next step</StitchText>
           <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant}>
-            If you identify a real discrepancy, contact the relevant official bureau or lender and follow their dispute process. CreditCompass cannot verify or submit the dispute.
+            If you identify a real discrepancy, contact the relevant lender or credit reporting agency directly and follow their dispute process. CreditCompass cannot verify or submit a dispute.
           </StitchText>
         </Card>
       </View>
@@ -135,14 +102,11 @@ export default function ReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
+  heroCard: { gap: 8, ...stitchShadows.card },
   reportHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
   reportText: { flex: 1, gap: 4 },
-  toggleCard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, borderRadius: 12, backgroundColor: stitchColors.lightSurface, padding: 12 },
-  toggleText: { flex: 1, gap: 3 },
-  sampleCard: { gap: 12 },
+  card: { gap: 10, ...stitchShadows.card },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metric: { width: '48%', minHeight: 76, borderRadius: 12, backgroundColor: stitchColors.lightSurfaceVariant, padding: 12, gap: 4 },
-});
+}));

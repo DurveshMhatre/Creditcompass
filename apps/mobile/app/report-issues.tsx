@@ -15,7 +15,7 @@ import {
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 const CATEGORIES: Array<{ value: ReportIssueCategory; label: string }> = [
   { value: 'wrong_balance', label: 'Wrong balance' },
@@ -133,7 +133,7 @@ export default function ReportIssuesScreen() {
   }
 
   function confirmDelete(issue: ReportIssueDto) {
-    Alert.alert('Delete report issue?', `Remove "${issue.title}" from your tracker?`, [
+    Alert.alert('Delete tracked issue?', `Remove "${issue.title}" from your tracker?`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => void deleteIssue(issue) },
     ]);
@@ -141,9 +141,9 @@ export default function ReportIssuesScreen() {
 
   return (
     <Screen padded={false} refreshing={loading} onRefresh={() => void load()}>
-      <Header title="Report issues" subtitle={`${issues.length} recorded`} />
+      <Header title="Report Issue Tracker" subtitle={`${issues.length} recorded`} />
       <View style={styles.body}>
-        <InlineAlert tone="info" message="CreditCompass does not fetch or submit bureau disputes. Record discrepancies for your own review and contact the relevant official bureau or lender." />
+        <InlineAlert tone="info" message="This private tracker keeps your notes only. CreditCompass does not access credit reports or submit disputes. Contact the relevant lender or credit reporting agency directly." />
         {error ? <InlineAlert message={error} tone="danger" /> : null}
         <Card style={styles.formCard}>
           <StitchText variant="headlineSm">Log a discrepancy</StitchText>
@@ -155,7 +155,7 @@ export default function ReportIssuesScreen() {
 
         {loading ? <LoadingState label="Loading report issues…" /> : issues.length === 0 ? (
           <Card style={styles.empty}>
-            <StitchText variant="headlineSm" align="center">No report issues yet</StitchText>
+            <StitchText variant="headlineSm" align="center">No tracked issues yet</StitchText>
             <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant} align="center">
               Add a discrepancy above if you want to track it in CreditCompass.
             </StitchText>
@@ -193,7 +193,7 @@ export default function ReportIssuesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
   formCard: { gap: 12 },
   empty: { gap: 6 },
@@ -203,4 +203,4 @@ const styles = StyleSheet.create({
   issueTitle: { flex: 1 },
   rowButtons: { flexDirection: 'row', gap: 8 },
   half: { flex: 1 },
-});
+}));

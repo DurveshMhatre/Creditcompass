@@ -10,14 +10,14 @@ export default async function ProfilePage() {
   let fullName: string | undefined;
 
   if (supabase) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
+    const { data, error } = await supabase.auth.getClaims();
+    const claims = data?.claims;
+    if (error || typeof claims?.sub !== 'string') {
       redirect('/sign-in?next=/profile');
     }
-    email = user.email ?? null;
-    fullName = typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : undefined;
+    email = typeof claims.email === 'string' ? claims.email : null;
+    fullName =
+      typeof claims.user_metadata?.full_name === 'string' ? claims.user_metadata.full_name : undefined;
   }
 
   return (

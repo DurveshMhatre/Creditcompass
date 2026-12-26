@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
-import { stitchColors, stitchRadius } from '../../theme/stitch';
+import { createThemedStyles, stitchColors, stitchRadius } from '../../theme/stitch';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Icon } from './Icon';
@@ -232,7 +232,7 @@ export function InlineAlert({
         ? { bg: stitchColors.warningContainer, fg: stitchColors.onWarningContainer, icon: 'priority_high' }
         : tone === 'info'
           ? { bg: stitchColors.primary95, fg: stitchColors.lightPrimary, icon: 'info' }
-          : { bg: stitchColors.dangerContainer, fg: stitchColors.onDanger, icon: 'error' };
+          : { bg: stitchColors.dangerContainer, fg: stitchColors.onDangerContainer, icon: 'error' };
   return (
     <View style={[styles.alert, { backgroundColor: palette.bg }]}>
       <Icon name={palette.icon} size={18} color={palette.fg} />
@@ -250,23 +250,23 @@ export function InlineAlert({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   loadingWrap: { gap: 12, paddingVertical: 8 },
   skeletonWrap: { gap: 10 },
   skeletonCard: {
     minHeight: 76,
     borderRadius: stitchRadius.lg,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  skeletonIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: stitchColors.border },
+  skeletonIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.border },
   skeletonLines: { flex: 1, gap: 8 },
-  skeletonLine: { height: 12, borderRadius: 6, backgroundColor: stitchColors.border },
+  skeletonLine: { height: 12, borderRadius: 6, backgroundColor: colors.border },
   skeletonLineShort: { width: '45%' },
   spinnerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 4 },
   stateCard: { alignItems: 'center', gap: 14, paddingVertical: 24, paddingHorizontal: 18 },
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: stitchColors.accent,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: stitchRadius.md,
-    backgroundColor: stitchColors.successContainer,
+    backgroundColor: colors.successContainer,
     padding: 10,
     gap: 8,
   },
@@ -311,4 +311,4 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: stitchRadius.md,
   },
-});
+}));

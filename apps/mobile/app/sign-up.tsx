@@ -13,7 +13,9 @@ import {
 } from '../src/components/stitch';
 import { signInWithGoogleOAuth } from '../src/lib/oauth';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
-import { stitchColors } from '../src/theme/stitch';
+import { getMfaStatus, needsMfaChallenge } from '../src/lib/mfa';
+import { markFingerprintOfferEligible } from '../src/lib/biometric';
+import { createThemedStyles, stitchColors } from '../src/theme/stitch';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -70,6 +72,19 @@ export default function SignUpScreen() {
         );
         return;
       }
+      if (signUpData?.session) {
+        // Account created and signed in: mark first-account creation so the
+        // biometric gate offers the one-time fingerprint enrollment choice,
+        // then continue to onboarding/dashboard.
+        let mfaPending = false;
+        try {
+          mfaPending = needsMfaChallenge(await getMfaStatus(supabase));
+        } catch {
+          mfaPending = false;
+        }
+        router.replace(mfaPending ? '/mfa?next=/' : '/');
+        return;
+      }
       setSuccess('Account created! Please check your email to verify your address.');
     } catch {
       setError('Network error. Please try again.');
@@ -87,7 +102,18 @@ export default function SignUpScreen() {
         if (!res.cancelled) setError(res.message);
         return;
       }
-      router.replace('/');
+      const supabase = getSupabaseMobileClient();
+      let mfaPending = false;
+      if (supabase) {
+        try {
+          mfaPending = needsMfaChallenge(await getMfaStatus(supabase));
+        } catch {
+          mfaPending = false;
+        }
+      }
+      router.replace(mfaPending ? '/mfa?next=/' : '/');
+    } catch {
+      setError('Google sign-in failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -173,8 +199,8 @@ export default function SignUpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  divider: { flex: 1, height: 1, backgroundColor: stitchColors.lightOutlineVariant },
+  divider: { flex: 1, height: 1, backgroundColor: colors.lightOutlineVariant },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-});
+}));

@@ -1,5 +1,5 @@
 ﻿import { Linking, Platform, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
-import { stitchColors, fontFamilies } from '../theme/stitch';
+import { createThemedStyles, stitchColors, fontFamilies } from '../theme/stitch';
 import {
   isSafeExternalUrl,
   parseInlineMarkdown,
@@ -152,35 +152,35 @@ export function MarkdownText({ content, textStyle, onLinkPress }: MarkdownTextPr
 }
 
 const monoFont = Platform.select({
-  ios: 'SourceCodePro_500Medium',
+  ios: 'Inter_600SemiBold',
   android: fontFamilies.mono,
   default: fontFamilies.mono,
 });
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   container: { gap: 8 },
   body: {
-    color: stitchColors.lightOnSurface,
+    color: colors.lightOnSurface,
     fontFamily: fontFamilies.body,
     fontSize: 14,
     lineHeight: 22,
   },
   heading1: {
-    color: stitchColors.lightPrimary,
+    color: colors.lightPrimary,
     fontFamily: fontFamilies.headline,
     fontSize: 22,
     lineHeight: 28,
     marginTop: 6,
   },
   heading2: {
-    color: stitchColors.lightPrimary,
+    color: colors.lightPrimary,
     fontFamily: fontFamilies.headlineSemibold,
     fontSize: 18,
     lineHeight: 24,
     marginTop: 4,
   },
   heading3: {
-    color: stitchColors.lightPrimary,
+    color: colors.lightPrimary,
     fontFamily: fontFamilies.bodySemibold,
     fontSize: 16,
     lineHeight: 22,
@@ -191,32 +191,32 @@ const styles = StyleSheet.create({
   inlineCode: {
     fontFamily: monoFont,
     fontSize: 13,
-    color: stitchColors.lightPrimary,
-    backgroundColor: stitchColors.lightSurfaceVariant,
+    color: colors.lightPrimary,
+    backgroundColor: colors.lightSurfaceVariant,
   },
   link: {
-    color: stitchColors.tealText,
+    color: colors.tealText,
     textDecorationLine: 'underline',
   },
   codeBlock: {
-    backgroundColor: stitchColors.lightPrimary,
+    backgroundColor: colors.lightPrimary,
     borderRadius: 12,
     padding: 12,
   },
   codeText: {
-    color: stitchColors.lightOnPrimary,
+    color: colors.lightOnPrimary,
     fontFamily: monoFont,
     fontSize: 12,
     lineHeight: 18,
   },
   quote: {
     borderLeftWidth: 3,
-    borderLeftColor: stitchColors.secondary,
+    borderLeftColor: colors.secondary,
     paddingLeft: 12,
     paddingVertical: 4,
   },
   quoteText: {
-    color: stitchColors.lightOnSurfaceVariant,
+    color: colors.lightOnSurfaceVariant,
     fontStyle: 'italic',
     fontSize: 14,
     lineHeight: 22,
@@ -224,11 +224,11 @@ const styles = StyleSheet.create({
   list: { gap: 6 },
   listRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   listMarker: {
-    color: stitchColors.lightOnSurfaceVariant,
+    color: colors.lightOnSurfaceVariant,
     fontFamily: fontFamilies.body,
     fontSize: 14,
     lineHeight: 22,
     minWidth: 16,
   },
   listContent: { flex: 1 },
-});
+}));

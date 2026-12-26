@@ -9,7 +9,7 @@ import {
   StitchText,
   SuccessState,
 } from '../src/components/stitch';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 /** Stitch 32–35 QA-only catalog. */
 export default function UiStatesScreen() {
@@ -47,7 +47,7 @@ export default function UiStatesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
   disclaimer: { paddingHorizontal: 12, paddingTop: 8 },
-});
+}));

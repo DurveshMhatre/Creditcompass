@@ -84,11 +84,11 @@ export default function ArticleDetailsPage() {
       )}
 
       {loading ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-on-surface-variant">
+        <div className="glass border border-border rounded-lg p-xl text-on-surface-variant">
           Loading guide...
         </div>
       ) : article ? (
-        <article className="bg-surface border border-border rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
+        <article className="glass border border-border rounded-lg p-lg lg:p-xl flex flex-col gap-lg">
           <div className="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border">
             <p className="font-body text-body-lg text-on-surface max-w-2xl">{article.summary}</p>
             {signedIn && (
@@ -96,7 +96,7 @@ export default function ArticleDetailsPage() {
                 <button
                   type="button"
                   onClick={() => void toggleBookmark()}
-                  className="px-md py-xs rounded border border-border bg-surface text-on-surface font-label text-label-md hover:bg-background"
+                  className="px-md py-xs rounded border border-border glass-soft text-on-surface font-label text-label-md hover:bg-background"
                 >
                   {article.bookmarked ? 'Bookmarked' : 'Bookmark'}
                 </button>

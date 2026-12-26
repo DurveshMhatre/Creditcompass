@@ -8,12 +8,12 @@ import {
   StitchText,
   TextField,
 } from '../src/components/stitch';
-import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
 
 const FAQS = [
   {
     question: 'Does checking CreditCompass hurt my credit score?',
-    answer: 'No. CreditCompass is educational. Tracking self-reported accounts and viewing illustrative insights here does not trigger a credit-bureau hard enquiry.',
+    answer: 'No. CreditCompass is educational. Tracking self-reported accounts and viewing illustrative insights here does not trigger a hard credit enquiry.',
   },
   {
     question: 'How is my privacy protected?',
@@ -21,7 +21,7 @@ const FAQS = [
   },
   {
     question: 'Are all score values official?',
-    answer: 'No. CreditCompass scores must be within 300–900 and every value is labelled self-reported or illustrative unless supplied as a genuine bureau-provided source. No official score is fabricated.',
+    answer: 'No. CreditCompass scores must be within 300–900 and every value is labelled self-reported or illustrative. No official score is fabricated.',
   },
   {
     question: 'How do reminders work?',
@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     question: 'Where do credit-report discrepancies go?',
-    answer: 'CreditCompass does not fetch bureau reports. Use the Report Issue Tracker to record a discrepancy and follow up with the relevant official bureau or lender directly.',
+    answer: 'CreditCompass does not fetch credit reports. Use the Report Issue Tracker to record a discrepancy and follow up with the relevant lender or credit reporting agency directly.',
   },
 ];
 
@@ -101,9 +101,9 @@ export default function HelpScreen() {
           <View style={styles.supportRow}>
             <Icon name="support_agent" size={24} color={stitchColors.lightOnPrimary} />
             <View style={styles.supportText}>
-              <StitchText variant="titleMd" color={stitchColors.lightOnPrimary}>Official bureau guidance</StitchText>
+              <StitchText variant="titleMd" color={stitchColors.lightOnPrimary}>Next steps for a disputed item</StitchText>
               <StitchText variant="bodySm" color={stitchColors.primary90}>
-                For an official report or dispute, contact the relevant bureau or lender directly. CreditCompass does not act as a bureau or submit disputes on your behalf.
+                For an official report or dispute, contact the relevant lender or credit reporting agency directly. CreditCompass does not access credit reports or submit disputes on your behalf.
               </StitchText>
             </View>
           </View>
@@ -113,7 +113,7 @@ export default function HelpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
   faqList: { gap: 8 },
   faqHeader: {
@@ -126,10 +126,10 @@ const styles = StyleSheet.create({
   faqTitle: { flex: 1 },
   answer: {
     borderTopWidth: 1,
-    borderTopColor: stitchColors.lightOutlineVariant,
+    borderTopColor: colors.lightOutlineVariant,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   supportRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   supportText: { flex: 1, gap: 4 },
-});
+}));

@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import type { AiConversationDto, AiMessageDto, AiPlanDto } from '@creditcompass/contracts';
 import {
   Button,
   Card,
   Header,
   Icon,
+  IconButton,
   InlineAlert,
   LoadingState,
   Pill,
@@ -16,16 +27,128 @@ import {
 import { MarkdownText } from '../../components/MarkdownText';
 import { getApiErrorMessage, useMobileApiClient } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
-import { stitchColors, stitchLayout, stitchRadius } from '../../theme/stitch';
+import { formatRelativeTime } from '../../lib/stitch-format';
+import { createThemedStyles, stitchColors, stitchRadius, stitchShadows } from '../../theme/stitch';
+import { useStitchTheme } from '../../theme/ThemeProvider';
 
 type CoachMode = 'educational' | 'personalized';
 type FeedbackRating = 'helpful' | 'not_helpful';
 const MAX_MESSAGE_LENGTH = 4000;
 
+export interface CoachHistoryDrawerProps {
+  visible: boolean;
+  conversations: AiConversationDto[];
+  activeConversationId?: string | null;
+  loading?: boolean;
+  onClose: () => void;
+  onSelect: (conversation: AiConversationDto) => void;
+  onNewChat: () => void;
+}
+
+/**
+ * Stitch-style chat history slide-over: a right-aligned glass drawer listing the
+ * user's conversations with a New conversation action. Shared by the Coach home
+ * and chat screens.
+ */
+export function CoachHistoryDrawer({
+  visible,
+  conversations,
+  activeConversationId,
+  loading = false,
+  onClose,
+  onSelect,
+  onNewChat,
+}: CoachHistoryDrawerProps) {
+  const { colors } = useStitchTheme();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <View style={styles.modalRoot}>
+        <View pointerEvents="none" style={styles.backdrop} />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close conversation history"
+        />
+        <SafeAreaView edges={['top', 'bottom', 'right']} style={styles.drawer}>
+          <View style={styles.drawerHeader}>
+            <StitchText variant="headlineMd">Chat history</StitchText>
+            <IconButton
+              icon="close"
+              variant="outline"
+              size={40}
+              accessibilityLabel="Close chat history"
+              onPress={onClose}
+            />
+          </View>
+          <Button label="New conversation" icon="add_comment" onPress={onNewChat} />
+          <ScrollView
+            style={styles.drawerScroll}
+            contentContainerStyle={styles.drawerList}
+            showsVerticalScrollIndicator={false}
+          >
+            {loading ? <LoadingState label="Refreshing conversations…" rows={2} /> : null}
+            {!loading && conversations.length === 0 ? (
+              <StitchText variant="bodyMd" color={colors.lightOnSurfaceVariant}>
+                No conversations yet. Start a new chat and it will appear here.
+              </StitchText>
+            ) : null}
+            {conversations.map((conversation) => {
+              const active = conversation.id === activeConversationId;
+              return (
+                <Pressable
+                  key={conversation.id}
+                  onPress={() => onSelect(conversation)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open conversation ${conversation.title}`}
+                  accessibilityState={{ selected: active }}
+                  style={({ pressed }) => [
+                    styles.historyItem,
+                    active && styles.historyItemActive,
+                    pressed && styles.pressedItem,
+                  ]}
+                >
+                  <View style={styles.historyItemText}>
+                    <StitchText
+                      variant="titleMd"
+                      color={active ? colors.lightPrimaryDeep : colors.lightOnSurface}
+                      numberOfLines={1}
+                    >
+                      {conversation.title}
+                    </StitchText>
+                    <StitchText
+                      variant="labelSm"
+                      color={active ? colors.lightPrimaryDeep : colors.lightOnSurfaceVariant}
+                      numberOfLines={1}
+                    >
+                      {conversation.mode === 'personalized' ? 'Personalized' : 'Educational'} ·{' '}
+                      {formatRelativeTime(conversation.updatedAt)}
+                    </StitchText>
+                  </View>
+                  <Icon
+                    name="chevron_right"
+                    size={18}
+                    color={active ? colors.lightPrimaryDeep : colors.lightOnSurfaceVariant}
+                  />
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+          <View style={styles.drawerFooter}>
+            <Icon name="shield" size={16} color={colors.tealText} />
+            <StitchText variant="labelSm" color={colors.lightOnSurfaceVariant} style={styles.drawerFooterText}>
+              Private to your account. Only you can see these conversations.
+            </StitchText>
+          </View>
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
 export function CoachChat() {
-  const router = useRouter();
-  const params = useLocalSearchParams<{ conversationId?: string; prompt?: string }>();
-  const { session, user, loading: authLoading } = useAuth();
+  const params = useLocalSearchParams<{ conversationId?: string; prompt?: string; newChat?: string }>();
+  const { session, loading: authLoading } = useAuth();
   const client = useMobileApiClient();
   const [messages, setMessages] = useState<AiMessageDto[]>([]);
   const [conversations, setConversations] = useState<AiConversationDto[]>([]);
@@ -44,7 +167,10 @@ export function CoachChat() {
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const seqRef = useRef(0);
+  const messageSeqRef = useRef(0);
   const sendingRef = useRef(false);
 
   const loadAll = useCallback(async () => {
@@ -65,33 +191,97 @@ export function CoachChat() {
       setAvailability(status);
       setConversations(convs);
       setPlans(aiPlans);
-      const target = convs.find((item) => item.id === params.conversationId) ?? convs[0] ?? null;
+      const wantsNewChat = params.newChat === '1';
+      const target = wantsNewChat
+        ? null
+        : convs.find((item) => item.id === params.conversationId) ?? convs[0] ?? null;
       setActiveConvId(target?.id ?? null);
-      setMode(target?.mode === 'personalized' && status.consentEnabled && status.personalizedAvailable ? 'personalized' : 'educational');
+      setMode(
+        target?.mode === 'personalized' && status.consentEnabled && status.personalizedAvailable
+          ? 'personalized'
+          : 'educational',
+      );
       if (target) {
+        const msgSeq = ++messageSeqRef.current;
         setLoadingMessages(true);
         try {
           const history = await client.getAiMessages(target.id);
-          if (seq === seqRef.current) setMessages(history);
+          if (seq === seqRef.current && msgSeq === messageSeqRef.current) setMessages(history);
         } catch (err) {
-          if (seq === seqRef.current) setError(getApiErrorMessage(err, 'Unable to load messages.'));
+          if (seq === seqRef.current && msgSeq === messageSeqRef.current) {
+            setError(getApiErrorMessage(err, 'Unable to load messages.'));
+          }
         } finally {
-          if (seq === seqRef.current) setLoadingMessages(false);
+          if (seq === seqRef.current && msgSeq === messageSeqRef.current) setLoadingMessages(false);
         }
       } else {
+        messageSeqRef.current += 1;
         setMessages([]);
+        setLoadingMessages(false);
       }
-      if (typeof params.prompt === 'string' && params.prompt.trim()) setInput(params.prompt.slice(0, MAX_MESSAGE_LENGTH));
+      if (typeof params.prompt === 'string' && params.prompt.trim()) {
+        setInput(params.prompt.slice(0, MAX_MESSAGE_LENGTH));
+      }
     } catch (err) {
       if (seq === seqRef.current) setError(getApiErrorMessage(err, 'Unable to load AI Credit Coach.'));
     } finally {
       if (seq === seqRef.current) setLoading(false);
     }
-  }, [client, params.conversationId, params.prompt, session]);
+  }, [client, params.conversationId, params.newChat, params.prompt, session]);
 
   useEffect(() => {
     if (!authLoading) void loadAll();
   }, [authLoading, loadAll]);
+
+  const openHistory = useCallback(async () => {
+    setHistoryOpen(true);
+    if (!session) return;
+    setHistoryLoading(true);
+    try {
+      const convs = await client.listAiConversations();
+      setConversations(convs);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to refresh chat history.'));
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [client, session]);
+
+  async function selectConversation(conversation: AiConversationDto) {
+    setHistoryOpen(false);
+    if (conversation.id === activeConvId && !loadingMessages) return;
+    const seq = ++messageSeqRef.current;
+    setActiveConvId(conversation.id);
+    setMode(
+      conversation.mode === 'personalized' && availability?.consentEnabled && availability.personalizedAvailable
+        ? 'personalized'
+        : 'educational',
+    );
+    setMessages([]);
+    setLoadingMessages(true);
+    setError(null);
+    try {
+      const history = await client.getAiMessages(conversation.id);
+      if (seq === messageSeqRef.current) setMessages(history);
+    } catch (err) {
+      if (seq === messageSeqRef.current) {
+        setError(getApiErrorMessage(err, 'Unable to load messages.'));
+      }
+    } finally {
+      if (seq === messageSeqRef.current) setLoadingMessages(false);
+    }
+  }
+
+  function startNewChat() {
+    messageSeqRef.current += 1;
+    setActiveConvId(null);
+    setMessages([]);
+    setInput('');
+    setMode('educational');
+    setError(null);
+    setLoadingMessages(false);
+    setHistoryOpen(false);
+  }
 
   async function sendText(rawText: string) {
     const clean = rawText.trim();
@@ -112,7 +302,9 @@ export function CoachChat() {
     setSending(true);
     setError(null);
     const requestMode: CoachMode =
-      mode === 'personalized' && availability.consentEnabled && availability.personalizedAvailable ? 'personalized' : 'educational';
+      mode === 'personalized' && availability.consentEnabled && availability.personalizedAvailable
+        ? 'personalized'
+        : 'educational';
     try {
       let targetId = activeConvId;
       if (!targetId) {
@@ -145,7 +337,9 @@ export function CoachChat() {
   async function submitFeedback(messageId: string, rating: FeedbackRating) {
     try {
       await client.submitAiFeedback(messageId, { rating });
-      setMessages((prev) => prev.map((message) => message.id === messageId ? { ...message, feedbackRating: rating } : message));
+      setMessages((prev) =>
+        prev.map((message) => (message.id === messageId ? { ...message, feedbackRating: rating } : message)),
+      );
     } catch (err) {
       setError(getApiErrorMessage(err, 'Unable to save feedback.'));
     }
@@ -153,7 +347,18 @@ export function CoachChat() {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <Header title="AI Credit Coach" subtitle={mode === 'personalized' ? 'Personalized · consent enabled' : 'Educational · no account data'} />
+      <Header
+        title="AI Credit Coach"
+        subtitle={mode === 'personalized' ? 'Personalized · consent enabled' : 'Educational · no account data'}
+        right={
+          <IconButton
+            icon="menu"
+            variant="outline"
+            accessibilityLabel="Open chat history"
+            onPress={() => void openHistory()}
+          />
+        }
+      />
       <View style={styles.modeBar}>
         <SegmentedControl
           options={[{ value: 'educational', label: 'Educational' }, { value: 'personalized', label: 'Personalized' }]}
@@ -166,7 +371,7 @@ export function CoachChat() {
       {error ? <View style={styles.alertWrap}><InlineAlert message={error} tone="danger" /></View> : null}
       <ScrollView style={styles.flex} contentContainerStyle={styles.messages} keyboardShouldPersistTaps="handled">
         {loading || loadingMessages ? <LoadingState label="Loading conversation…" rows={3} /> : null}
-        {!loading && messages.length === 0 ? (
+        {!loading && !loadingMessages && messages.length === 0 ? (
           <Card style={styles.welcomeCard}>
             <StitchText variant="headlineSm" align="center">How can I help?</StitchText>
             <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant} align="center">
@@ -232,14 +437,23 @@ export function CoachChat() {
       </View>
       <View style={styles.bottomNote}>
         <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} align="center">
-          Educational guidance only · Not a bureau or guaranteed financial advice
+          Educational guidance only · Not official financial advice
         </StitchText>
       </View>
+      <CoachHistoryDrawer
+        visible={historyOpen}
+        conversations={conversations}
+        activeConversationId={activeConvId}
+        loading={historyLoading}
+        onClose={() => setHistoryOpen(false)}
+        onSelect={(conversation) => void selectConversation(conversation)}
+        onNewChat={startNewChat}
+      />
     </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   flex: { flex: 1 },
   modeBar: { paddingHorizontal: 16, paddingBottom: 6 },
   alertWrap: { paddingHorizontal: 16, paddingBottom: 6 },
@@ -249,12 +463,54 @@ const styles = StyleSheet.create({
   assistantRow: { justifyContent: 'flex-start' },
   userRow: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '84%', borderRadius: stitchRadius.md, padding: 10, gap: 6 },
-  assistantBubble: { backgroundColor: stitchColors.lightSurface, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant },
-  userBubble: { backgroundColor: stitchColors.lightPrimary },
+  assistantBubble: { backgroundColor: colors.lightSurface, borderWidth: 1, borderColor: colors.lightOutlineVariant },
+  userBubble: { backgroundColor: colors.lightPrimary },
   feedbackRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 6, borderTopWidth: 1, borderTopColor: stitchColors.lightOutlineVariant, backgroundColor: stitchColors.lightSurface },
-  input: { flex: 1, minHeight: 44, maxHeight: 96, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, borderRadius: stitchRadius.md, paddingHorizontal: 10, paddingVertical: 8, color: stitchColors.lightOnSurface, fontFamily: 'InstrumentSans_400Regular', fontSize: 14 },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: stitchColors.lightPrimary, alignItems: 'center', justifyContent: 'center' },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 6, borderTopWidth: 1, borderTopColor: colors.lightOutlineVariant, backgroundColor: colors.lightSurface },
+  input: { flex: 1, minHeight: 44, maxHeight: 96, borderWidth: 1, borderColor: colors.lightOutlineVariant, borderRadius: stitchRadius.md, paddingHorizontal: 10, paddingVertical: 8, color: colors.lightOnSurface, fontFamily: 'Inter_400Regular', fontSize: 14 },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.lightPrimary, alignItems: 'center', justifyContent: 'center' },
   sendDisabled: { opacity: 0.55 },
-  bottomNote: { paddingHorizontal: 16, paddingVertical: 4, backgroundColor: stitchColors.lightSurface },
-});
+  bottomNote: { paddingHorizontal: 16, paddingVertical: 4, backgroundColor: colors.lightSurface },
+  modalRoot: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.lightPrimaryMidnight, opacity: 0.45 },
+  drawer: {
+    width: '84%',
+    maxWidth: 320,
+    height: '100%',
+    backgroundColor: colors.glassSurfaceStrong,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.glassBorder,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    gap: 14,
+    ...stitchShadows.floating,
+  },
+  drawerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  drawerScroll: { flex: 1 },
+  drawerList: { gap: 8, paddingBottom: 8 },
+  historyItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 56,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  historyItemActive: { backgroundColor: colors.lightPrimaryContainer, borderColor: colors.lightOutline },
+  historyItemText: { flex: 1, gap: 2 },
+  pressedItem: { opacity: 0.75 },
+  drawerFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderTopWidth: 1,
+    borderTopColor: colors.lightOutlineVariant,
+    paddingTop: 10,
+  },
+  drawerFooterText: { flex: 1 },
+}));

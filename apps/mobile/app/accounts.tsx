@@ -20,7 +20,7 @@ import {
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout, stitchRadius, stitchSpacing } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius, stitchSpacing } from '../src/theme/stitch';
 
 type TypeFilter = 'all' | 'revolving' | 'loan';
 
@@ -377,17 +377,17 @@ export default function AccountsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   header: {
-    backgroundColor: stitchColors.lightSurface,
+    backgroundColor: colors.lightSurface,
     borderBottomWidth: 1,
-    borderBottomColor: stitchColors.lightOutlineVariant,
+    borderBottomColor: colors.lightOutlineVariant,
   },
   addCta: {
     minHeight: 44,
     paddingHorizontal: stitchSpacing.md,
     borderRadius: stitchRadius.full,
-    backgroundColor: stitchColors.lightPrimary,
+    backgroundColor: colors.lightPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -409,8 +409,8 @@ const styles = StyleSheet.create({
     gap: stitchSpacing.md,
     borderRadius: stitchRadius.md,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
     padding: stitchSpacing.md,
     minHeight: 56,
   },
@@ -440,4 +440,4 @@ const styles = StyleSheet.create({
     gap: stitchSpacing.sm,
   },
   amountMeta: { flexShrink: 1, textAlign: 'right' },
-});
+}));

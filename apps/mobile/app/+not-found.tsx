@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, ErrorState, Screen, StitchText } from '../src/components/stitch';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 export default function NotFoundScreen() {
   const router = useRouter();
@@ -22,6 +22,6 @@ export default function NotFoundScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', gap: 12, paddingHorizontal: stitchLayout.pageMargin },
-});
+}));

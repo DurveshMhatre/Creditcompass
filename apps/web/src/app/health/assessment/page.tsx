@@ -139,7 +139,7 @@ export default function SelfAssessmentPage() {
           </div>
         )}
 
-        <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-lg">
+        <section className="glass border border-border rounded-lg p-lg flex flex-col gap-lg">
           {loading ? (
             <p className="text-on-surface-variant">Loading assessment...</p>
           ) : step === 1 ? (
@@ -273,7 +273,7 @@ export default function SelfAssessmentPage() {
               <button
                 type="button"
                 onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-                className="px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-lg hover:bg-background"
+                className="px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-lg hover:bg-background"
               >
                 Back
               </button>

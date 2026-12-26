@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { SaveSelfAssessmentInput } from '@creditcompass/contracts';
+import { Header, Screen } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchLayout, stitchColors } from '../src/theme/stitch';
 
 function Pills<T extends string>({
   label,
@@ -73,7 +74,9 @@ export default function HealthAssessmentScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <Screen padded={false} contentStyle={styles.container}>
+      <Header title="Habit check" subtitle="Self-assessment" />
+      <View style={styles.body}>
       <View style={styles.notice}>
         <Text style={styles.noticeText}>
           No card numbers, CVVs, or bank logins required. This creates educational guidance only - not a
@@ -211,40 +214,42 @@ export default function HealthAssessmentScreen() {
           {saving ? 'Saving...' : 'Save & View Credit Health'}
         </Text>
       </Pressable>
-    </ScrollView>
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, gap: 10, paddingBottom: 16 },
-  notice: { backgroundColor: '#EBF1FF', borderRadius: 10, padding: 10 },
-  noticeText: { color: '#142B4A', fontSize: 12, lineHeight: 17 },
-  error: { color: '#650713', backgroundColor: '#FFEDEB', padding: 12, borderRadius: 8, fontSize: 13 },
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  container: { gap: 10, paddingBottom: 24 },
+  body: { paddingHorizontal: stitchLayout.pageMargin, gap: 12 },
+  notice: { backgroundColor: stitchColors.lightPrimaryContainer, borderRadius: 10, padding: 10 },
+  noticeText: { color: stitchColors.lightOnSurface, fontSize: 12, lineHeight: 17 },
+  error: { color: stitchColors.onDangerContainer, backgroundColor: stitchColors.dangerContainer, padding: 12, borderRadius: 8, fontSize: 13 },
   group: { gap: 6 },
-  label: { color: '#142B4A', fontSize: 14, fontWeight: '600' },
+  label: { color: stitchColors.lightOnSurface, fontSize: 14, fontWeight: '600' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: {
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5EAF0',
-    backgroundColor: '#FFFFFF',
+    borderColor: stitchColors.border,
+    backgroundColor: colors.glassSurface,
     minHeight: 44,
     justifyContent: 'center',
   },
-  pillActive: { backgroundColor: '#142B4A', borderColor: '#142B4A' },
-  pillText: { color: '#182638', fontSize: 13, fontWeight: '500' },
-  pillTextActive: { color: '#FFFFFF' },
+  pillActive: { backgroundColor: stitchColors.lightPrimaryDeep, borderColor: stitchColors.lightPrimaryDeep },
+  pillText: { color: stitchColors.lightOnSurface, fontSize: 13, fontWeight: '500' },
+  pillTextActive: { color: '#FFFFFF', fontWeight: '600' },
   submitBtn: {
-    backgroundColor: '#16A6A1',
-    borderRadius: 10,
-    paddingVertical: 8,
+    backgroundColor: stitchColors.lightPrimaryDeep,
+    borderRadius: 999,
+    paddingVertical: 10,
     alignItems: 'center',
     marginTop: 4,
-    minHeight: 44,
+    minHeight: 46,
     justifyContent: 'center',
   },
-  submitText: { color: '#00201F', fontSize: 15, fontWeight: '700' },
+  submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   btnDisabled: { opacity: 0.55 },
-});
+}));

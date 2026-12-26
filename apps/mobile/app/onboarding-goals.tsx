@@ -12,7 +12,7 @@ import {
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
 import type { OnboardingGoalCode } from '@creditcompass/contracts';
 
 const GOALS: Array<{ code: OnboardingGoalCode; label: string; description: string; icon: string }> = [
@@ -161,36 +161,36 @@ export default function OnboardingGoalsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8 },
   backBtn: {
-    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface, alignItems: 'center', justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface, alignItems: 'center', justifyContent: 'center',
   },
   backPlaceholder: { width: 44, height: 44 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 6, borderRadius: 3, backgroundColor: stitchColors.lightOutlineVariant },
-  dotWide: { width: 24, height: 6, borderRadius: 3, backgroundColor: stitchColors.lightOutlineVariant },
-  dotActive: { backgroundColor: stitchColors.secondary },
+  dot: { width: 8, height: 6, borderRadius: 3, backgroundColor: colors.lightOutlineVariant },
+  dotWide: { width: 24, height: 6, borderRadius: 3, backgroundColor: colors.lightOutlineVariant },
+  dotActive: { backgroundColor: colors.secondary },
   content: { paddingHorizontal: stitchLayout.pageMargin, paddingVertical: 10, gap: 10 },
   heading: { gap: 6 },
   list: { gap: 10 },
   option: {
     flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, minHeight: 56,
-    borderRadius: stitchRadius.md, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderRadius: stitchRadius.md, borderWidth: 1, borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
   },
-  optionSelected: { borderColor: stitchColors.secondary, backgroundColor: stitchColors.accent },
+  optionSelected: { borderColor: colors.secondary, backgroundColor: colors.accent },
   optionIcon: {
-    width: 40, height: 40, borderRadius: 12, backgroundColor: stitchColors.lightSurfaceVariant,
+    width: 40, height: 40, borderRadius: 12, backgroundColor: colors.lightSurfaceVariant,
     alignItems: 'center', justifyContent: 'center',
   },
   optionIconSelected: { backgroundColor: 'rgba(255,255,255,0.55)' },
   optionText: { flex: 1, gap: 2 },
   checkbox: {
-    width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: stitchColors.lightOutlineVariant,
+    width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: colors.lightOutlineVariant,
     alignItems: 'center', justifyContent: 'center',
   },
-  checkboxSelected: { backgroundColor: stitchColors.lightPrimary, borderColor: stitchColors.lightPrimary },
-  footer: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, paddingBottom: 10, gap: 8, backgroundColor: stitchColors.lightSurface },
-});
+  checkboxSelected: { backgroundColor: colors.lightPrimary, borderColor: colors.lightPrimary },
+  footer: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, paddingBottom: 10, gap: 8, backgroundColor: colors.lightSurface },
+}));

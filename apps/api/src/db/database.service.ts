@@ -17,10 +17,10 @@ export class DatabaseService implements OnModuleDestroy {
     this.healthTimeoutMs = healthTimeoutMs;
     this.pool = new Pool({
       connectionString,
-      max: 10,
+      max: 15,
       connectionTimeoutMillis: healthTimeoutMs,
-      idleTimeoutMillis: 30_000,
-      statement_timeout: 5_000,
+      idleTimeoutMillis: 60_000,
+      statement_timeout: 10_000,
     });
     this.db = drizzle(this.pool, { schema });
   }

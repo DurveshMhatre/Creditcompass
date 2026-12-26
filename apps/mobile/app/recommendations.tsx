@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { RecommendationDto } from '@creditcompass/contracts';
+import { Card, Header, Screen } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchLayout, stitchColors } from '../src/theme/stitch';
 
 export default function RecommendationsScreen() {
   const { session } = useAuth();
@@ -39,61 +40,59 @@ export default function RecommendationsScreen() {
   }, [load]);
 
   return (
-    <FlatList
-      data={loading ? [] : items}
-      keyExtractor={(item) => item.key}
-      contentContainerStyle={styles.container}
-      ListHeaderComponent={
-        error ? (
+    <Screen padded={false} contentStyle={styles.container}>
+      <Header title="Recommendations" subtitle="Personalised tips" />
+      <View style={styles.body}>
+        {error ? (
           <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
             {error}
           </Text>
-        ) : null
-      }
-      ListEmptyComponent={
-        loading ? (
-          <ActivityIndicator color="#142B4A" style={{ marginTop: 8 }} />
-        ) : (
+        ) : null}
+        {loading ? (
+          <ActivityIndicator color={stitchColors.lightPrimaryDeep} style={{ marginTop: 16 }} />
+        ) : items.length === 0 ? (
           <Text style={styles.empty}>No recommendations available yet.</Text>
-        )
-      }
-      renderItem={({ item: rec }) => (
-        <View style={styles.card}>
-          <View style={styles.row}>
-            <Text style={styles.meta}>{rec.category}</Text>
-            <Text style={styles.badge}>{rec.priority}</Text>
-          </View>
-          <Text style={styles.title}>{rec.title}</Text>
-          <Text style={styles.body}>{rec.summary}</Text>
-          <Text style={styles.status}>Status: {rec.status}</Text>
-          <Link
-            href={{ pathname: '/recommendation-details', params: { key: rec.key } }}
-            asChild
-          >
-            <Pressable
-              style={styles.btn}
-              accessibilityRole="button"
-              accessibilityLabel={`View details for ${rec.title}`}
-            >
-              <Text style={styles.btnText}>View Details</Text>
-            </Pressable>
-          </Link>
-        </View>
-      )}
-    />
+        ) : (
+          items.map((rec) => (
+            <Card key={rec.key} style={styles.card}>
+              <View style={styles.row}>
+                <Text style={styles.meta}>{rec.category}</Text>
+                <Text style={styles.badge}>{rec.priority}</Text>
+              </View>
+              <Text style={styles.title}>{rec.title}</Text>
+              <Text style={styles.bodyText}>{rec.summary}</Text>
+              <Text style={styles.status}>Status: {rec.status}</Text>
+              <Link
+                href={{ pathname: '/recommendation-details', params: { key: rec.key } }}
+                asChild
+              >
+                <Pressable
+                  style={styles.btn}
+                  accessibilityRole="button"
+                  accessibilityLabel={`View details for ${rec.title}`}
+                >
+                  <Text style={styles.btnText}>View Details</Text>
+                </Pressable>
+              </Link>
+            </Card>
+          ))
+        )}
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, gap: 10, paddingBottom: 16 },
-  error: { color: '#650713', backgroundColor: '#FFEDEB', padding: 12, borderRadius: 8, fontSize: 13 },
-  empty: { color: '#5E6C7F', textAlign: 'center', marginTop: 8, fontSize: 13 },
-  card: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAF0', borderRadius: 12, padding: 12, gap: 5 },
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  container: { gap: 10, paddingBottom: 24 },
+  body: { paddingHorizontal: stitchLayout.pageMargin, gap: 12 },
+  error: { color: stitchColors.onDangerContainer, backgroundColor: stitchColors.dangerContainer, padding: 12, borderRadius: 10, fontSize: 13 },
+  empty: { color: stitchColors.lightOnSurfaceVariant, textAlign: 'center', marginTop: 12, fontSize: 13 },
+  card: { gap: 5 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  meta: { color: '#006A66', fontSize: 12, fontWeight: '600' },
+  meta: { color: stitchColors.tealText, fontSize: 12, fontWeight: '600' },
   badge: {
-    backgroundColor: '#FFEEDD',
-    color: '#462B00',
+    backgroundColor: stitchColors.warningContainer,
+    color: stitchColors.onWarningContainer,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 99,
@@ -101,18 +100,18 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textTransform: 'capitalize',
   },
-  title: { color: '#142B4A', fontSize: 16, fontWeight: '700' },
-  body: { color: '#5E6C7F', fontSize: 13, lineHeight: 18 },
-  status: { color: '#182638', fontSize: 12, fontWeight: '500', textTransform: 'capitalize' },
+  title: { color: stitchColors.lightOnSurface, fontSize: 16, fontWeight: '700' },
+  bodyText: { color: stitchColors.lightOnSurfaceVariant, fontSize: 13, lineHeight: 18 },
+  status: { color: stitchColors.lightOnSurface, fontSize: 12, fontWeight: '500', textTransform: 'capitalize' },
   btn: {
     marginTop: 4,
     alignSelf: 'flex-start',
     paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    backgroundColor: '#142B4A',
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: stitchColors.lightPrimaryDeep,
     minHeight: 44,
     justifyContent: 'center',
   },
   btnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
-});
+}));

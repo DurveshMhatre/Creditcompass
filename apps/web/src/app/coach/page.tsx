@@ -190,7 +190,7 @@ export default function AiCoachPage() {
       subtitle="Hybrid educational & consent-based personalised assistant — grounded in Credit Academy and your permitted data."
     >
       {/* Status & Consent Strip */}
-      <section className="bg-surface border border-border rounded-lg p-md flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+      <section className="glass border border-border rounded-lg p-md flex flex-col lg:flex-row lg:items-center justify-between gap-md">
         <div className="flex flex-wrap items-center gap-sm text-body-sm">
           <span
             className={`font-label text-label-md px-sm py-xs rounded-full ${
@@ -219,7 +219,7 @@ export default function AiCoachPage() {
             <span>Allow personalised context</span>
           </label>
 
-          <div className="flex items-center gap-xs bg-background border border-border rounded p-xs">
+          <div className="flex items-center gap-xs glass-soft border border-border rounded p-xs">
             <button
               type="button"
               onClick={() => setMode('educational')}
@@ -244,7 +244,7 @@ export default function AiCoachPage() {
           <button
             type="button"
             onClick={() => setShowPlans((v) => !v)}
-            className="px-md py-xs rounded border border-border bg-surface font-label text-label-md text-on-surface hover:bg-background"
+            className="px-md py-xs rounded border border-border glass-soft font-label text-label-md text-on-surface hover:bg-background"
           >
             {showPlans ? 'Back to Chat' : `Improvement Plans (${plans.length})`}
           </button>
@@ -259,14 +259,14 @@ export default function AiCoachPage() {
 
       {showPlans ? (
         <div className="flex flex-col gap-lg">
-          <form onSubmit={(e) => void generatePlan(e)} className="bg-surface border border-border rounded-lg p-lg flex flex-col sm:flex-row gap-sm">
+          <form onSubmit={(e) => void generatePlan(e)} className="glass border border-border rounded-lg p-lg flex flex-col sm:flex-row gap-sm">
             <input
               required
               minLength={3}
               value={planGoal}
               onChange={(e) => setPlanGoal(e.target.value)}
               placeholder="Goal (e.g., Lower my card utilisation below 30% over 3 months)"
-              className="flex-1 rounded border border-border bg-surface px-md py-sm text-body-md"
+              className="flex-1 rounded border border-border glass-soft px-md py-sm text-body-md"
             />
             <button
               type="submit"
@@ -278,12 +278,12 @@ export default function AiCoachPage() {
           </form>
 
           {plans.length === 0 ? (
-            <div className="bg-surface border border-border rounded-lg p-xl text-center text-on-surface-variant">
+            <div className="glass border border-border rounded-lg p-xl text-center text-on-surface-variant">
               No plans yet. Enter a goal above to propose actions you can approve into your Action Tracker.
             </div>
           ) : (
             plans.map((plan) => (
-              <article key={plan.id} className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+              <article key={plan.id} className="glass border border-border rounded-lg p-lg flex flex-col gap-md">
                 <div>
                   <h2 className="font-title text-title-md text-primary">{plan.title}</h2>
                   <p className="font-body text-body-md text-on-surface-variant mt-xs">{plan.summary}</p>
@@ -320,7 +320,7 @@ export default function AiCoachPage() {
       ) : (
         /* Chat Layout (matches Stitch 21._ai_credit_coach) */
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-lg items-start">
-          <aside className="bg-surface border border-border rounded-lg p-md flex flex-col gap-md">
+          <aside className="glass border border-border rounded-lg p-md flex flex-col gap-md">
             <button
               type="button"
               onClick={() => void startNewConversation()}
@@ -371,7 +371,7 @@ export default function AiCoachPage() {
             )}
           </aside>
 
-          <section className="lg:col-span-3 bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
+          <section className="lg:col-span-3 glass border border-border rounded-lg flex flex-col overflow-hidden">
             <div className="p-lg flex flex-col gap-md min-h-[380px] max-h-[540px] overflow-y-auto">
               {messages.length === 0 ? (
                 <div className="text-center text-on-surface-variant my-auto flex flex-col gap-xs">
@@ -393,7 +393,7 @@ export default function AiCoachPage() {
                       <div className="w-8 h-8 rounded-full bg-secondary-container text-secondary-text flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
                       </div>
-                      <div className="min-w-0 max-w-prose bg-background border border-border rounded-lg p-md flex flex-col gap-xs">
+                      <div className="min-w-0 max-w-prose glass-soft border border-border rounded-lg p-md flex flex-col gap-xs">
                         <span className="font-label text-label-md text-secondary-text">
                           CreditCompass Coach {msg.provider ? `· ${msg.provider}` : ''}
                         </span>
@@ -453,7 +453,7 @@ export default function AiCoachPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about credit utilisation, EMIs, or reports..."
-                className="flex-1 rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="flex-1 rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
               <button
                 type="submit"

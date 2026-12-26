@@ -12,7 +12,8 @@ import {
 } from '../src/components/stitch';
 import { signInWithGoogleOAuth } from '../src/lib/oauth';
 import { getSupabaseMobileClient } from '../src/lib/supabase';
-import { stitchColors } from '../src/theme/stitch';
+import { getMfaStatus, needsMfaChallenge } from '../src/lib/mfa';
+import { createThemedStyles, stitchColors } from '../src/theme/stitch';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -42,7 +43,15 @@ export default function SignInScreen() {
         setError('Invalid email or password.');
         return;
       }
-      router.replace('/');
+      let mfaPending = false;
+      try {
+        const mfaStatus = await getMfaStatus(supabase);
+        mfaPending = needsMfaChallenge(mfaStatus);
+      } catch {
+        // Continue to the splash screen, which re-checks MFA and the API will
+        // still reject an AAL1 session for an MFA-enrolled account.
+      }
+      router.replace(mfaPending ? '/mfa?next=/' : '/');
     } catch {
       setError('Network error. Please try again.');
     } finally {
@@ -59,7 +68,18 @@ export default function SignInScreen() {
         if (!res.cancelled) setError(res.message);
         return;
       }
-      router.replace('/');
+      const supabase = getSupabaseMobileClient();
+      let mfaPending = false;
+      if (supabase) {
+        try {
+          mfaPending = needsMfaChallenge(await getMfaStatus(supabase));
+        } catch {
+          mfaPending = false;
+        }
+      }
+      router.replace(mfaPending ? '/mfa?next=/' : '/');
+    } catch {
+      setError('Google sign-in failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -129,9 +149,9 @@ export default function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   forgotRow: { alignItems: 'flex-end', marginTop: -4 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  divider: { flex: 1, height: 1, backgroundColor: stitchColors.lightOutlineVariant },
+  divider: { flex: 1, height: 1, backgroundColor: colors.lightOutlineVariant },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-});
+}));

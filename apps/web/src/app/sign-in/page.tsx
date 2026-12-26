@@ -60,6 +60,13 @@ export default function SignInPage() {
         setError('Invalid email or password. Please try again.');
         return;
       }
+      const { data: mfaLevel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (mfaLevel?.nextLevel === 'aal2' && mfaLevel.currentLevel !== 'aal2') {
+        const destination = nextPath ? `/mfa?next=${encodeURIComponent(nextPath)}` : '/mfa';
+        router.push(destination);
+        router.refresh();
+        return;
+      }
       const destination = nextPath ? `/post-auth?next=${encodeURIComponent(nextPath)}` : '/post-auth';
       router.push(destination);
       router.refresh();
@@ -110,7 +117,7 @@ export default function SignInPage() {
         type="button"
         disabled={loading}
         onClick={() => void handleGoogle()}
-        className="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-surface border border-border text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors disabled:opacity-60"
+        className="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[46px] rounded-full glass-soft border border-border text-on-surface font-label text-label-lg hover:bg-surface-container-low transition-colors disabled:opacity-60"
       >
         <GoogleIcon />
         <span>Continue with Google</span>
@@ -134,7 +141,7 @@ export default function SignInPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded border border-border bg-surface pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
+              className="w-full rounded border border-border glass-soft pl-10 pr-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             />
           </div>
         </label>
@@ -151,7 +158,7 @@ export default function SignInPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded border border-border bg-surface pl-10 pr-11 py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
+              className="w-full rounded border border-border glass-soft pl-10 pr-11 py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             />
             <button
               type="button"
@@ -167,14 +174,14 @@ export default function SignInPage() {
         </div>
 
         <div className="flex items-center justify-between gap-sm">
-          <span className="font-body text-body-sm text-on-surface-variant">Encrypted SSR session</span>
+          <span className="font-body text-body-sm text-on-surface-variant">2FA-protected when enabled</span>
           <Link href="/forgot-password" className="font-label text-label-md text-secondary-text hover:underline">
             Forgot password?
           </Link>
         </div>
 
         {error && (
-          <p role="alert" className="font-body text-body-sm text-danger bg-danger-container px-sm py-xs rounded">
+          <p role="alert" className="font-body text-body-sm text-on-danger-container bg-danger-container border border-danger/20 px-md py-sm rounded-xl">
             {error}
           </p>
         )}
@@ -182,7 +189,7 @@ export default function SignInPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-sm px-md py-sm min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-opacity disabled:opacity-60"
+          className="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[46px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-card hover:opacity-95 hover:-translate-y-px transition-all disabled:opacity-60 disabled:pointer-events-none"
         >
           {loading ? 'Signing in…' : 'Sign in'}
         </button>

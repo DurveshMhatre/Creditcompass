@@ -1,14 +1,12 @@
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  isSuccessResponse,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
-import * as AuthSession from 'expo-auth-session';
-import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { getSupabaseMobileClient } from './supabase';
-
-WebBrowser.maybeCompleteAuthSession();
-
-const APP_SCHEME = 'creditcompass';
-const AUTH_CALLBACK_PATH = 'auth/callback';
-const INSTALLED_AUTH_REDIRECT = `${APP_SCHEME}://${AUTH_CALLBACK_PATH}`;
 
 export type GoogleOAuthResult =
   | { ok: true }
@@ -21,41 +19,32 @@ function isExpoGoClient(): boolean {
   );
 }
 
-function parseUrl(value: string): URL | null {
-  try {
-    return new URL(value);
-  } catch {
-    return null;
+function getGoogleWebClientId(): string | null {
+  const value = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim();
+  return value ? value : null;
+}
+
+let configuredWebClientId: string | null = null;
+
+function configureGoogleSignin(webClientId: string): void {
+  if (configuredWebClientId === webClientId) {
+    return;
   }
+  // Only the public Web client ID is required on Android to request an ID token.
+  // Never configure or bundle a client secret or service-role key in the app.
+  GoogleSignin.configure({ webClientId });
+  configuredWebClientId = webClientId;
 }
 
 /**
- * Redirect URI used for Supabase Google OAuth.
+ * Native Google Sign-In via `@react-native-google-signin/google-signin`
+ * (Google Play services account picker) followed by Supabase ID-token sign-in.
  *
- * Installed Android/iOS builds (development, preview, production) must use the
- * app's custom scheme directly: `creditcompass://auth/callback`. This exact URL
- * has to be present in Supabase Auth -> URL Configuration -> Redirect URLs.
- *
- * Expo Go cannot receive the custom scheme: it always uses a temporary
- * `exp://<host>:<port>/--/auth/callback` URL. Supabase falls back to the project
- * Site URL (commonly `http://localhost:3000`) whenever the supplied redirect is
- * not allowlisted, which is what makes Expo Go open localhost after Google.
- */
-export function getGoogleOAuthRedirectUri(): string {
-  if (Platform.OS !== 'web' && !isExpoGoClient()) {
-    return INSTALLED_AUTH_REDIRECT;
-  }
-  return AuthSession.makeRedirectUri({
-    scheme: APP_SCHEME,
-    path: AUTH_CALLBACK_PATH,
-    native: INSTALLED_AUTH_REDIRECT,
-  });
-}
-
-/**
- * Browser-based Google OAuth via Supabase Auth + PKCE + Expo deep link
- * (`creditcompass://auth/callback`). No Google client secret is bundled into
- * the Android app.
+ * No browser redirect / `creditcompass://auth/callback` round-trip and no
+ * Google client secret are involved. Requires an installed development or
+ * preview build (not Expo Go) with the public Web client ID configured and a
+ * Google Cloud Android OAuth client matching `com.creditcompass.app` plus the
+ * app's signing SHA-1.
  */
 export async function signInWithGoogleOAuth(): Promise<GoogleOAuthResult> {
   const supabase = getSupabaseMobileClient();
@@ -63,69 +52,97 @@ export async function signInWithGoogleOAuth(): Promise<GoogleOAuthResult> {
     return { ok: false, message: 'Supabase Auth is not configured yet.' };
   }
 
-  // Fail fast instead of letting Supabase silently fall back to its Site URL
-  // (often http://localhost:3000) when Expo Go's temporary redirect URL is not
-  // allowlisted. Remote push also requires a development/preview build, so the
-  // installed build is the supported path for both capabilities.
-  if (Platform.OS !== 'web' && isExpoGoClient()) {
+  if (Platform.OS === 'web') {
+    return {
+      ok: false,
+      message: 'Native Google sign-in is not available on web. Use the Android app or web sign-in.',
+    };
+  }
+
+  if (isExpoGoClient()) {
     return {
       ok: false,
       message:
-        'Google sign-in is not available in Expo Go. Expo Go uses a temporary exp:// redirect that does not match creditcompass://auth/callback, so Supabase falls back to its Site URL (often http://localhost:3000). Use an EAS development or preview build to sign in with Google.',
+        'Google sign-in is not available in Expo Go because it requires native Google Play services code. Use a development or preview build.',
     };
   }
 
-  const redirectTo = getGoogleOAuthRedirectUri();
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo,
-      skipBrowserRedirect: true,
-    },
-  });
-
-  if (error || !data?.url) {
-    return { ok: false, message: 'Unable to start Google sign-in. Please try again.' };
-  }
-
-  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type === 'cancel' || result.type === 'dismiss') {
-    return { ok: false, cancelled: true, message: 'Google sign-in was cancelled.' };
-  }
-  if (result.type !== 'success' || !result.url) {
-    return { ok: false, message: 'Google sign-in did not complete.' };
-  }
-
-  const parsed = parseUrl(result.url);
-  if (!parsed) {
-    return { ok: false, message: 'Invalid OAuth callback: malformed redirect URL.' };
-  }
-
-  // Defensive guard: if Supabase still redirected to a localhost Site URL, do
-  // not try to exchange it; surface the exact URL the founder must allowlist.
-  const host = parsed.hostname.toLowerCase();
-  if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || parsed.protocol === 'http:') {
+  const webClientId = getGoogleWebClientId();
+  if (!webClientId) {
     return {
       ok: false,
-      message: `Google sign-in returned to ${parsed.origin} instead of the app. Add ${redirectTo} to Supabase Auth Redirect URLs and set the Supabase Site URL to your deployed web origin, not localhost.`,
+      message:
+        'Google sign-in is not configured. Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID to the Google Cloud Web client ID and rebuild the app.',
     };
   }
 
-  const code = parsed.searchParams.get('code');
-  const errorDesc = parsed.searchParams.get('error_description') ?? parsed.searchParams.get('error');
+  try {
+    configureGoogleSignin(webClientId);
 
-  if (errorDesc) {
-    return { ok: false, message: errorDesc };
-  }
-  if (!code) {
-    return { ok: false, message: 'Invalid OAuth callback: missing authorization code.' };
-  }
+    const playServicesAvailable = await GoogleSignin.hasPlayServices({
+      showPlayServicesUpdateDialog: true,
+    });
+    if (!playServicesAvailable) {
+      return {
+        ok: false,
+        message:
+          'Google Play services is unavailable or outdated on this device. Update Google Play services and try again.',
+      };
+    }
 
-  const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-  if (exchangeError) {
-    return { ok: false, message: 'Failed to establish session from Google sign-in.' };
-  }
+    const response = await GoogleSignin.signIn();
+    if (!isSuccessResponse(response)) {
+      return { ok: false, cancelled: true, message: 'Google sign-in was cancelled.' };
+    }
 
-  return { ok: true };
+    const idToken = response.data.idToken;
+    if (!idToken) {
+      return {
+        ok: false,
+        message:
+          'Google sign-in did not return an ID token. Check that the Google Cloud Android OAuth client matches package com.creditcompass.app and this build SHA-1, and that EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID is the Web client ID.',
+      };
+    }
+
+    const { error } = await supabase.auth.signInWithIdToken({
+      provider: 'google',
+      token: idToken,
+    });
+    if (error) {
+      return {
+        ok: false,
+        message:
+          'Unable to establish a Supabase session from Google sign-in. Confirm the Google provider is enabled in Supabase with the Web client ID and matching nonce settings.',
+      };
+    }
+
+    return { ok: true };
+  } catch (error) {
+    if (isErrorWithCode(error)) {
+      switch (error.code) {
+        case statusCodes.SIGN_IN_CANCELLED:
+          return { ok: false, cancelled: true, message: 'Google sign-in was cancelled.' };
+        case statusCodes.IN_PROGRESS:
+          return { ok: false, message: 'Google sign-in is already in progress.' };
+        case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
+          return {
+            ok: false,
+            message:
+              'Google Play services is unavailable or outdated on this device. Update Google Play services and try again.',
+          };
+        case '10':
+          return {
+            ok: false,
+            message:
+              'Google Play services rejected this Android app (error 10 / DEVELOPER_ERROR). Register an Android OAuth client in Google Cloud with package name com.creditcompass.app and this APK signing SHA-1 (run apksigner --print-certs on the installed APK), use the Web application client ID from the same project, and retry.',
+          };
+        default:
+          return {
+            ok: false,
+            message: `Google sign-in failed (${error.code}). Check the Google Cloud Android OAuth client package name, SHA-1 fingerprint, and Web client ID.`,
+          };
+      }
+    }
+    return { ok: false, message: 'Google sign-in failed. Please try again.' };
+  }
 }

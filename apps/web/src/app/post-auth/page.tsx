@@ -33,6 +33,19 @@ export default function PostAuthPage() {
         return;
       }
 
+      const { data: mfaLevel, error: mfaError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (mfaError) {
+        if (!active) return;
+        setStatus('Unable to verify two-factor status. Redirecting…');
+        router.replace(destination);
+        return;
+      }
+      if (mfaLevel?.nextLevel === 'aal2' && mfaLevel.currentLevel !== 'aal2') {
+        if (!active) return;
+        router.replace(`/mfa?next=${encodeURIComponent(requestedNext ?? '/dashboard')}`);
+        return;
+      }
+
       const client = createWebApiClient({
         getAccessToken: () => session.access_token,
       });
@@ -59,7 +72,7 @@ export default function PostAuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="bg-surface border border-border rounded-lg px-lg py-md flex items-center gap-sm">
+      <div className="glass border border-border rounded-lg px-lg py-md flex items-center gap-sm">
         <span className="material-symbols-outlined text-[20px] text-secondary animate-spin" aria-hidden="true">
           progress_activity
         </span>

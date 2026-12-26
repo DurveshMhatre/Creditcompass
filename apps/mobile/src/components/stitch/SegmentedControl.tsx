@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { stitchColors, stitchRadius } from '../../theme/stitch';
+import { createThemedStyles, stitchColors, stitchRadius } from '../../theme/stitch';
 import { StitchText } from './StitchText';
 
 export interface SegmentedOption<T extends string = string> {
@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   scrollContent: { paddingRight: 8 },
   item: {
@@ -64,10 +64,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  itemSelected: { backgroundColor: stitchColors.lightPrimary, borderColor: stitchColors.lightPrimary },
-});
+  itemSelected: { backgroundColor: colors.lightPrimary, borderColor: colors.lightPrimary },
+}));

@@ -1,0 +1,16 @@
+{
+  "id": "phase6-native-google-signin-supabase",
+  "intent": "Replace the mobile Supabase Google OAuth browser redirect flow with the native Google Sign-In SDK and Supabase ID-token sign-in so Android shows the in-app Google account picker instead of Chrome/Custom Tabs. Add @react-native-google-signin/google-signin (with its Expo config plugin) to apps/mobile and update the mobile config to use the public EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID only (never a client secret or service-role key). In apps/mobile/src/lib/oauth.ts, configure GoogleSignin, check Play Services, invoke native sign-in, and exchange the returned Google ID token through supabase.auth.signInWithIdToken({ provider: 'google', token }), preserving the existing GoogleOAuthResult shape, cancellation handling, honest error messaging, existing Supabase session/auth-context behavior, and sign-in/sign-up navigation. Update env typings and .env.example documentation, and add a Phase 6 setup/verification doc covering founder-managed Google Cloud Android OAuth client (package com.creditcompass.app plus debug/release SHA-1), Web client ID, Supabase Google provider Client IDs/nonce configuration, Google Play emulator account setup, local prebuild/APK testing, and honest verification limits. Keep web Google OAuth and password-recovery deep links unchanged. No backend, API, contracts, domain, database, migration, RLS, production-data, or web behavior changes.",
+  "files": [
+    "apps/mobile/package.json",
+    "pnpm-lock.yaml",
+    "apps/mobile/app.json",
+    "apps/mobile/env.d.ts",
+    "apps/mobile/.env.example",
+    "apps/mobile/src/lib/oauth.ts",
+    "apps/mobile/app/sign-in.tsx",
+    "apps/mobile/app/sign-up.tsx",
+    "apps/mobile/src/components/stitch/GoogleSignInButton.tsx",
+    "docs/phase-6/PHASE_6_NATIVE_GOOGLE_SIGNIN_SETUP.md"
+  ]
+}

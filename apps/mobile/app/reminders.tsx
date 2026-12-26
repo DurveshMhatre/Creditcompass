@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { ReminderDto } from '@creditcompass/contracts';
 import { createMoneyPaise, formatINR, formatIndianDate } from '@creditcompass/domain';
+import { Card, Header, Screen } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchLayout, stitchColors } from '../src/theme/stitch';
 
 export default function RemindersScreen() {
   const { session } = useAuth();
@@ -113,78 +114,78 @@ export default function RemindersScreen() {
   );
 
   return (
-    <FlatList
-      data={loading ? [] : items}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.container}
-      ListHeaderComponent={header}
-      ListEmptyComponent={
-        loading ? (
-          <ActivityIndicator color="#142B4A" style={{ marginTop: 8 }} />
-        ) : (
+    <Screen padded={false} contentStyle={styles.container}>
+      <Header title="Reminders" subtitle="Due dates & alerts" />
+      <View style={styles.body}>
+        {header}
+        {loading ? (
+          <ActivityIndicator color={stitchColors.lightPrimaryDeep} style={{ marginTop: 16 }} />
+        ) : items.length === 0 ? (
           <Text style={styles.empty}>No reminders yet. Add a due-date or statement reminder.</Text>
-        )
-      }
-      renderItem={({ item: rem }) => (
-        <View style={styles.card}>
-          <View style={styles.cardTop}>
-            <Text style={styles.title}>{rem.title}</Text>
-            <Text style={styles.statusBadge}>{rem.status}</Text>
-          </View>
-          <Text style={styles.meta}>
-            Due {formatIndianDate(`${rem.nextDueDate}T00:00:00.000Z`)} - {rem.recurrence}
-            {rem.amountPaise !== null
-              ? ` - ${formatINR(createMoneyPaise(BigInt(rem.amountPaise)))}`
-              : ''}
-          </Text>
-          <Text style={styles.meta}>
-            {rem.reminderType.replace(/_/g, ' ')} - remind {rem.remindDaysBefore} day(s) before
-            {rem.autopayEnabled ? ' - autopay on' : ''}
-          </Text>
-          {rem.note ? <Text style={styles.meta}>{rem.note}</Text> : null}
-          <View style={styles.rowBtns}>
-            {rem.status === 'active' ? (
-              <Pressable
-                onPress={() => void markPaid(rem)}
-                disabled={busyId === rem.id}
-                style={[styles.smallBtn, busyId === rem.id && styles.btnDisabled]}
-                accessibilityRole="button"
-                accessibilityLabel={`Mark reminder paid: ${rem.title}`}
-                accessibilityState={{ disabled: busyId === rem.id, busy: busyId === rem.id }}
-              >
-                <Text style={styles.smallBtnText}>
-                  {busyId === rem.id ? 'Working...' : 'Mark paid'}
-                </Text>
-              </Pressable>
-            ) : (
-              <View />
-            )}
-            <Pressable
-              onPress={() => confirmRemove(rem)}
-              disabled={busyId === rem.id}
-              style={[styles.deleteBtn, busyId === rem.id && styles.btnDisabled]}
-              accessibilityRole="button"
-              accessibilityLabel={`Delete reminder: ${rem.title}`}
-              accessibilityState={{ disabled: busyId === rem.id, busy: busyId === rem.id }}
-            >
-              <Text style={styles.deleteText}>Delete</Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
-    />
+        ) : (
+          items.map((rem) => (
+            <Card key={rem.id} style={styles.card}>
+              <View style={styles.cardTop}>
+                <Text style={styles.title}>{rem.title}</Text>
+                <Text style={styles.statusBadge}>{rem.status}</Text>
+              </View>
+              <Text style={styles.meta}>
+                Due {formatIndianDate(`${rem.nextDueDate}T00:00:00.000Z`)} • {rem.recurrence}
+                {rem.amountPaise !== null
+                  ? ` • ${formatINR(createMoneyPaise(BigInt(rem.amountPaise)))}`
+                  : ''}
+              </Text>
+              <Text style={styles.meta}>
+                {rem.reminderType.replace(/_/g, ' ')} • remind {rem.remindDaysBefore} day(s) before
+                {rem.autopayEnabled ? ' • autopay on' : ''}
+              </Text>
+              {rem.note ? <Text style={styles.meta}>{rem.note}</Text> : null}
+              <View style={styles.rowBtns}>
+                {rem.status === 'active' ? (
+                  <Pressable
+                    onPress={() => void markPaid(rem)}
+                    disabled={busyId === rem.id}
+                    style={[styles.smallBtn, busyId === rem.id && styles.btnDisabled]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Mark reminder paid: ${rem.title}`}
+                    accessibilityState={{ disabled: busyId === rem.id, busy: busyId === rem.id }}
+                  >
+                    <Text style={styles.smallBtnText}>
+                      {busyId === rem.id ? 'Working...' : 'Mark paid'}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <View />
+                )}
+                <Pressable
+                  onPress={() => confirmRemove(rem)}
+                  disabled={busyId === rem.id}
+                  style={[styles.deleteBtn, busyId === rem.id && styles.btnDisabled]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete reminder: ${rem.title}`}
+                  accessibilityState={{ disabled: busyId === rem.id, busy: busyId === rem.id }}
+                >
+                  <Text style={styles.deleteText}>Delete</Text>
+                </Pressable>
+              </View>
+            </Card>
+          ))
+        )}
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, gap: 10, paddingBottom: 16 },
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  container: { gap: 10, paddingBottom: 24 },
+  body: { paddingHorizontal: stitchLayout.pageMargin, gap: 12 },
   header: { gap: 12 },
   actionsRow: { flexDirection: 'row', gap: 10 },
   primaryBtn: {
     flex: 1,
-    backgroundColor: '#142B4A',
+    backgroundColor: stitchColors.lightPrimaryDeep,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 999,
     alignItems: 'center',
     minHeight: 44,
     justifyContent: 'center',
@@ -192,24 +193,24 @@ const styles = StyleSheet.create({
   primaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   secondaryBtn: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.glassSurfaceStrong,
     borderWidth: 1,
-    borderColor: '#E5EAF0',
+    borderColor: stitchColors.border,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 999,
     alignItems: 'center',
     minHeight: 44,
     justifyContent: 'center',
   },
-  secondaryText: { color: '#142B4A', fontWeight: '600', fontSize: 13 },
-  error: { color: '#650713', backgroundColor: '#FFEDEB', padding: 10, borderRadius: 8, fontSize: 13 },
-  empty: { color: '#5E6C7F', textAlign: 'center', marginTop: 8, fontSize: 13 },
-  card: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAF0', borderRadius: 12, padding: 12, gap: 5 },
+  secondaryText: { color: stitchColors.lightOnSurface, fontWeight: '600', fontSize: 13 },
+  error: { color: stitchColors.onDangerContainer, backgroundColor: stitchColors.dangerContainer, padding: 10, borderRadius: 10, fontSize: 13 },
+  empty: { color: stitchColors.lightOnSurfaceVariant, textAlign: 'center', marginTop: 12, fontSize: 13 },
+  card: { gap: 5 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  title: { color: '#142B4A', fontSize: 15, fontWeight: '600', flex: 1 },
+  title: { color: stitchColors.lightOnSurface, fontSize: 15, fontWeight: '600', flex: 1 },
   statusBadge: {
-    backgroundColor: '#DDF5EF',
-    color: '#003826',
+    backgroundColor: stitchColors.successContainer,
+    color: stitchColors.onSuccessContainer,
     fontSize: 10,
     fontWeight: '700',
     paddingHorizontal: 8,
@@ -218,18 +219,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     textTransform: 'capitalize',
   },
-  meta: { color: '#5E6C7F', fontSize: 12, textTransform: 'capitalize' },
+  meta: { color: stitchColors.lightOnSurfaceVariant, fontSize: 12, textTransform: 'capitalize' },
   rowBtns: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   smallBtn: {
-    backgroundColor: '#DDF5EF',
+    backgroundColor: stitchColors.successContainer,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
     minHeight: 44,
     justifyContent: 'center',
   },
-  smallBtnText: { color: '#003735', fontSize: 12, fontWeight: '600' },
+  smallBtnText: { color: stitchColors.onSuccessContainer, fontSize: 12, fontWeight: '600' },
   deleteBtn: { paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' },
-  deleteText: { color: '#DC6262', fontSize: 12, fontWeight: '600' },
+  deleteText: { color: stitchColors.danger, fontSize: 12, fontWeight: '600' },
   btnDisabled: { opacity: 0.55 },
-});
+}));

@@ -13,7 +13,7 @@ import {
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout, stitchSpacing } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchSpacing } from '../src/theme/stitch';
 
 const TYPES: Array<{ value: CreditAccountType; label: string }> = [
   { value: 'credit_card', label: 'Credit Card' },
@@ -256,11 +256,11 @@ export default function AddAccountScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   header: {
-    backgroundColor: stitchColors.lightSurface,
+    backgroundColor: colors.lightSurface,
     borderBottomWidth: 1,
-    borderBottomColor: stitchColors.lightOutlineVariant,
+    borderBottomColor: colors.lightOutlineVariant,
   },
   content: {
     paddingTop: stitchSpacing.sm,
@@ -273,4 +273,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: stitchSpacing.sm },
   half: { flex: 1 },
   submitWrap: { paddingTop: stitchSpacing.sm },
-});
+}));

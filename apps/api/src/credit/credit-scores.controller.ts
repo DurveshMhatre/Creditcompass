@@ -12,7 +12,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   CreateCreditScoreSchema,
@@ -41,6 +41,14 @@ function serializeScore(row: CreditScoreRow): CreditScoreEntryDto {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   });
+}
+
+function istDayBounds(iso: string): { dayLabel: string; start: Date; end: Date } {
+  const istMs = new Date(iso).getTime() + 5.5 * 60 * 60 * 1000;
+  const dayLabel = new Date(istMs).toISOString().slice(0, 10);
+  const start = new Date(`${dayLabel}T00:00:00+05:30`);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return { dayLabel, start, end };
 }
 
 @Controller('api/v1/credit-scores')
@@ -76,8 +84,33 @@ export class CreditScoresController {
       });
     }
 
-    const [created] = await this.database.withUserContext(user.userId, async (tx) =>
-      tx
+    const { dayLabel, start, end } = istDayBounds(parsed.data.recordedAt);
+
+    const created = await this.database.withUserContext(user.userId, async (tx) => {
+      const existing = await tx
+        .select({ id: creditScores.id })
+        .from(creditScores)
+        .where(
+          and(
+            eq(creditScores.userId, user.userId),
+            eq(creditScores.provider, parsed.data.provider),
+            gte(creditScores.recordedAt, start),
+            lt(creditScores.recordedAt, end),
+          ),
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        throw new ConflictException({
+          error: {
+            code: 'DAILY_SCORE_LIMIT',
+            message: `You already logged a ${parsed.data.provider} score for ${dayLabel}. Edit that entry instead of adding another one today.`,
+            requestId: 'daily-limit',
+          },
+        });
+      }
+
+      const [row] = await tx
         .insert(creditScores)
         .values({
           userId: user.userId,
@@ -87,8 +120,9 @@ export class CreditScoresController {
           recordedAt: new Date(parsed.data.recordedAt),
           note: parsed.data.note ?? null,
         })
-        .returning(),
-    );
+        .returning();
+      return row;
+    });
 
     return serializeScore(created);
   }

@@ -60,7 +60,7 @@ export default function RecommendationsPage() {
       subtitle="Personalised, deterministic habit steps based on your profile. Outcomes vary and are never guaranteed."
     >
       <div className="flex flex-wrap items-center justify-between gap-md">
-        <div className="flex flex-wrap items-center gap-xs bg-surface border border-border rounded p-xs">
+        <div className="flex flex-wrap items-center gap-xs glass border border-border rounded p-xs">
           {(['all', 'active', 'completed', 'dismissed'] as const).map((tab) => (
             <button
               key={tab}
@@ -79,7 +79,7 @@ export default function RecommendationsPage() {
 
         <Link
           href="/health/assessment"
-          className="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-surface text-on-surface font-label text-label-md hover:bg-background"
+          className="inline-flex items-center gap-xs px-md py-xs rounded border border-border glass-soft text-on-surface font-label text-label-md hover:bg-background"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
           <span>Update habit check</span>
@@ -93,11 +93,11 @@ export default function RecommendationsPage() {
       )}
 
       {loading ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-on-surface-variant">
+        <div className="glass border border-border rounded-lg p-xl text-on-surface-variant">
           Loading recommendations...
         </div>
       ) : visible.length === 0 ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-center flex flex-col items-center gap-sm">
+        <div className="glass border border-border rounded-lg p-xl text-center flex flex-col items-center gap-sm">
           <span className="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">task_alt</span>
           <p className="font-title text-title-md text-on-surface">No {filter === 'all' ? '' : filter} recommendations</p>
           <p className="font-body text-body-md text-on-surface-variant max-w-md">
@@ -112,7 +112,7 @@ export default function RecommendationsPage() {
             return (
               <article
                 key={rec.key}
-                className="bg-surface border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full"
+                className="glass border border-border rounded-lg p-lg flex flex-col justify-between gap-md h-full"
               >
                 <div className="flex flex-col gap-sm">
                   <header className="flex items-start justify-between gap-sm">
@@ -129,7 +129,7 @@ export default function RecommendationsPage() {
 
                   <p className="font-body text-body-md text-on-surface-variant">{rec.summary}</p>
 
-                  <div className="bg-background border border-border rounded-md p-sm flex flex-col gap-xs font-body text-body-sm">
+                  <div className="glass-soft border border-border rounded-md p-sm flex flex-col gap-xs font-body text-body-sm">
                     <p className="text-on-surface">
                       <span className="font-label">Suggested action:</span> {rec.suggestedAction}
                     </p>
@@ -153,7 +153,7 @@ export default function RecommendationsPage() {
                     className={`px-md py-xs rounded font-label text-label-md transition-colors disabled:opacity-60 ${
                       isDone
                         ? 'bg-success-container text-on-success-container'
-                        : 'border border-border bg-surface text-on-surface hover:bg-background'
+                        : 'border border-border glass-soft text-on-surface hover:bg-background'
                     }`}
                   >
                     {isDone ? 'Completed' : 'Mark as completed'}

@@ -22,7 +22,7 @@ export function SignOutButton() {
       type="button"
       onClick={() => void handleSignOut()}
       disabled={loading}
-      className="w-full inline-flex items-center justify-center gap-xs px-md py-sm min-h-[44px] rounded border border-border bg-surface text-on-surface font-label text-label-lg hover:bg-background transition-colors duration-state-change disabled:opacity-60"
+      className="w-full inline-flex items-center justify-center gap-xs px-md py-sm min-h-[44px] rounded border border-border glass-soft text-on-surface font-label text-label-lg hover:bg-background transition-colors duration-state-change disabled:opacity-60"
     >
       <Icon name="logout" className="text-[18px]" />
       <span>{loading ? 'Signing out…' : 'Sign out'}</span>

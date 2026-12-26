@@ -113,7 +113,7 @@ export default function AccountsPage() {
       subtitle="Optional personal tracking for revolving cards and instalment loans in INR (₹)."
     >
       {/* Aggregate Revolving Utilisation Card */}
-      <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-sm">
+      <section className="glass border border-border rounded-lg p-lg flex flex-col gap-sm">
         <div className="flex flex-wrap items-center justify-between gap-md">
           <div>
             <span className="font-label text-label-md text-on-surface-variant">
@@ -158,7 +158,7 @@ export default function AccountsPage() {
       </section>
 
       {/* Toolbar: Search, Filter, Archive, Sample controls */}
-      <section className="bg-surface border border-border rounded-lg p-md flex flex-col md:flex-row md:items-center justify-between gap-md">
+      <section className="glass border border-border rounded-lg p-md flex flex-col md:flex-row md:items-center justify-between gap-md">
         <div className="relative flex-1 max-w-sm">
           <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-2.5 pointer-events-none" aria-hidden="true">search</span>
           <input
@@ -174,7 +174,7 @@ export default function AccountsPage() {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value as 'all' | 'revolving' | 'loan')}
-            className="rounded border border-border bg-surface px-md py-xs text-body-md text-on-surface"
+            className="rounded border border-border glass-soft px-md py-xs text-body-md text-on-surface"
           >
             <option value="all">All types ({accounts.length})</option>
             <option value="revolving">Revolving credit</option>
@@ -196,7 +196,7 @@ export default function AccountsPage() {
               type="button"
               disabled={busySample}
               onClick={() => void resetSamples()}
-              className="px-sm py-xs rounded border border-border bg-surface text-danger font-label text-label-md hover:bg-danger-container"
+              className="px-sm py-xs rounded border border-border glass-soft text-danger font-label text-label-md hover:bg-danger-container"
             >
               Remove sample data
             </button>
@@ -205,7 +205,7 @@ export default function AccountsPage() {
               type="button"
               disabled={busySample}
               onClick={() => void addSampleAccounts()}
-              className="px-sm py-xs rounded border border-border bg-surface text-secondary-text font-label text-label-md hover:bg-secondary-container"
+              className="px-sm py-xs rounded border border-border glass-soft text-secondary-text font-label text-label-md hover:bg-secondary-container"
             >
               Explore with sample data
             </button>
@@ -220,7 +220,7 @@ export default function AccountsPage() {
       )}
 
       {/* Accounts Table (Stitch 11._credit_accounts) */}
-      <div className="bg-surface border border-border rounded-lg overflow-hidden">
+      <div className="glass border border-border rounded-lg overflow-hidden">
         {loading ? (
           <p className="p-lg font-body text-body-md text-on-surface-variant">Loading accounts…</p>
         ) : filtered.length === 0 ? (
@@ -242,7 +242,7 @@ export default function AccountsPage() {
                 type="button"
                 disabled={busySample}
                 onClick={() => void addSampleAccounts()}
-                className="px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-lg hover:bg-background"
+                className="px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-lg hover:bg-background"
               >
                 Load sample data
               </button>

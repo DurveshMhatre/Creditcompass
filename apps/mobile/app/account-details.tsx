@@ -26,7 +26,7 @@ import {
 } from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout, stitchSpacing } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchSpacing } from '../src/theme/stitch';
 
 function rupeesToPaiseString(input: string): string | null {
   const t = input.trim();
@@ -575,11 +575,11 @@ export default function AccountDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   header: {
-    backgroundColor: stitchColors.lightSurface,
+    backgroundColor: colors.lightSurface,
     borderBottomWidth: 1,
-    borderBottomColor: stitchColors.lightOutlineVariant,
+    borderBottomColor: colors.lightOutlineVariant,
   },
   stateWrap: {
     paddingTop: stitchSpacing.sm,
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     gap: stitchSpacing.md,
     paddingTop: stitchSpacing.sm,
     borderTopWidth: 1,
-    borderTopColor: stitchColors.lightOutlineVariant,
+    borderTopColor: colors.lightOutlineVariant,
   },
   statCol: { flex: 1, gap: 2, minWidth: 0 },
   formCard: { gap: stitchSpacing.md },
@@ -616,6 +616,6 @@ const styles = StyleSheet.create({
   snapshotsCard: { overflow: 'hidden' },
   snapRowDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: stitchColors.lightOutlineVariant,
+    borderBottomColor: colors.lightOutlineVariant,
   },
-});
+}));

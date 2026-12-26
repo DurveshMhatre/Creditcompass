@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { stitchColors, stitchRadius } from '../../theme/stitch';
+import { createThemedStyles, stitchColors, stitchRadius } from '../../theme/stitch';
 import { StitchText } from './StitchText';
 
 export function GoogleSignInButton({
@@ -32,16 +32,16 @@ export function GoogleSignInButton({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   btn: {
     minHeight: 48,
-    borderRadius: stitchRadius.md,
+    borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassSurface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-});
+}));

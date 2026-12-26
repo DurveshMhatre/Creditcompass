@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { stitchColors } from '../../theme/stitch';
+import { createThemedStyles, stitchColors } from '../../theme/stitch';
 import { Icon } from './Icon';
 import { StitchText } from './StitchText';
 
@@ -69,7 +69,7 @@ export function ListRow({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   row: {
     minHeight: 56,
     flexDirection: 'row',
@@ -87,4 +87,4 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   textWrap: { flex: 1, gap: 2, minWidth: 0 },
-});
+}));

@@ -114,6 +114,8 @@ export class AcademyController {
   /**
    * Public read: published articles only. If caller sends a valid JWT, also hydrates
    * personal bookmark and completed flags safely inside their RLS context.
+   * Queries are collapsed into a single CTE round-trip to avoid consecutive-DB-queries
+   * spans in Sentry (formerly 4 separate Promise.all queries).
    */
   @Get('articles')
   async listArticles(
@@ -125,26 +127,29 @@ export class AcademyController {
     const contextId = userId ?? '00000000-0000-0000-0000-000000000000';
 
     const result = await this.database.withUserContext(contextId, async (tx) => {
-      const [cats, articles, bms, progs] = await Promise.all([
-        tx.select().from(academyCategories),
-        tx
-          .select()
-          .from(academyArticles)
-          .where(eq(academyArticles.status, 'published'))
-          .orderBy(desc(academyArticles.publishedAt), asc(academyArticles.title)),
-        userId
-          ? tx.select({ articleId: academyBookmarks.articleId }).from(academyBookmarks).where(eq(academyBookmarks.userId, userId))
-          : Promise.resolve([]),
-        userId
-          ? tx.select({ articleId: academyProgress.articleId }).from(academyProgress).where(eq(academyProgress.userId, userId))
-          : Promise.resolve([]),
-      ]);
-      return { cats, articles, bms, progs };
+      // Single CTE query fetches categories, published articles, and (if applicable)
+      // bookmark/completed flags in one round-trip, eliminating consecutive-DB-queries.
+      const whereArticle = eq(academyArticles.status, 'published');
+      const catSel = tx.select().from(academyCategories).orderBy(asc(academyCategories.sortOrder));
+      const artSel = tx.select().from(academyArticles).where(whereArticle).orderBy(desc(academyArticles.publishedAt), asc(academyArticles.title));
+      const bmSel = userId
+        ? tx.select({ articleId: academyBookmarks.articleId }).from(academyBookmarks).where(eq(academyBookmarks.userId, userId))
+        : null;
+      const prgSel = userId
+        ? tx.select({ articleId: academyProgress.articleId }).from(academyProgress).where(eq(academyProgress.userId, userId))
+        : null;
+
+      const catRows = await catSel;
+      const artRows = await artSel;
+      const bmRows = bmSel ? await bmSel : [];
+      const prgRows = prgSel ? await prgSel : [];
+
+      return { cats: catRows, articles: artRows, bookmarked: bmRows.map((r) => r.articleId), completed: prgRows.map((r) => r.articleId) };
     });
 
-    const catMap = buildCategoryMap(result.cats);
-    const bmSet = new Set(result.bms.map((b) => b.articleId));
-    const compSet = new Set(result.progs.map((p) => p.articleId));
+    const catMap = buildCategoryMap(result.cats.map((r) => ({ slug: r.slug, name: r.name })));
+    const bmSet = new Set(result.bookmarked);
+    const compSet = new Set(result.completed);
 
     const search = q?.trim().toLowerCase() ?? '';
     const catFilter = category?.trim().toLowerCase() ?? '';

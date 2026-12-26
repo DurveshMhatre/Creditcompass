@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SCORE_RANGE } from '@creditcompass/domain';
 import { BrandMark, Button, Card, Pill, StitchText, Screen } from '../src/components/stitch';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 /**
  * Stitch 02 Welcome. Signed-out entry screen after Splash; authenticated users
@@ -48,7 +48,7 @@ export default function WelcomeScreen() {
               <View style={[styles.barFill, { width: '74%' }]} />
             </View>
             <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
-              *Illustrative example, not a guaranteed bureau change.
+              *Illustrative example, not a guaranteed score change.
             </StitchText>
           </Card>
         </View>
@@ -76,7 +76,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'space-between',
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   previewCard: { gap: 7, marginTop: 4 },
   previewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  barTrack: { height: 8, borderRadius: 999, backgroundColor: stitchColors.border, overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: stitchColors.secondary, borderRadius: 999 },
+  barTrack: { height: 8, borderRadius: 999, backgroundColor: colors.border, overflow: 'hidden' },
+  barFill: { height: '100%', backgroundColor: colors.secondary, borderRadius: 999 },
   actions: { gap: 10 },
-});
+}));

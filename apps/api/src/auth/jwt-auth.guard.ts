@@ -4,6 +4,7 @@ import {
   ExecutionContext,
   Inject,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
@@ -49,9 +50,42 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      request.authUser = await this.jwtService.verifyAccessToken(token);
+      const verified = await this.jwtService.verifyAccessToken(token);
+
+      // Accounts with a verified authenticator-app factor must present an AAL2
+      // token. AAL1 sessions are rejected so a password alone cannot call APIs
+      // after 2FA has been enabled. If enforcement is configured but the factor
+      // lookup fails, fail closed instead of silently trusting the token.
+      if (verified.aal !== 'aal2') {
+        let hasVerifiedTotp: boolean | null;
+        try {
+          hasVerifiedTotp = await this.jwtService.hasVerifiedTotpFactor(verified.userId);
+        } catch {
+          throw new ServiceUnavailableException({
+            error: {
+              code: 'AUTH_MFA_STATUS_UNAVAILABLE',
+              message: 'Unable to verify two-factor authentication status. Please try again.',
+              requestId,
+            },
+          });
+        }
+        if (hasVerifiedTotp) {
+          throw new UnauthorizedException({
+            error: {
+              code: 'AUTH_MFA_REQUIRED',
+              message: 'Two-factor authentication verification is required',
+              requestId,
+            },
+          });
+        }
+      }
+
+      request.authUser = verified;
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof UnauthorizedException || error instanceof ServiceUnavailableException) {
+        throw error;
+      }
       throw new UnauthorizedException({
         error: {
           code: 'AUTH_INVALID_TOKEN',

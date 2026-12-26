@@ -5,20 +5,25 @@ import { stitchColors } from '../../theme/stitch';
 
 type MaterialSymbolName =
   | 'add'
+  | 'add_comment'
   | 'alarm_add'
   | 'alarm_on'
   | 'arrow_back'
   | 'arrow_forward'
   | 'bookmark_border'
+  | 'brightness_auto'
   | 'bug_report'
   | 'calendar_today'
   | 'chat'
   | 'check'
   | 'check_circle'
   | 'chevron_right'
+  | 'close'
+  | 'contrast'
   | 'credit_card'
   | 'credit_card_off'
   | 'credit_score'
+  | 'dark_mode'
   | 'description'
   | 'directions_car'
   | 'download'
@@ -35,11 +40,13 @@ type MaterialSymbolName =
   | 'inbox'
   | 'info'
   | 'insights'
+  | 'light_mode'
   | 'lock'
   | 'lock_clock'
   | 'lock_reset'
   | 'mail'
   | 'mark_email_read'
+  | 'menu'
   | 'menu_book'
   | 'monitoring'
   | 'notifications'
@@ -69,20 +76,25 @@ type MaterialSymbolName =
 
 const ICON_MAP: Record<MaterialSymbolName, ComponentProps<typeof MaterialCommunityIcons>['name']> = {
   add: 'plus',
+  add_comment: 'comment-plus-outline',
   alarm_add: 'alarm-plus',
   alarm_on: 'alarm-check',
   arrow_back: 'arrow-left',
   arrow_forward: 'arrow-right',
   bookmark_border: 'bookmark-outline',
+  brightness_auto: 'theme-light-dark',
   bug_report: 'bug-outline',
   calendar_today: 'calendar',
   chat: 'chat-outline',
   check: 'check',
   check_circle: 'check-circle',
   chevron_right: 'chevron-right',
+  close: 'close',
+  contrast: 'theme-light-dark',
   credit_card: 'credit-card-outline',
   credit_card_off: 'credit-card-off-outline',
   credit_score: 'credit-card-check-outline',
+  dark_mode: 'weather-night',
   description: 'file-document-outline',
   directions_car: 'car-outline',
   download: 'download',
@@ -99,11 +111,13 @@ const ICON_MAP: Record<MaterialSymbolName, ComponentProps<typeof MaterialCommuni
   inbox: 'inbox-outline',
   info: 'information-outline',
   insights: 'chart-timeline-variant',
+  light_mode: 'white-balance-sunny',
   lock: 'lock-outline',
   lock_clock: 'lock-clock',
   lock_reset: 'lock-reset',
   mail: 'email-outline',
   mark_email_read: 'email-check-outline',
+  menu: 'menu',
   menu_book: 'book-open-page-variant-outline',
   monitoring: 'chart-line',
   notifications: 'bell-outline',

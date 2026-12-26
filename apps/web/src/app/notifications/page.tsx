@@ -145,7 +145,7 @@ export default function NotificationsPage() {
           type="button"
           onClick={() => void markAllRead()}
           disabled={unreadCount === 0}
-          className="px-md py-xs rounded border border-border bg-surface text-on-surface font-label text-label-md hover:bg-background disabled:opacity-50"
+          className="px-md py-xs rounded border border-border glass-soft text-on-surface font-label text-label-md hover:bg-background disabled:opacity-50"
         >
           Mark all read
         </button>
@@ -158,7 +158,7 @@ export default function NotificationsPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
-        <section className="lg:col-span-2 bg-surface border border-border rounded-lg overflow-hidden">
+        <section className="lg:col-span-2 glass border border-border rounded-lg overflow-hidden">
           {loading ? (
             <div className="p-xl text-on-surface-variant">Loading notifications...</div>
           ) : items.length === 0 ? (

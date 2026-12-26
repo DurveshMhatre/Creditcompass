@@ -2,14 +2,131 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * CreditCompass Ocean Glass design tokens.
+ * RGB triplets keep Tailwind opacity modifiers (bg-surface/80, border-primary/20)
+ * working while the persisted System / Light / Dark preference swaps palettes.
+ */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --cc-primary: 16 42 67; /* Midnight Ocean */
+  --cc-on-primary: 255 255 255;
+  --cc-primary-container: 231 241 248; /* Ice Blue */
+  --cc-on-primary-container: 22 78 114;
+  --cc-primary-deep: 22 78 114; /* Deep Atlantic */
+  --cc-secondary: 38 115 166; /* Ocean Blue */
+  --cc-on-secondary: 255 255 255;
+  --cc-secondary-text: 22 78 114;
+  --cc-secondary-container: 231 241 248;
+  --cc-on-secondary-container: 16 42 67;
+  --cc-accent: 231 241 248;
+  --cc-on-accent: 16 42 67;
+  --cc-background: 242 247 251; /* Sea Mist */
+  --cc-on-background: 38 56 74; /* Slate Ink */
+  --cc-surface: 255 255 255; /* Porcelain */
+  --cc-on-surface: 38 56 74;
+  --cc-surface-container-low: 247 250 253;
+  --cc-surface-container: 231 241 248;
+  --cc-surface-ice: 231 241 248;
+  --cc-on-surface-variant: 78 96 116;
+  --cc-border: 220 230 239; /* Soft Border */
+  --cc-outline: 182 200 223;
+  --cc-success: 22 78 114; /* Deep Atlantic, never green */
+  --cc-on-success: 255 255 255;
+  --cc-success-container: 231 241 248;
+  --cc-on-success-container: 16 42 67;
+  --cc-warning: 144 77 0;
+  --cc-warning-container: 255 237 227;
+  --cc-on-warning-container: 77 38 0;
+  --cc-danger: 181 36 38;
+  --cc-danger-container: 255 237 235;
+  --cc-on-danger-container: 104 0 9;
+  --cc-sky: 76 145 200;
+
+  --cc-glass: 255 255 255;
+  --cc-glass-opacity: 0.52; /* frosted white/45-60 */
+  --cc-glass-border: 220 230 239; /* #DCE6EF */
+  --cc-glass-border-opacity: 1;
+  --cc-glass-highlight: 255 255 255;
+  --cc-glass-highlight-opacity: 0.9;
+  --cc-ambient-1: 76 145 200; /* #4C91C8 */
+  --cc-ambient-2: 38 115 166; /* #2673A6 */
+  --cc-ambient-3: 22 78 114; /* #164E72 */
+  --cc-ambient-strength: 0.34;
+  --cc-scroll-track: 231 241 248;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --cc-primary: 127 196 242;
+  --cc-on-primary: 6 24 38;
+  --cc-primary-container: 22 49 77;
+  --cc-on-primary-container: 231 241 248;
+  --cc-primary-deep: 140 203 247;
+  --cc-secondary: 76 145 200; /* Clear Blue */
+  --cc-on-secondary: 6 24 38;
+  --cc-secondary-text: 140 203 247;
+  --cc-secondary-container: 22 49 77;
+  --cc-on-secondary-container: 231 241 248;
+  --cc-accent: 26 58 87;
+  --cc-on-accent: 231 241 248;
+  --cc-background: 7 21 36; /* #071524 midnight ocean canvas */
+  --cc-on-background: 231 241 248; /* #E7F1F8 */
+  --cc-surface: 11 30 51; /* #0B1E33 */
+  --cc-on-surface: 255 255 255;
+  --cc-surface-container-low: 12 27 44;
+  --cc-surface-container: 20 44 69;
+  --cc-surface-ice: 22 49 77;
+  --cc-on-surface-variant: 197 216 234;
+  --cc-border: 58 86 115;
+  --cc-outline: 76 145 200;
+  --cc-success: 140 203 247;
+  --cc-on-success: 6 24 38;
+  --cc-success-container: 22 49 77;
+  --cc-on-success-container: 231 241 248;
+  --cc-warning: 242 187 106;
+  --cc-warning-container: 59 42 18;
+  --cc-on-warning-container: 255 226 184;
+  --cc-danger: 240 138 141;
+  --cc-danger-container: 61 24 27;
+  --cc-on-danger-container: 255 218 219;
+  --cc-sky: 76 145 200;
+
+  --cc-glass: 16 42 67; /* rgba(16,42,67,0.55) */
+  --cc-glass-opacity: 0.55;
+  --cc-glass-border: 76 145 200; /* #4C91C8 / 25 */
+  --cc-glass-border-opacity: 0.25;
+  --cc-glass-highlight: 76 145 200;
+  --cc-glass-highlight-opacity: 0.25;
+  --cc-ambient-1: 76 145 200;
+  --cc-ambient-2: 38 115 166;
+  --cc-ambient-3: 22 78 114;
+  --cc-ambient-strength: 0.38;
+  --cc-scroll-track: 7 21 36;
+}
+
 @layer base {
   html {
-    color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
     min-height: 100vh;
+    color: rgb(var(--cc-on-background));
+    background-color: rgb(var(--cc-background));
+    background-image:
+      radial-gradient(54rem 38rem at 4% -6%, rgb(var(--cc-ambient-1) / var(--cc-ambient-strength)), transparent 64%),
+      radial-gradient(44rem 34rem at 98% 6%, rgb(var(--cc-ambient-2) / calc(var(--cc-ambient-strength) * 0.9)), transparent 62%),
+      radial-gradient(58rem 46rem at 52% 108%, rgb(var(--cc-ambient-3) / calc(var(--cc-ambient-strength) * 0.95)), transparent 66%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  * {
+    border-color: rgb(var(--cc-border));
   }
 
   button,
@@ -21,8 +138,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid #16a6a1;
+    outline: 2px solid rgb(var(--cc-secondary));
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(var(--cc-secondary) / 0.22);
   }
 
   .tabular-nums,
@@ -47,6 +168,147 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* ------------------------------------------------------------------ */
+/* Ocean Glass surface utilities                                       */
+/* ------------------------------------------------------------------ */
+
+.glass {
+  background: rgb(var(--cc-glass) / var(--cc-glass-opacity));
+  border: 1px solid rgb(var(--cc-glass-border) / var(--cc-glass-border-opacity));
+  border-top-color: rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  border-left-color: rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  box-shadow:
+    0 8px 32px rgb(16 42 67 / 0.1),
+    inset 0 1px 0 rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+}
+
+:root[data-theme='dark'] .glass {
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 0.36),
+    inset 0 1px 0 rgb(76 145 200 / 0.2);
+}
+
+.glass-soft {
+  background: rgb(var(--cc-glass) / 0.45);
+  border: 1px solid rgb(var(--cc-glass-border) / var(--cc-glass-border-opacity));
+  border-top-color: rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  border-left-color: rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.glass-strong {
+  background: rgb(var(--cc-glass) / 0.6);
+  border: 1px solid rgb(var(--cc-glass-border) / var(--cc-glass-border-opacity));
+  border-top-color: rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  border-left-color: rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  box-shadow:
+    0 20px 56px rgb(16 42 67 / 0.16),
+    inset 0 1px 0 rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+
+:root[data-theme='dark'] .glass-strong {
+  background: rgb(var(--cc-glass) / 0.62);
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 0.42),
+    inset 0 1px 0 rgb(76 145 200 / 0.2);
+}
+
+.glass-hover {
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.glass-hover:hover {
+  transform: translateY(-2px);
+  background-color: rgb(var(--cc-glass) / 0.58);
+  box-shadow:
+    0 14px 40px rgb(16 42 67 / 0.14),
+    inset 0 1px 0 rgb(var(--cc-glass-highlight) / var(--cc-glass-highlight-opacity));
+}
+
+/* Deep blue signature hero surface used for score summaries, auth art and CTA panels. */
+.ocean-hero {
+  color: #ffffff;
+  background-color: #164e72;
+  background-image:
+    radial-gradient(28rem 20rem at 86% -8%, rgb(76 145 200 / 0.58), transparent 62%),
+    radial-gradient(24rem 18rem at 0% 110%, rgb(38 115 166 / 0.62), transparent 64%),
+    linear-gradient(135deg, #164e72 0%, #102a43 50%, #2673a6 100%);
+  border-top: 1px solid rgb(255 255 255 / 0.34);
+  border-left: 1px solid rgb(255 255 255 / 0.3);
+  box-shadow:
+    0 18px 48px rgb(16 42 67 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+.ocean-hero .text-primary,
+.ocean-hero .text-on-surface,
+.ocean-hero .text-on-surface-variant,
+.ocean-hero .text-secondary-text {
+  color: #ffffff;
+}
+
+.ocean-hero-muted {
+  color: rgb(231 241 248 / 0.78);
+}
+
+.ocean-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.ocean-ring {
+  background: conic-gradient(from 180deg, #4c91c8 var(--ring-value, 78%), rgb(255 255 255 / 0.18) 0);
+}
+
+.ambient-orb {
+  position: fixed;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* Smooth theme swaps without animating every layout property. */
+.theme-transition,
+.theme-transition * {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+/* Thin ocean scrollbars for desktop shells. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--cc-outline)) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--cc-outline));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--cc-scroll-track));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -55,5 +317,8 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+  .glass-hover:hover {
+    transform: none;
   }
 }

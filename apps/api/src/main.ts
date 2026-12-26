@@ -1,7 +1,10 @@
+// Import Sentry instrumentation first, before any other modules.
+import './instrument.js';
 import 'reflect-metadata';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import type { LogLevel } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
+import { HttpException, type ArgumentsHost, type LogLevel } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module.js';
@@ -38,7 +41,19 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Request-Id'],
     exposedHeaders: ['X-Request-ID'],
   });
-  app.useGlobalFilters(app.get(ApiExceptionFilter));
+  const apiExceptionFilter = app.get(ApiExceptionFilter);
+  // Preserve the API's safe error response contract while reporting unexpected/5xx
+  // failures to Sentry; expected 4xx client errors are not sent as issues.
+  app.useGlobalFilters({
+    catch(exception: unknown, host: ArgumentsHost) {
+      const status =
+        exception instanceof HttpException ? exception.getStatus() : 500;
+      if (status >= 500) {
+        Sentry.captureException(exception);
+      }
+      apiExceptionFilter.catch(exception, host);
+    },
+  });
   app.enableShutdownHooks();
 
   await app.listen(env.PORT, env.HOST);

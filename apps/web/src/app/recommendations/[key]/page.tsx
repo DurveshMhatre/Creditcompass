@@ -118,12 +118,12 @@ export default function RecommendationDetailsPage() {
       )}
 
       {loading ? (
-        <div className="bg-surface border border-border rounded-lg p-xl text-on-surface-variant">
+        <div className="glass border border-border rounded-lg p-xl text-on-surface-variant">
           Loading recommendation details...
         </div>
       ) : rec ? (
         <>
-          <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <section className="glass border border-border rounded-lg p-lg flex flex-col gap-md">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-md">
               <div className="flex flex-col gap-xs max-w-2xl">
                 <div className="flex flex-wrap items-center gap-sm">
@@ -139,7 +139,7 @@ export default function RecommendationDetailsPage() {
                   >
                     {rec.priority} priority
                   </span>
-                  <span className="font-label text-label-md bg-background border border-border text-on-surface px-sm py-xs rounded-full capitalize">
+                  <span className="font-label text-label-md glass-soft border border-border text-on-surface px-sm py-xs rounded-full capitalize">
                     {rec.status}
                   </span>
                 </div>
@@ -160,7 +160,7 @@ export default function RecommendationDetailsPage() {
                     type="button"
                     disabled={saving}
                     onClick={() => void addToTracker()}
-                    className="inline-flex items-center gap-xs px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-md hover:bg-background disabled:opacity-60"
+                    className="inline-flex items-center gap-xs px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-md hover:bg-background disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">playlist_add</span>
                     <span>Add to Action Tracker</span>
@@ -171,7 +171,7 @@ export default function RecommendationDetailsPage() {
                     type="button"
                     disabled={saving}
                     onClick={() => void setStatus('dismissed')}
-                    className="px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-md hover:bg-background disabled:opacity-60"
+                    className="px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-md hover:bg-background disabled:opacity-60"
                   >
                     Dismiss
                   </button>
@@ -192,7 +192,7 @@ export default function RecommendationDetailsPage() {
               </div>
             </div>
 
-            <div className="bg-background border border-border rounded-md px-md py-sm flex items-center gap-sm">
+            <div className="glass-soft border border-border rounded-md px-md py-sm flex items-center gap-sm">
               <span className="material-symbols-outlined text-[18px] text-secondary-text shrink-0" aria-hidden="true">info</span>
               <p className="font-body text-body-sm text-on-surface-variant">{rec.disclaimer}</p>
             </div>
@@ -200,7 +200,7 @@ export default function RecommendationDetailsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
             <div className="lg:col-span-2 flex flex-col gap-lg">
-              <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+              <section className="glass border border-border rounded-lg p-lg flex flex-col gap-md">
                 <div className="flex items-center justify-between gap-sm">
                   <h2 className="font-title text-title-md text-on-surface">Suggested action steps</h2>
                   <span className="font-label text-label-md text-secondary-text tabular-nums">
@@ -233,13 +233,13 @@ export default function RecommendationDetailsPage() {
                 </div>
               </section>
 
-              <section className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-sm">
+              <section className="glass border border-border rounded-lg p-lg flex flex-col gap-sm">
                 <h2 className="font-title text-title-md text-on-surface">Why this matters</h2>
                 <p className="font-body text-body-md text-on-surface-variant">{rec.whyItMatters}</p>
               </section>
             </div>
 
-            <aside className="bg-surface border border-border rounded-lg p-lg flex flex-col gap-sm">
+            <aside className="glass border border-border rounded-lg p-lg flex flex-col gap-sm">
               <h2 className="font-title text-title-md text-on-surface">Transparency details</h2>
               <div className="flex flex-col gap-xs text-body-sm">
                 <span className="font-label text-label-md text-on-surface-variant">Data source</span>

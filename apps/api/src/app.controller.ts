@@ -83,6 +83,12 @@ export class AppController {
     return { accepted: this.metrics?.recordClientError(parsed.data.source, parsed.data.eventCode) ?? false };
   }
 
+  /** Temporary Sentry verification endpoint (removed after confirming delivery). */
+  @Get('api/v1/sentry-test-error')
+  sentryTestError(): never {
+    throw new Error(`Sentry test error creditcompass-api ${Date.now()}`);
+  }
+
   /** Operational counters are limited to verified administrators and contain no event payloads. */
   @Get('api/v1/ops/observability')
   @UseGuards(JwtAuthGuard, AdminGuard)

@@ -16,7 +16,7 @@ import {
 import { getApiErrorMessage, getSafeNotificationRoute, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
 import { formatRelativeTime } from '../src/lib/stitch-format';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -192,18 +192,18 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   list: { gap: 8 },
   notificationCard: { gap: 6 },
-  unreadCard: { borderColor: stitchColors.secondary, backgroundColor: stitchColors.accent },
+  unreadCard: { borderColor: colors.secondary, backgroundColor: colors.accent },
   notificationTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: stitchColors.secondary, marginTop: 7 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.secondary, marginTop: 7 },
   dotRead: { backgroundColor: 'transparent' },
   notificationText: { flex: 1, gap: 4 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   title: { flex: 1 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   emptyCard: { alignItems: 'center', gap: 6, paddingVertical: 28 },
-});
+}));

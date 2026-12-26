@@ -18,7 +18,7 @@ import {
   registerForPushNotifications,
   unregisterStoredPushToken,
 } from '../../lib/push';
-import { stitchColors, stitchLayout } from '../../theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../../theme/stitch';
 
 type PreferenceField = 'inAppEnabled' | 'emailEnabled' | 'pushEnabled';
 
@@ -215,10 +215,10 @@ export function NotificationPreferencesPanel() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingHorizontal: 16, paddingBottom: 32, gap: 12 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  divider: { height: 1, backgroundColor: stitchColors.lightOutlineVariant, marginHorizontal: 16 },
+  divider: { height: 1, backgroundColor: colors.lightOutlineVariant, marginHorizontal: 16 },
   prefRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   prefText: { flex: 1, gap: 2 },
-});
+}));

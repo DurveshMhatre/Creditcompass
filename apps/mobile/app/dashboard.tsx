@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import type {
   AcademyArticleSummaryDto,
@@ -19,6 +20,7 @@ import {
   formatIndianDate,
 } from '@creditcompass/domain';
 import {
+  BrandMark,
   Button,
   Card,
   EmptyState,
@@ -43,7 +45,8 @@ import {
   getKolkataGreeting,
   getUserDisplayName,
 } from '../src/lib/stitch-format';
-import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { useStitchTheme } from '../src/theme/ThemeProvider';
 
 interface DashboardData {
   scores: CreditScoreEntryDto[] | null;
@@ -67,6 +70,9 @@ const EMPTY_DATA: DashboardData = {
   articles: null,
 };
 
+// Module-level stale-while-revalidate cache scoped by userId so tab switches render instantly.
+const mobileDashboardCache = new Map<string, DashboardData>();
+
 type Settled<T> = { ok: true; value: T } | { ok: false; reason: unknown };
 
 function settle<T>(promise: Promise<T>): Promise<Settled<T>> {
@@ -77,18 +83,18 @@ function settle<T>(promise: Promise<T>): Promise<Settled<T>> {
 }
 
 function scoreSourceLabel(entry: CreditScoreEntryDto): string {
-  if (entry.isOfficialBureauScore) return 'Bureau-provided';
+  if (entry.isOfficialBureauScore) return 'Tracked entry';
   switch (entry.source) {
     case 'illustrative':
-      return 'Illustrative · not a bureau score';
+      return 'Illustrative · not an official score';
     case 'app_calculated':
-      return 'App-calculated · not a bureau score';
+      return 'App-calculated · not an official score';
     case 'user_provided':
-      return 'Self-reported · not a bureau score';
+      return 'Self-reported · not an official score';
     case 'bureau_provided':
-      return 'Bureau-provided';
+      return 'Tracked entry';
     default:
-      return 'Self-reported · not a bureau score';
+      return 'Self-reported · not an official score';
   }
 }
 
@@ -101,11 +107,11 @@ function scoreBand(score: number): { label: string; tone: PillTone } {
 
 const UTILISATION_BAND: Record<AggregateUtilisationDto['band'], { label: string; tone: PillTone }> = {
   unavailable: { label: 'Not enough data', tone: 'neutral' },
-  low: { label: 'Healthy range', tone: 'success' },
+  low: { label: 'Healthy', tone: 'success' },
   moderate_target: { label: 'Target range', tone: 'success' },
-  elevated: { label: 'Above 30% target', tone: 'warning' },
-  high: { label: 'High — aim under 30%', tone: 'danger' },
-  very_high: { label: 'Very high — aim under 30%', tone: 'danger' },
+  elevated: { label: 'Above 30%', tone: 'warning' },
+  high: { label: 'High (>30%)', tone: 'danger' },
+  very_high: { label: 'Very high', tone: 'danger' },
 };
 
 const FACTOR_STATUS: Record<string, { label: string; tone: PillTone }> = {
@@ -174,23 +180,27 @@ function MetricCard({ label, value, pill, sub, subTone, onPress, accessibilityLa
 export default function DashboardScreen() {
   const router = useRouter();
   const { user, session } = useAuth();
+  const { preference, setPreference } = useStitchTheme();
   const client = useMobileApiClient();
-  const [data, setData] = useState<DashboardData>(EMPTY_DATA);
+  const userId = session?.user?.id ?? null;
+  const cached = userId ? mobileDashboardCache.get(userId) : undefined;
+  const [data, setData] = useState<DashboardData>(cached ?? EMPTY_DATA);
   const [failedSections, setFailedSections] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cached);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loadSeq = useRef(0);
 
   const load = useCallback(
     async (showSpinner = true) => {
-      if (!session) {
+      if (!session || !userId) {
         setLoading(false);
         setRefreshing(false);
         return;
       }
       const seq = ++loadSeq.current;
-      if (showSpinner) setLoading(true);
+      const hasCached = mobileDashboardCache.has(userId);
+      if (showSpinner && !hasCached) setLoading(true);
       else setRefreshing(true);
       setError(null);
       try {
@@ -233,16 +243,20 @@ export default function DashboardScreen() {
           articles: pick('Credit Academy', articlesR),
         };
 
-        setData((prev) => ({
-          scores: next.scores ?? prev.scores,
-          accounts: next.accounts ?? prev.accounts,
-          utilisation: next.utilisation ?? prev.utilisation,
-          health: next.health ?? prev.health,
-          recommendations: next.recommendations ?? prev.recommendations,
-          reminders: next.reminders ?? prev.reminders,
-          notifications: next.notifications ?? prev.notifications,
-          articles: next.articles ?? prev.articles,
-        }));
+        setData((prev) => {
+          const merged: DashboardData = {
+            scores: next.scores ?? prev.scores,
+            accounts: next.accounts ?? prev.accounts,
+            utilisation: next.utilisation ?? prev.utilisation,
+            health: next.health ?? prev.health,
+            recommendations: next.recommendations ?? prev.recommendations,
+            reminders: next.reminders ?? prev.reminders,
+            notifications: next.notifications ?? prev.notifications,
+            articles: next.articles ?? prev.articles,
+          };
+          mobileDashboardCache.set(userId, merged);
+          return merged;
+        });
         setFailedSections(failures);
 
         if (failures.length === 8) {
@@ -269,7 +283,7 @@ export default function DashboardScreen() {
         }
       }
     },
-    [client, session],
+    [client, session, userId],
   );
 
   useEffect(() => {
@@ -431,15 +445,27 @@ export default function DashboardScreen() {
 
   const header = (
     <View style={styles.header}>
+      <View style={styles.brandEmblem} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <BrandMark size={26} />
+      </View>
       <View style={styles.headerText}>
-        <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
-          {dateLabel}
+        <StitchText variant="labelMd" color={stitchColors.lightOnSurfaceVariant} numberOfLines={1}>
+          {greeting}
         </StitchText>
         <StitchText variant="headlineMd" color={stitchColors.lightOnSurface} accessibilityRole="header" numberOfLines={1}>
-          {greeting}
+          CreditCompass
         </StitchText>
       </View>
       <View style={styles.headerActions}>
+        <IconButton
+          icon={preference === 'dark' ? 'dark_mode' : preference === 'light' ? 'light_mode' : 'contrast'}
+          variant="outline"
+          accessibilityLabel={`Theme: ${preference}. Tap to switch theme.`}
+          onPress={() => {
+            const next = preference === 'system' ? 'light' : preference === 'light' ? 'dark' : 'system';
+            void setPreference(next);
+          }}
+        />
         <View style={styles.bellWrap}>
           <IconButton
             icon="notifications"
@@ -520,107 +546,155 @@ export default function DashboardScreen() {
               />
             ) : null}
 
-            {/* Hero credit score card */}
+            {/* Material A: Signature Ocean Glass Credit Score Hero */}
             <View style={styles.heroCard}>
+              <View style={StyleSheet.absoluteFill} pointerEvents="none">
+                <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <Defs>
+                    <LinearGradient id="ccHeroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <Stop offset="0%" stopColor="#164E72" stopOpacity={0.97} />
+                      <Stop offset="52%" stopColor="#102A43" stopOpacity={0.97} />
+                      <Stop offset="100%" stopColor="#2673A6" stopOpacity={0.94} />
+                    </LinearGradient>
+                    <RadialGradient id="ccHeroOrb" cx="90%" cy="8%" rx="52%" ry="62%">
+                      <Stop offset="0%" stopColor="#4C91C8" stopOpacity={0.44} />
+                      <Stop offset="60%" stopColor="#4C91C8" stopOpacity={0.14} />
+                      <Stop offset="100%" stopColor="#4C91C8" stopOpacity={0} />
+                    </RadialGradient>
+                  </Defs>
+                  <Rect x="0" y="0" width="100" height="100" fill="url(#ccHeroGrad)" />
+                  <Rect x="0" y="0" width="100" height="100" fill="url(#ccHeroOrb)" />
+                </Svg>
+              </View>
+
+              <View style={styles.heroInner}>
               <View style={styles.heroTopRow}>
-                <StitchText variant="labelMd" color={stitchColors.primary90}>
-                  Credit Score
+                <StitchText variant="labelMd" color="#E7F1F8">
+                  {latestScore ? `Credit score • ${latestScore.provider}` : 'Credit score'}
                 </StitchText>
-                {latestScore ? (
-                  <Pill label={scoreSourceLabel(latestScore)} tone="primary" />
-                ) : data.scores === null ? (
-                  <Pill label="Score unavailable" tone="primary" />
-                ) : (
-                  <Pill label="No score recorded" tone="primary" />
-                )}
+                <View style={styles.heroSourcePill}>
+                  <StitchText variant="labelSm" color="#FFFFFF" numberOfLines={1}>
+                    {latestScore
+                      ? latestScore.isOfficialBureauScore
+                        ? 'Tracked'
+                        : latestScore.source === 'illustrative'
+                          ? 'Illustrative'
+                          : 'Self-reported'
+                      : data.scores === null
+                        ? 'Unavailable'
+                        : 'No score yet'}
+                  </StitchText>
+                </View>
               </View>
 
               {data.scores === null ? (
                 <>
-                  <StitchText variant="displayLgMobile" color={stitchColors.lightOnPrimary}>
+                  <StitchText variant="displayLgMobile" color="#FFFFFF">
                     —
                   </StitchText>
-                  <StitchText variant="bodyMd" color={stitchColors.primary90}>
+                  <StitchText variant="bodyMd" color="#E7F1F8">
                     We couldn&apos;t load your score entries right now. Pull to refresh or try again.
                   </StitchText>
                 </>
               ) : latestScore && band ? (
-                <>
-                  <View style={styles.heroScoreRow}>
-                    <View style={styles.heroScoreBlock}>
-                      <View style={styles.scoreLine}>
-                        <StitchText
-                          variant="displayLgMobile"
-                          color={stitchColors.lightOnPrimary}
-                          tabular
-                          accessibilityLabel={`${latestScore.score} out of ${SCORE_RANGE.max}`}
-                        >
-                          {latestScore.score}
-                        </StitchText>
-                        <Pill label={band.label} tone={band.tone} />
-                      </View>
-                      <View style={styles.deltaRow}>
-                        {scoreDelta !== null && previousScore ? (
-                          <>
+                (() => {
+                  const pct = Math.max(0, Math.min(100, Math.round(((latestScore.score - SCORE_RANGE.min) / (SCORE_RANGE.max - SCORE_RANGE.min)) * 100)));
+                  const ringRadius = 38;
+                  const ringCirc = 2 * Math.PI * ringRadius;
+                  const ringOffset = ringCirc * (1 - pct / 100);
+                  return (
+                    <>
+                      <View style={styles.heroScoreRow}>
+                        <View style={styles.heroScoreBlock}>
+                          <View style={styles.scoreLine}>
                             <StitchText
-                              variant="labelMd"
+                              variant="displayLgMobile"
+                              color="#FFFFFF"
                               tabular
-                              color={
-                                scoreDelta > 0
-                                  ? stitchColors.accent
-                                  : scoreDelta < 0
-                                    ? '#FFB4AB'
-                                    : stitchColors.primary90
-                              }
+                              accessibilityLabel={`${latestScore.score} out of ${SCORE_RANGE.max}`}
                             >
-                              {scoreDelta > 0
-                                ? `+${scoreDelta} pts`
-                                : scoreDelta < 0
-                                  ? `${scoreDelta} pts`
-                                  : 'No change'}
+                              {latestScore.score}
                             </StitchText>
-                            <StitchText variant="bodySm" color={stitchColors.primary90} tabular numberOfLines={1}>
-                              from {previousScore.score} on {formatIndianDate(previousScore.recordedAt)}
+                            <StitchText variant="labelMd" color="#E7F1F8" tabular>
+                              / {SCORE_RANGE.max}
                             </StitchText>
-                          </>
-                        ) : (
-                          <StitchText variant="bodySm" color={stitchColors.primary90}>
-                            Only one entry recorded — no trend yet
+                          </View>
+                          <View style={styles.deltaRow}>
+                            <View style={styles.heroBandPill}>
+                              <Icon name="verified" size={14} color="#FFFFFF" />
+                              <StitchText variant="labelSm" color="#FFFFFF">
+                                {band.label}
+                              </StitchText>
+                            </View>
+                            {scoreDelta !== null ? (
+                              <StitchText
+                                variant="labelMd"
+                                tabular
+                                color={scoreDelta > 0 ? '#E7F1F8' : scoreDelta < 0 ? '#FFB4AB' : '#E7F1F8'}
+                              >
+                                {scoreDelta > 0 ? `+${scoreDelta} pts` : scoreDelta < 0 ? `${scoreDelta} pts` : 'No change'}
+                              </StitchText>
+                            ) : null}
+                          </View>
+                          <StitchText variant="bodySm" color="rgba(231, 241, 248, 0.85)" tabular numberOfLines={1}>
+                            Recorded {formatIndianDate(latestScore.recordedAt)} · not official
                           </StitchText>
-                        )}
+                        </View>
+
+                        {/* Circular Credit Score Range Ring */}
+                        <View style={styles.ringWrap} accessible accessibilityLabel={`${pct}% of ${SCORE_RANGE.min} to ${SCORE_RANGE.max} score range`}>
+                          <Svg width={92} height={92} viewBox="0 0 100 100">
+                            <Circle cx="50" cy="50" r={ringRadius} fill="none" stroke="rgba(231,241,248,0.22)" strokeWidth={8} />
+                            <Circle
+                              cx="50"
+                              cy="50"
+                              r={ringRadius}
+                              fill="none"
+                              stroke="#E7F1F8"
+                              strokeWidth={8}
+                              strokeLinecap="round"
+                              strokeDasharray={`${ringCirc}`}
+                              strokeDashoffset={ringOffset}
+                              transform="rotate(-90 50 50)"
+                            />
+                          </Svg>
+                          <View style={styles.ringLabel}>
+                            <StitchText variant="labelLg" color="#FFFFFF" tabular>
+                              {pct}%
+                            </StitchText>
+                            <StitchText variant="labelSm" color="rgba(231,241,248,0.82)">
+                              range
+                            </StitchText>
+                          </View>
+                        </View>
                       </View>
-                    </View>
-                    {sparkValues.length > 0 ? (
-                      <View
-                        style={styles.sparkWrap}
-                        accessible
-                        accessibilityLabel={`Score trend from ${sparkValues.length} self-reported entr${
-                          sparkValues.length === 1 ? 'y' : 'ies'
-                        }`}
-                      >
-                        <Sparkline values={sparkValues} width={96} height={44} />
+
+                      <View style={styles.heroTrendRow}>
+                        <View style={styles.heroTrendText}>
+                          <StitchText variant="labelSm" color="rgba(231,241,248,0.8)">
+                            Recorded trend
+                          </StitchText>
+                          <StitchText variant="labelMd" color="#FFFFFF" tabular numberOfLines={1}>
+                            {previousScore && scoreDelta !== null
+                              ? `${previousScore.score} → ${latestScore.score} (${scoreDelta >= 0 ? '+' : ''}${scoreDelta} pts)`
+                              : '1 entry recorded'}
+                          </StitchText>
+                        </View>
+                        {sparkValues.length > 0 ? (
+                          <View style={styles.sparkWrap}>
+                            <Sparkline values={sparkValues} width={96} height={32} />
+                          </View>
+                        ) : null}
                       </View>
-                    ) : null}
-                  </View>
-                  <StitchText variant="bodySm" color={stitchColors.primary90} numberOfLines={1}>
-                    {latestScore.provider} · {SCORE_RANGE.min}–{SCORE_RANGE.max} · Recorded{' '}{formatIndianDate(latestScore.recordedAt)}
-                  </StitchText>
-                  {!latestScore.isOfficialBureauScore ? (
-                    <StitchText variant="bodySm" color={stitchColors.primary90} numberOfLines={1}>
-                      {latestScore.source === 'illustrative'
-                        ? 'Illustrative score · not official'
-                        : latestScore.source === 'app_calculated'
-                          ? 'App estimate · not official'
-                          : 'Self-reported · not official'}
-                    </StitchText>
-                  ) : null}
-                </>
+                    </>
+                  );
+                })()
               ) : (
                 <>
-                  <StitchText variant="headlineMd" color={stitchColors.lightOnPrimary}>
+                  <StitchText variant="headlineMd" color="#FFFFFF">
                     No score recorded yet
                   </StitchText>
-                  <StitchText variant="bodyMd" color={stitchColors.primary90}>
+                  <StitchText variant="bodyMd" color="#E7F1F8">
                     Add a self-reported score between {SCORE_RANGE.min} and {SCORE_RANGE.max} to track it
                     here. {INDIA_DEFAULTS.country} · {INDIA_DEFAULTS.currency}.
                   </StitchText>
@@ -630,19 +704,24 @@ export default function DashboardScreen() {
                     size="sm"
                     icon="add"
                     fullWidth={false}
-                    onPress={() => router.push('/scores')}
-                    accessibilityLabel="Add a self-reported credit score"
+                    onPress={() => router.push('/health')}
+                    accessibilityLabel="Add a self-reported credit score on Credit Health"
                   />
                 </>
               )}
 
-              <Button
-                label="View Credit Health"
-                variant="secondary"
-                iconRight="arrow_forward"
+              <Pressable
                 onPress={() => router.push('/health')}
+                accessibilityRole="button"
                 accessibilityLabel="View Credit Health"
-              />
+                style={({ pressed }) => [styles.heroActionBtn, pressed && styles.pressed]}
+              >
+                <StitchText variant="labelLg" color="#FFFFFF">
+                  View Credit Health
+                </StitchText>
+                <Icon name="arrow_forward" size={18} color="#FFFFFF" />
+              </Pressable>
+              </View>
             </View>
 
             {/* 2x2 key metrics grid */}
@@ -941,8 +1020,8 @@ export default function DashboardScreen() {
               align="center"
               style={styles.disclaimer}
             >
-              Scores and insights are self-reported or illustrative — not official bureau scores.
-              CreditCompass is educational only, not a credit bureau.
+              Scores and insights are self-reported or illustrative — not official credit scores.
+              CreditCompass is educational only and does not access credit reports.
             </StitchText>
           </>
         )}
@@ -951,7 +1030,7 @@ export default function DashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   scrollContent: { gap: 0, paddingBottom: 16 },
   header: {
     flexDirection: 'row',
@@ -961,6 +1040,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: stitchLayout.pageMargin,
     paddingTop: 4,
     paddingBottom: 4,
+  },
+  brandEmblem: {
+    width: 42,
+    height: 42,
+    borderRadius: stitchRadius.full,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerText: { flex: 1, gap: 2, minWidth: 0 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -973,20 +1062,20 @@ const styles = StyleSheet.create({
     height: 20,
     paddingHorizontal: 4,
     borderRadius: stitchRadius.full,
-    backgroundColor: stitchColors.secondary,
+    backgroundColor: colors.secondary,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: stitchColors.lightBackground,
+    borderColor: colors.lightBackground,
   },
   badgeText: { fontSize: 10, lineHeight: 12 },
   avatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: stitchColors.accent,
+    backgroundColor: colors.accent,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
+    borderColor: colors.lightOutlineVariant,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -994,10 +1083,48 @@ const styles = StyleSheet.create({
   body: { gap: 12, paddingHorizontal: stitchLayout.pageMargin },
   flexText: { flex: 1, gap: 2, minWidth: 0 },
   heroCard: {
-    backgroundColor: stitchColors.lightPrimary,
-    borderRadius: stitchRadius.lg,
-    padding: 16,
-    gap: 6,
+    borderRadius: stitchRadius.xl,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.45)',
+    borderLeftColor: 'rgba(255, 255, 255, 0.40)',
+    borderRightColor: 'rgba(255, 255, 255, 0.16)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: '#102A43',
+    overflow: 'hidden',
+    position: 'relative',
+    shadowColor: '#102A43',
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.24,
+    shadowRadius: 24,
+    elevation: 6,
+  },
+  heroInner: {
+    padding: 18,
+    gap: 10,
+    position: 'relative',
+    zIndex: 1,
+  },
+  heroSourcePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: stitchRadius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.26)',
+  },
+  heroBandPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: stitchRadius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -1007,14 +1134,49 @@ const styles = StyleSheet.create({
   },
   heroScoreRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  heroScoreBlock: { flex: 1, gap: 4, minWidth: 0 },
-  scoreLine: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 },
-  deltaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  sparkWrap: { width: 96, height: 44, flexShrink: 0 },
+  heroScoreBlock: { flex: 1, gap: 6, minWidth: 0 },
+  scoreLine: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 },
+  deltaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  ringWrap: {
+    width: 92,
+    height: 92,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    flexShrink: 0,
+  },
+  ringLabel: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTrendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  heroTrendText: { flex: 1, gap: 2, minWidth: 0 },
+  sparkWrap: { width: 96, height: 32, flexShrink: 0 },
+  heroActionBtn: {
+    minHeight: 44,
+    borderRadius: stitchRadius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 2,
+  },
   metricsGrid: { gap: 12 },
   metricsRow: { flexDirection: 'row', gap: 12, alignItems: 'stretch' },
   metricCard: { flex: 1, gap: 3, minWidth: 0 },
@@ -1049,6 +1211,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  rowDivider: { borderTopWidth: 1, borderTopColor: stitchColors.lightOutlineVariant },
+  rowDivider: { borderTopWidth: 1, borderTopColor: colors.lightOutlineVariant },
   disclaimer: { paddingHorizontal: 8, paddingTop: 4, lineHeight: 17 },
-});
+}));

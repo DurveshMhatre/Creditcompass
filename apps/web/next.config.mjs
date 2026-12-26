@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+import { withSentryConfig } from '@sentry/nextjs/config';
+
 const isProduction = process.env.NODE_ENV === 'production';
 
 function configuredOrigin(value) {
@@ -19,6 +21,8 @@ const connectSources = [
   "'self'",
   configuredOrigin(process.env.NEXT_PUBLIC_API_BASE_URL),
   configuredOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  'https://*.ingest.de.sentry.io',
+  'https://*.ingest.sentry.io',
   ...(isProduction ? [] : ['http://127.0.0.1:4000', 'http://localhost:4000']),
 ].filter(Boolean);
 
@@ -62,4 +66,17 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: 'durvesh-developments',
+  project: 'creditcompass-web',
+  // Build-time only. Set SENTRY_AUTH_TOKEN in CI to upload source maps; never commit it.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  webpack: {
+    automaticVercelMonitors: false,
+    treeshake: {
+      removeDebugLogging: true,
+    },
+  },
+});

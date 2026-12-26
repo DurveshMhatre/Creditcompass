@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { DatabaseService } from '../db/database.service.js';
 import {
@@ -27,12 +27,43 @@ import {
   rlsProbeNotes,
   userGoals,
   userProfiles,
+  userSessions,
 } from '../db/schema.js';
+
+export interface AccountAuthAdminConfig {
+  supabaseUrl?: string;
+  serviceRoleKey?: string;
+}
 
 /** Deletes only rows owned by the verified JWT principal in one RLS transaction. */
 @Injectable()
 export class AccountService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Optional() @Inject('ACCOUNT_DELETE_AUTH_CONFIG') private readonly authConfig?: AccountAuthAdminConfig,
+  ) {}
+
+  async removeAuthIdentity(userId: string): Promise<'removed' | 'founder_run_required'> {
+    const baseUrl = this.authConfig?.supabaseUrl?.replace(/\/+$/, '');
+    const serviceRoleKey = this.authConfig?.serviceRoleKey?.trim();
+    if (!baseUrl || !serviceRoleKey) {
+      return 'founder_run_required';
+    }
+    const response = await fetch(
+      `${baseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+        },
+      },
+    );
+    if (response.ok || response.status === 404) {
+      return 'removed';
+    }
+    throw new Error(`Supabase Auth identity removal failed with status ${response.status}.`);
+  }
 
   async deleteUserAccount(userId: string): Promise<{ deleted: true; deletedTables: string[] }> {
     const deletedTables: string[] = [];
@@ -73,6 +104,7 @@ export class AccountService {
       await recordDeletion('onboarding_responses', tx.delete(onboardingResponses).where(eq(onboardingResponses.userId, userId)));
       await recordDeletion('user_goals', tx.delete(userGoals).where(eq(userGoals.userId, userId)));
       await recordDeletion('rls_probe_notes', tx.delete(rlsProbeNotes).where(eq(rlsProbeNotes.userId, userId)));
+      await recordDeletion('user_sessions', tx.delete(userSessions).where(eq(userSessions.userId, userId)));
 
       const profile = await tx.delete(userProfiles).where(eq(userProfiles.id, userId));
       if ((profile.rowCount ?? 0) > 0) deletedTables.push('user_profiles');

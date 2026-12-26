@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { router as expoRouter, type Href } from 'expo-router';
-import { stitchColors, stitchRadius, stitchLayout } from '../../theme/stitch';
+import { createThemedStyles, stitchRadius, stitchLayout } from '../../theme/stitch';
+import { useStitchTheme } from '../../theme/ThemeProvider';
+import { BrandMark } from './BrandMark';
 import { Icon } from './Icon';
 import { StitchText } from './StitchText';
 
@@ -29,6 +31,7 @@ export function Header({
   style,
   titleAlign = 'left',
 }: HeaderProps) {
+  const { colors } = useStitchTheme();
   const handleBack = () => {
     if (onBack) {
       onBack();
@@ -45,6 +48,11 @@ export function Header({
     <View style={[styles.wrap, transparent && { backgroundColor: 'transparent' }, style]}>
       <View style={styles.side}>
         {left}
+        {!showBack && !left ? (
+          <View style={styles.emblem} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <BrandMark size={26} />
+          </View>
+        ) : null}
         {showBack && !left ? (
           <Pressable
             onPress={handleBack}
@@ -61,9 +69,11 @@ export function Header({
         <View style={[styles.titleWrap, titleAlign === 'center' && styles.center]}>
           <View style={styles.titleTextWrap}>
             <View accessibilityRole="header">
-              <HeaderTitle>{title}</HeaderTitle>
+              <StitchText variant="headlineMd" numberOfLines={1} color={colors.lightOnSurface}>
+                {title}
+              </StitchText>
             </View>
-            {subtitle ? <HeaderSubtitle>{subtitle}</HeaderSubtitle> : null}
+            {subtitle ? <HeaderSubtitle subtitle={subtitle} subtitleColor={colors.lightOnSurfaceVariant} /> : null}
           </View>
         </View>
       ) : (
@@ -74,30 +84,22 @@ export function Header({
   );
 }
 
-function HeaderTitle({ children }: { children: ReactNode }) {
+function HeaderSubtitle({ subtitle, subtitleColor }: { subtitle: string; subtitleColor: string }) {
   return (
-    <StitchText variant="headlineMd" numberOfLines={1}>
-      {children}
+    <StitchText variant="bodySm" color={subtitleColor} numberOfLines={1}>
+      {subtitle}
     </StitchText>
   );
 }
 
-function HeaderSubtitle({ children }: { children: ReactNode }) {
-  return (
-    <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant} numberOfLines={1}>
-      {children}
-    </StitchText>
-  );
-}
-
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   wrap: {
     minHeight: 48,
     paddingHorizontal: stitchLayout.pageMargin,
     paddingVertical: 2,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: stitchColors.lightBackground,
+    backgroundColor: 'transparent',
     gap: 8,
   },
   side: {
@@ -119,15 +121,25 @@ const styles = StyleSheet.create({
   center: { justifyContent: 'center' },
   titleTextWrap: { flexShrink: 1 },
   spacer: { flex: 1 },
+  emblem: {
+    width: 44,
+    height: 44,
+    borderRadius: stitchRadius.full,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   circleBtn: {
     width: 44,
     height: 44,
     borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.72, backgroundColor: stitchColors.lightSurfaceVariant },
-});
+  pressed: { opacity: 0.72, backgroundColor: colors.lightSurfaceVariant },
+}));

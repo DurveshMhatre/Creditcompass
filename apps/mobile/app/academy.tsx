@@ -1,20 +1,36 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import type { AcademyArticleSummaryDto, AcademyCategoryDto } from '@creditcompass/contracts';
+import {
+  Card,
+  EmptyState,
+  Header,
+  Icon,
+  InlineAlert,
+  Pill,
+  Screen,
+  StitchText,
+} from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchLayout } from '../src/theme/stitch';
+import {
+  createThemedStyles,
+  fontFamilies,
+  stitchColors,
+  stitchLayout,
+  stitchRadius,
+} from '../src/theme/stitch';
 
 export default function AcademyScreen() {
+  const router = useRouter();
   const { session } = useAuth();
   const client = useMobileApiClient();
   const [categories, setCategories] = useState<AcademyCategoryDto[]>([]);
@@ -23,6 +39,7 @@ export default function AcademyScreen() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [busyBookmarkId, setBusyBookmarkId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const loadSeq = useRef(0);
@@ -32,31 +49,38 @@ export default function AcademyScreen() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const load = useCallback(async () => {
-    const seq = ++loadSeq.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const [cats, arts] = await Promise.all([
-        client.listAcademyCategories(),
-        client.listAcademyArticles({
-          category: selectedCategory || undefined,
-          q: debouncedSearch || undefined,
-        }),
-      ]);
-      if (seq !== loadSeq.current) return;
-      setCategories(cats);
-      setArticles(arts);
-    } catch (err) {
-      if (seq !== loadSeq.current) return;
-      setError(getApiErrorMessage(err, 'Unable to load Credit Academy.'));
-    } finally {
-      if (seq === loadSeq.current) setLoading(false);
-    }
-  }, [client, debouncedSearch, selectedCategory]);
+  const load = useCallback(
+    async (isRefresh = false) => {
+      const seq = ++loadSeq.current;
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+      try {
+        const [cats, arts] = await Promise.all([
+          client.listAcademyCategories(),
+          client.listAcademyArticles({
+            category: selectedCategory || undefined,
+            q: debouncedSearch || undefined,
+          }),
+        ]);
+        if (seq !== loadSeq.current) return;
+        setCategories(cats);
+        setArticles(arts);
+      } catch (err) {
+        if (seq !== loadSeq.current) return;
+        setError(getApiErrorMessage(err, 'Unable to load Credit Academy.'));
+      } finally {
+        if (seq === loadSeq.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      }
+    },
+    [client, debouncedSearch, selectedCategory],
+  );
 
   useEffect(() => {
-    void load();
+    void load(false);
   }, [load]);
 
   async function toggleBookmark(article: AcademyArticleSummaryDto) {
@@ -77,204 +101,297 @@ export default function AcademyScreen() {
     }
   }
 
-  const header = (
-    <View style={styles.header}>
-      <TextInput
-        value={search}
-        onChangeText={setSearch}
-        placeholder="Search guides (e.g., utilisation, statement date)..."
-        placeholderTextColor="#5E6C7F"
-        style={styles.input}
-        accessibilityLabel="Search Credit Academy guides"
-        returnKeyType="search"
-        autoCorrect={false}
-      />
-
-      <View style={styles.categories} accessibilityRole="tablist">
-        <Pressable
-          onPress={() => setSelectedCategory('')}
-          style={[styles.categoryPill, selectedCategory === '' && styles.categoryPillActive]}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: selectedCategory === '' }}
-        >
-          <Text
-            style={[
-              styles.categoryPillText,
-              selectedCategory === '' && styles.categoryPillTextActive,
-            ]}
-          >
-            All topics
-          </Text>
-        </Pressable>
-        {categories.map((cat) => {
-          const active = selectedCategory === cat.slug;
-          return (
-            <Pressable
-              key={cat.slug}
-              onPress={() => setSelectedCategory(cat.slug)}
-              style={[styles.categoryPill, active && styles.categoryPillActive]}
-              accessibilityRole="tab"
-              accessibilityLabel={cat.name}
-              accessibilityState={{ selected: active }}
-            >
-              <Text style={[styles.categoryPillText, active && styles.categoryPillTextActive]}>
-                {cat.name}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {error}
-        </Text>
-      )}
-    </View>
+  const savedCount = useMemo(
+    () => articles.filter((item) => item.bookmarked).length,
+    [articles],
   );
 
+  const featuredArticle = !loading && !debouncedSearch && selectedCategory === '' && articles.length > 0
+    ? articles[0]
+    : null;
+
+  const listArticles = featuredArticle ? articles.slice(1) : articles;
+
+  const openArticle = (slug: string) => {
+    router.push({ pathname: '/article-details', params: { slug } });
+  };
+
   return (
-    <FlatList
-      data={loading ? [] : articles}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={header}
-      ListEmptyComponent={
-        loading ? (
-          <ActivityIndicator color="#142B4A" style={{ marginTop: 8 }} />
-        ) : (
-          <Text style={styles.empty}>No published guides match your filter right now.</Text>
-        )
-      }
-      renderItem={({ item: article }) => (
-        <View style={styles.card}>
-          <View style={styles.metaRow}>
-            <Text style={styles.meta}>
-              {article.categoryName} - {article.readTimeMinutes} min read
-            </Text>
-            {article.completed && <Text style={styles.readBadge}>Read</Text>}
-          </View>
-          <Text style={styles.title}>{article.title}</Text>
-          <Text style={styles.body}>{article.summary}</Text>
-          <View style={styles.cardActions}>
-            <Link
-              href={{ pathname: '/article-details', params: { slug: article.slug } }}
-              asChild
+    <Screen
+      bottomTab="profile"
+      padded={false}
+      refreshing={refreshing}
+      onRefresh={() => void load(true)}
+      contentStyle={styles.scrollContent}
+    >
+      <Header
+        title="Credit Academy"
+        subtitle="Learn & bookmarks"
+        right={
+          session ? (
+            <Pill label={`${savedCount} saved`} tone="primary" />
+          ) : undefined
+        }
+      />
+
+      <View style={styles.body}>
+        {/* Featured Guide (Frosted Ocean Glass) */}
+        {featuredArticle ? (
+          <Card
+            variant="elevated"
+            style={styles.featuredCard}
+            onPress={() => openArticle(featuredArticle.slug)}
+            accessibilityLabel={`Read featured guide: ${featuredArticle.title}`}
+          >
+            <View style={styles.featuredTopRow}>
+              <Pill
+                label="Recommended for you"
+                tone="primary"
+                icon={<Icon name="auto_stories" size={14} color={stitchColors.lightPrimaryDeep} />}
+              />
+              <StitchText variant="labelSm" color={stitchColors.lightOnSurfaceVariant} tabular>
+                {featuredArticle.readTimeMinutes} min read
+              </StitchText>
+            </View>
+            <StitchText variant="headlineMd" color={stitchColors.lightOnSurface}>
+              {featuredArticle.title}
+            </StitchText>
+            <StitchText variant="bodyMd" color={stitchColors.lightOnSurface}>
+              {featuredArticle.summary}
+            </StitchText>
+          </Card>
+        ) : null}
+
+        {/* Frosted Search Input */}
+        <View style={styles.searchWrap}>
+          <Icon name="search" size={18} color={stitchColors.lightOnSurfaceVariant} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search guides (utilisation, due date...)"
+            placeholderTextColor={stitchColors.lightOnSurfaceVariant}
+            style={styles.searchInput}
+            accessibilityLabel="Search Credit Academy guides"
+            returnKeyType="search"
+            autoCorrect={false}
+          />
+          {search.length > 0 ? (
+            <Pressable
+              onPress={() => setSearch('')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
             >
-              <Pressable
-                style={styles.btn}
-                accessibilityRole="button"
-                accessibilityLabel={`Read guide: ${article.title}`}
-              >
-                <Text style={styles.btnText}>Read Guide</Text>
-              </Pressable>
-            </Link>
-            {session && (
-              <Pressable
-                onPress={() => void toggleBookmark(article)}
-                disabled={busyBookmarkId === article.id}
-                style={[styles.bookmarkBtn, article.bookmarked && styles.bookmarkBtnActive]}
-                accessibilityRole="button"
-                accessibilityLabel={article.bookmarked ? 'Remove bookmark' : 'Bookmark guide'}
-                accessibilityState={{
-                  selected: article.bookmarked,
-                  disabled: busyBookmarkId === article.id,
-                  busy: busyBookmarkId === article.id,
-                }}
-              >
-                <Text
-                  style={[
-                    styles.bookmarkText,
-                    article.bookmarked && styles.bookmarkTextActive,
-                  ]}
-                >
-                  {article.bookmarked ? 'Bookmarked' : 'Bookmark'}
-                </Text>
-              </Pressable>
-            )}
-          </View>
+              <Icon name="close" size={18} color={stitchColors.lightOnSurfaceVariant} />
+            </Pressable>
+          ) : null}
         </View>
-      )}
-    />
+
+        {/* Horizontal Scrollable Topic Filter Pills */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+          accessibilityRole="tablist"
+        >
+          <Pressable
+            onPress={() => setSelectedCategory('')}
+            style={({ pressed }) => [
+              styles.filterPill,
+              selectedCategory === '' && styles.filterPillActive,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: selectedCategory === '' }}
+          >
+            <StitchText
+              variant="labelMd"
+              color={selectedCategory === '' ? stitchColors.lightPrimaryDeep : stitchColors.lightOnSurface}
+            >
+              All guides
+            </StitchText>
+          </Pressable>
+          {categories.map((cat) => {
+            const active = selectedCategory === cat.slug;
+            return (
+              <Pressable
+                key={cat.slug}
+                onPress={() => setSelectedCategory(cat.slug)}
+                style={({ pressed }) => [
+                  styles.filterPill,
+                  active && styles.filterPillActive,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityRole="tab"
+                accessibilityLabel={cat.name}
+                accessibilityState={{ selected: active }}
+              >
+                <StitchText
+                  variant="labelMd"
+                  color={active ? stitchColors.lightPrimaryDeep : stitchColors.lightOnSurface}
+                >
+                  {cat.name}
+                </StitchText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {error ? (
+          <InlineAlert
+            tone="danger"
+            message={error}
+            actionLabel="Retry"
+            onAction={() => void load(false)}
+          />
+        ) : null}
+
+        {loading ? (
+          <View style={styles.loadingWrap}>
+            <ActivityIndicator color={stitchColors.lightPrimaryDeep} />
+            <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+              Loading guides...
+            </StitchText>
+          </View>
+        ) : listArticles.length === 0 && !featuredArticle ? (
+          <EmptyState
+            icon="menu_book"
+            title="No guides match your filter"
+            description="Try a different topic pill or clear your search term."
+          />
+        ) : (
+          <View style={styles.guideList}>
+            {listArticles.map((article) => {
+              const busy = busyBookmarkId === article.id;
+              return (
+                <Card
+                  key={article.id}
+                  style={styles.guideCard}
+                  onPress={() => openArticle(article.slug)}
+                  accessibilityLabel={`Read guide: ${article.title}`}
+                >
+                  <View style={styles.guideRow}>
+                    <View style={styles.guideText}>
+                      <View style={styles.guideMetaRow}>
+                        <StitchText variant="labelSm" color={stitchColors.lightPrimaryDeep} tabular>
+                          {article.categoryName} • {article.readTimeMinutes} min
+                        </StitchText>
+                        {article.completed ? <Pill label="Read" tone="primary" /> : null}
+                      </View>
+                      <StitchText variant="titleMd" color={stitchColors.lightOnSurface}>
+                        {article.title}
+                      </StitchText>
+                      <StitchText variant="bodyMd" color={stitchColors.lightOnSurface}>
+                        {article.summary}
+                      </StitchText>
+                    </View>
+                    {session ? (
+                      <Pressable
+                        onPress={(event) => {
+                          event.stopPropagation?.();
+                          void toggleBookmark(article);
+                        }}
+                        disabled={busy}
+                        hitSlop={10}
+                        accessibilityRole="button"
+                        accessibilityLabel={article.bookmarked ? 'Remove bookmark' : 'Bookmark guide'}
+                        accessibilityState={{ selected: article.bookmarked, busy, disabled: busy }}
+                        style={({ pressed }) => [styles.bookmarkIconBtn, pressed && styles.pressed]}
+                      >
+                        <Icon
+                          name={article.bookmarked ? 'bookmark' : 'bookmark_border'}
+                          size={22}
+                          color={article.bookmarked ? stitchColors.lightPrimaryDeep : stitchColors.lightOnSurfaceVariant}
+                        />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </Card>
+              );
+            })}
+          </View>
+        )}
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, gap: 10, paddingBottom: 16 },
-  header: { gap: 10, marginBottom: 4 },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5EAF0',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    color: '#182638',
-    fontSize: 14,
-  },
-  categories: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#E5EAF0',
-    backgroundColor: '#FFFFFF',
-  },
-  categoryPillActive: { backgroundColor: '#142B4A', borderColor: '#142B4A' },
-  categoryPillText: { color: '#182638', fontSize: 12, fontWeight: '600' },
-  categoryPillTextActive: { color: '#FFFFFF' },
-  error: { color: '#650713', backgroundColor: '#FFEDEB', padding: 10, borderRadius: 8, fontSize: 13 },
-  empty: { color: '#5E6C7F', textAlign: 'center', marginTop: 8, fontSize: 13 },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5EAF0',
-    borderRadius: 12,
-    padding: 12,
-    gap: 5,
-  },
-  metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  meta: { color: '#006A66', fontSize: 12, fontWeight: '600' },
-  readBadge: {
-    color: '#003826',
-    backgroundColor: '#DDF5EF',
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    fontSize: 11,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  title: { color: '#142B4A', fontSize: 16, fontWeight: '700' },
-  body: { color: '#5E6C7F', fontSize: 13, lineHeight: 18 },
-  cardActions: {
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  scrollContent: { gap: 10 },
+  body: { paddingHorizontal: stitchLayout.pageMargin, gap: 14 },
+  featuredCard: { gap: 8 },
+  featuredTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginTop: 4,
   },
-  btn: {
-    backgroundColor: '#142B4A',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  btnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
-  bookmarkBtn: {
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 46,
+    paddingHorizontal: 14,
+    borderRadius: stitchRadius.full,
+    backgroundColor: colors.glassSurfaceStrong,
     borderWidth: 1,
-    borderColor: '#E5EAF0',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    minHeight: 44,
-    justifyContent: 'center',
+    borderColor: colors.glassBorder,
   },
-  bookmarkBtnActive: { borderColor: '#16A6A1', backgroundColor: '#DDF5EF' },
-  bookmarkText: { color: '#142B4A', fontSize: 12, fontWeight: '600' },
-  bookmarkTextActive: { color: '#003735' },
-});
+  searchInput: {
+    flex: 1,
+    color: colors.lightOnSurface,
+    fontFamily: fontFamilies.body,
+    fontSize: 14,
+    paddingVertical: 10,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 2,
+  },
+  filterPill: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: stitchRadius.full,
+    backgroundColor: colors.glassSurface,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  filterPillActive: {
+    backgroundColor: colors.lightPrimaryContainer,
+    borderColor: colors.lightPrimaryContainer,
+  },
+  pressed: { opacity: 0.78 },
+  loadingWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 24,
+  },
+  guideList: { gap: 12 },
+  guideCard: {},
+  guideRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  guideText: { flex: 1, gap: 4, minWidth: 0 },
+  guideMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  bookmarkIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+}));

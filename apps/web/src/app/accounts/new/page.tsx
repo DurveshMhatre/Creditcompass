@@ -86,7 +86,7 @@ export default function NewAccountPage() {
       title="Add Credit Account"
       subtitle="All amounts are stored safely as integer paise (INR). Do not enter card numbers, CVV, or bank passwords."
     >
-      <div className="max-w-2xl bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+      <div className="max-w-2xl glass border border-border rounded-lg p-lg flex flex-col gap-md">
         <div className="bg-primary-container text-on-primary-container rounded-md p-sm flex items-start gap-sm text-body-sm">
           <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">shield</span>
           <span>
@@ -101,7 +101,7 @@ export default function NewAccountPage() {
             <select
               value={accountType}
               onChange={(e) => setAccountType(e.target.value as CreditAccountType)}
-              className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+              className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
             >
               <optgroup label="Revolving Credit">
                 <option value="credit_card">Credit Card</option>
@@ -125,7 +125,7 @@ export default function NewAccountPage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Everyday Card"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </label>
 
@@ -135,7 +135,7 @@ export default function NewAccountPage() {
                 value={providerName}
                 onChange={(e) => setProviderName(e.target.value)}
                 placeholder="e.g. My Bank"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </label>
           </div>
@@ -149,7 +149,7 @@ export default function NewAccountPage() {
                 value={balanceRupees}
                 onChange={(e) => setBalanceRupees(e.target.value)}
                 placeholder="0.00"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface tabular-nums"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface tabular-nums"
               />
             </label>
 
@@ -161,7 +161,7 @@ export default function NewAccountPage() {
                   value={limitRupees}
                   onChange={(e) => setLimitRupees(e.target.value)}
                   placeholder="100000"
-                  className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface tabular-nums"
+                  className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface tabular-nums"
                 />
               </label>
             ) : (
@@ -172,7 +172,7 @@ export default function NewAccountPage() {
                   value={emiRupees}
                   onChange={(e) => setEmiRupees(e.target.value)}
                   placeholder="8500"
-                  className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface tabular-nums"
+                  className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface tabular-nums"
                 />
               </label>
             )}
@@ -187,7 +187,7 @@ export default function NewAccountPage() {
                   value={minDueRupees}
                   onChange={(e) => setMinDueRupees(e.target.value)}
                   placeholder="0"
-                  className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface tabular-nums"
+                  className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface tabular-nums"
                 />
               </label>
             )}
@@ -200,7 +200,7 @@ export default function NewAccountPage() {
                 value={dueDay}
                 onChange={(e) => setDueDay(e.target.value)}
                 placeholder="15"
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </label>
             <label className="flex flex-col gap-xs">
@@ -209,7 +209,7 @@ export default function NewAccountPage() {
                 type="date"
                 value={effectiveDate}
                 onChange={(e) => setEffectiveDate(e.target.value)}
-                className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+                className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
               />
             </label>
           </div>
@@ -220,7 +220,7 @@ export default function NewAccountPage() {
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="rounded border border-border bg-surface px-md py-sm text-body-md text-on-surface"
+              className="rounded border border-border glass-soft px-md py-sm text-body-md text-on-surface"
             />
           </label>
 
@@ -240,7 +240,7 @@ export default function NewAccountPage() {
             </button>
             <Link
               href="/accounts"
-              className="px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-lg hover:bg-background"
+              className="px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-lg hover:bg-background"
             >
               Cancel
             </Link>

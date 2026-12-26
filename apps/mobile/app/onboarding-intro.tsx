@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, Card, Icon, Screen, StitchText } from '../src/components/stitch';
-import { stitchColors, stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 const FEATURES = [
   {
@@ -80,11 +80,11 @@ export default function OnboardingIntroScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 6, borderRadius: 3, backgroundColor: stitchColors.lightOutlineVariant },
-  dotActive: { width: 24, backgroundColor: stitchColors.secondary },
+  dot: { width: 8, height: 6, borderRadius: 3, backgroundColor: colors.lightOutlineVariant },
+  dotActive: { width: 24, backgroundColor: colors.secondary },
   content: { paddingHorizontal: stitchLayout.pageMargin, gap: 10, paddingVertical: 10 },
   heading: { gap: 8 },
   features: { gap: 12 },
@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: stitchColors.accent,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   featureText: { flex: 1, gap: 3 },
   footer: { paddingHorizontal: stitchLayout.pageMargin, paddingBottom: 16, gap: 10 },
-});
+}));

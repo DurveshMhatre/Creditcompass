@@ -141,7 +141,7 @@ export default function AccountDetailsPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg">
           {/* Edit Form & Summary */}
-          <section className="lg:col-span-7 bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <section className="lg:col-span-7 glass border border-border rounded-lg p-lg flex flex-col gap-md">
             <div className="flex flex-wrap items-center justify-between gap-sm">
               <div className="flex items-center gap-xs">
                 <span className="font-headline text-headline-lg text-primary tabular-nums">
@@ -186,7 +186,7 @@ export default function AccountDetailsPage() {
                     inputMode="decimal"
                     value={balanceInput}
                     onChange={(e) => setBalanceInput(e.target.value)}
-                    className="rounded border border-border bg-surface px-md py-sm text-body-md tabular-nums"
+                    className="rounded border border-border glass-soft px-md py-sm text-body-md tabular-nums"
                   />
                 </label>
 
@@ -197,7 +197,7 @@ export default function AccountDetailsPage() {
                       inputMode="decimal"
                       value={limitInput}
                       onChange={(e) => setLimitInput(e.target.value)}
-                      className="rounded border border-border bg-surface px-md py-sm text-body-md tabular-nums"
+                      className="rounded border border-border glass-soft px-md py-sm text-body-md tabular-nums"
                     />
                   </label>
                 )}
@@ -209,7 +209,7 @@ export default function AccountDetailsPage() {
                   type="date"
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
-                  className="rounded border border-border bg-surface px-md py-sm text-body-md"
+                  className="rounded border border-border glass-soft px-md py-sm text-body-md"
                 />
               </label>
 
@@ -236,7 +236,7 @@ export default function AccountDetailsPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => void toggleArchive()}
-                  className="px-md py-sm rounded border border-border bg-surface text-on-surface font-label text-label-lg hover:bg-background"
+                  className="px-md py-sm rounded border border-border glass-soft text-on-surface font-label text-label-lg hover:bg-background"
                 >
                   {account.accountStatus === 'archived' ? 'Restore account' : 'Archive account'}
                 </button>
@@ -244,7 +244,7 @@ export default function AccountDetailsPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => void handleDelete()}
-                  className="px-md py-sm rounded border border-border bg-surface text-danger font-label text-label-lg hover:bg-danger-container"
+                  className="px-md py-sm rounded border border-border glass-soft text-danger font-label text-label-lg hover:bg-danger-container"
                 >
                   Delete
                 </button>
@@ -253,7 +253,7 @@ export default function AccountDetailsPage() {
           </section>
 
           {/* Balance Snapshot History */}
-          <section className="lg:col-span-5 bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <section className="lg:col-span-5 glass border border-border rounded-lg p-lg flex flex-col gap-md">
             <div>
               <h2 className="font-title text-title-md text-primary">Balance History</h2>
               <p className="font-body text-body-sm text-on-surface-variant">

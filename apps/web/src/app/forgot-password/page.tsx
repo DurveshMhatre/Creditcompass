@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
             Email address
           </label>
           <div className="relative flex items-center">
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">
+            <span className="material-symbols-outlined text-[18px] text-secondary-text absolute left-3 pointer-events-none" aria-hidden="true">
               mail
             </span>
             <input

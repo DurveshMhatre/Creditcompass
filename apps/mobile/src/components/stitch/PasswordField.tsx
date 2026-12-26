@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { stitchColors } from '../../theme/stitch';
+import { createThemedStyles, stitchColors } from '../../theme/stitch';
 import { StitchText } from './StitchText';
 import { TextField, type TextFieldProps } from './TextField';
 
@@ -32,6 +32,6 @@ export function PasswordField(props: PasswordFieldProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   toggle: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 4 },
-});
+}));

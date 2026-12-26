@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { stitchColors, stitchRadius } from '../../theme/stitch';
+import { createThemedStyles, stitchColors, stitchRadius } from '../../theme/stitch';
 
 export function ProgressBar({
   progress,
@@ -30,12 +30,12 @@ export function ProgressBar({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   track: {
     width: '100%',
-    backgroundColor: stitchColors.lightSurfaceVariant,
+    backgroundColor: colors.lightSurfaceVariant,
     overflow: 'hidden',
     borderRadius: stitchRadius.full,
   },
   fill: { height: '100%' },
-});
+}));

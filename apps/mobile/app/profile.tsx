@@ -18,7 +18,7 @@ import {
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
 import { getInitials, getUserDisplayName } from '../src/lib/stitch-format';
-import { stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius } from '../src/theme/stitch';
 
 /** Stitch 28 Profile. */
 export default function ProfileScreen() {
@@ -121,7 +121,7 @@ export default function ProfileScreen() {
               <View style={styles.divider} />
               <ListRow title="App settings" subtitle="Notifications, privacy and account controls" icon="settings" showChevron onPress={() => router.push('/settings')} />
               <View style={styles.divider} />
-              <ListRow title="Help & Support" subtitle="FAQs and official bureau guidance" icon="help" showChevron onPress={() => router.push('/help')} />
+              <ListRow title="Help & Support" subtitle="FAQs and next steps" icon="help" showChevron onPress={() => router.push('/help')} />
             </Card>
           </>
         )}
@@ -130,11 +130,11 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: 12, paddingHorizontal: stitchLayout.pageMargin, gap: 10 },
   identityCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: stitchColors.accent, borderWidth: 1, borderColor: stitchColors.lightOutlineVariant, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.lightOutlineVariant, alignItems: 'center', justifyContent: 'center' },
   identityText: { flex: 1, gap: 2 },
   formCard: { gap: 12 },
-  divider: { height: 1, marginHorizontal: 16, backgroundColor: stitchColors.lightOutlineVariant },
-});
+  divider: { height: 1, marginHorizontal: 16, backgroundColor: colors.lightOutlineVariant },
+}));

@@ -15,7 +15,7 @@ import {
 import { Icon } from '../src/components/stitch/Icon';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchColors, stitchLayout, stitchRadius, stitchSpacing } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout, stitchRadius, stitchSpacing } from '../src/theme/stitch';
 
 type ActionCategory = CreditActionDto['category'];
 type ActionPriority = CreditActionDto['priority'];
@@ -136,7 +136,7 @@ export default function ActionTrackerScreen() {
       />
       <View style={styles.body}>
         {error ? <InlineAlert message={error} tone="danger" /> : null}
-        {items.length === 0 && !error ? (
+        {items.length === 0 && !error && !showForm ? (
           <Card style={styles.sectionCard}>
             <StitchText variant="titleMd">No actions yet</StitchText>
             <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
@@ -148,7 +148,7 @@ export default function ActionTrackerScreen() {
               accessibilityRole="button"
               accessibilityLabel="Add your first action"
             >
-              <StitchText variant="labelLg" color={stitchColors.onAccent}>
+              <StitchText variant="labelLg" color="#FFFFFF">
                 + Add action
               </StitchText>
             </Pressable>
@@ -764,7 +764,7 @@ function AddActionForm(props: ActionSectionsProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   body: { paddingBottom: stitchSpacing.section, paddingHorizontal: stitchLayout.pageMargin, gap: stitchSpacing.section },
   pressed: { opacity: 0.72 },
   btnDisabled: { opacity: 0.55 },
@@ -774,14 +774,14 @@ const styles = StyleSheet.create({
     paddingVertical: stitchSpacing.xs,
     borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   progressCard: {
     borderRadius: stitchRadius.xl,
-    backgroundColor: stitchColors.lightPrimary,
+    backgroundColor: colors.lightPrimary,
     padding: stitchSpacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: stitchRadius.full,
     borderWidth: 2,
-    borderColor: stitchColors.secondary,
+    borderColor: colors.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -828,8 +828,8 @@ const styles = StyleSheet.create({
     paddingVertical: stitchSpacing.xs,
     borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -841,26 +841,26 @@ const styles = StyleSheet.create({
     paddingVertical: stitchSpacing.xs + 2,
     borderRadius: stitchRadius.full,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
+    borderColor: colors.lightOutlineVariant,
+    backgroundColor: colors.lightSurface,
   },
-  chipActive: { backgroundColor: stitchColors.lightPrimary, borderColor: stitchColors.lightPrimary },
+  chipActive: { backgroundColor: colors.lightPrimary, borderColor: colors.lightPrimary },
   input: {
     minHeight: 44,
     borderWidth: 1,
-    borderColor: stitchColors.lightOutlineVariant,
+    borderColor: colors.lightOutlineVariant,
     borderRadius: stitchRadius.sm,
     paddingHorizontal: stitchSpacing.md,
     paddingVertical: 10,
-    color: stitchColors.lightOnSurface,
-    backgroundColor: stitchColors.lightSurface,
+    color: colors.lightOnSurface,
+    backgroundColor: colors.lightSurface,
   },
   addBtn: {
     minHeight: 44,
     borderRadius: stitchRadius.sm,
     paddingHorizontal: stitchSpacing.lg,
-    backgroundColor: stitchColors.accent,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

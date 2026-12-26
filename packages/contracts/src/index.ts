@@ -865,9 +865,27 @@ export type AcceptAiPlanActionsInput = z.infer<typeof AcceptAiPlanActionsSchema>
 export const AccountDeletionResponseDtoSchema = z.object({
   deleted: z.literal(true),
   deletedTables: z.array(z.string().min(1).max(80)),
-  authIdentityRemoval: z.literal('founder_run_required'),
+  authIdentityRemoval: z.enum(['removed', 'founder_run_required']),
 });
 export type AccountDeletionResponseDto = z.infer<typeof AccountDeletionResponseDtoSchema>;
+
+export const SessionPlatformSchema = z.enum(['web', 'android', 'ios']);
+export const SessionHeartbeatInputSchema = z.object({
+  deviceKey: z.string().trim().min(8).max(128),
+  platform: SessionPlatformSchema,
+  deviceLabel: z.string().trim().min(1).max(120),
+});
+export type SessionHeartbeatInput = z.infer<typeof SessionHeartbeatInputSchema>;
+
+export const ActiveSessionDtoSchema = z.object({
+  id: z.string().uuid(),
+  deviceKey: z.string().min(1).max(128),
+  platform: SessionPlatformSchema,
+  deviceLabel: z.string().min(1).max(120),
+  lastActiveAt: z.string().datetime(),
+  createdAt: z.string().datetime(),
+});
+export type ActiveSessionDto = z.infer<typeof ActiveSessionDtoSchema>;
 
 export const AdminAuditActionSchema = z.enum(['create', 'update', 'delete', 'publish', 'archive']);
 export const AdminAuditLogEntryDtoSchema = z.object({

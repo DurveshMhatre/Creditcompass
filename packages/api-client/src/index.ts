@@ -1,5 +1,6 @@
 import {
   AccountDeletionResponseDtoSchema,
+  ActiveSessionDtoSchema,
   AcademyArticleDetailDtoSchema,
   AcademyArticleSummaryDtoSchema,
   AcademyCategoryDtoSchema,
@@ -28,6 +29,7 @@ import {
   SelfAssessmentDtoSchema,
   UserProfileDtoSchema,
   type AccountDeletionResponseDto,
+  type ActiveSessionDto,
   type AcademyArticleDetailDto,
   type AcademyArticleSummaryDto,
   type AcademyCategoryDto,
@@ -71,6 +73,7 @@ import {
   type SaveSelfAssessmentInput,
   type SelfAssessmentDto,
   type SendAiMessageInput,
+  type SessionHeartbeatInput,
   type UnregisterPushTokenInput,
   type UpdateAcademyArticleInput,
   type UpdateActionInput,
@@ -319,6 +322,26 @@ export function createApiClient(options: ApiClientOptions) {
         throw new ApiClientError('API account-deletion response did not match contract schema', 'INVALID_RESPONSE');
       }
       return parsed.data;
+    },
+
+    async listActiveSessions(): Promise<ActiveSessionDto[]> {
+      const data = (await requestJson('/api/v1/sessions')) as { items?: unknown[] };
+      return (data.items ?? []).map((item) => ActiveSessionDtoSchema.parse(item));
+    },
+
+    async heartbeatSession(input: SessionHeartbeatInput): Promise<ActiveSessionDto[]> {
+      const data = (await requestJson('/api/v1/sessions/heartbeat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      })) as { items?: unknown[] };
+      return (data.items ?? []).map((item) => ActiveSessionDtoSchema.parse(item));
+    },
+
+    async removeActiveSession(id: string): Promise<{ deleted: true }> {
+      return (await requestJson(`/api/v1/sessions/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      })) as { deleted: true };
     },
 
     async getOnboarding(): Promise<OnboardingStateDto> {

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { stitchColors } from '../../theme/stitch';
+import { createThemedStyles, stitchColors } from '../../theme/stitch';
 import { StitchText } from './StitchText';
 
 export function SectionHeader({
@@ -35,8 +35,8 @@ export function SectionHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   title: { flex: 1 },
   action: { minHeight: 32, justifyContent: 'center' },
-});
+}));

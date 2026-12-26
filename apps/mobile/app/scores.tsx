@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import type { CreditScoreEntryDto } from '@creditcompass/contracts';
 import { SCORE_RANGE, formatIndianDate } from '@creditcompass/domain';
-import { colors, radius, spacing } from '@creditcompass/design-tokens';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Header,
+  InlineAlert,
+  LoadingState,
+  Pill,
+  ProgressBar,
+  Screen,
+  StitchText,
+  TextField,
+} from '../src/components/stitch';
 import { getApiErrorMessage, useMobileApiClient } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth-context';
-import { stitchLayout } from '../src/theme/stitch';
+import { createThemedStyles, stitchColors, stitchLayout } from '../src/theme/stitch';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -34,6 +38,13 @@ function scoreInputToNumber(value: string): number | null {
   const num = Number(value.trim());
   if (!Number.isInteger(num) || num < SCORE_RANGE.min || num > SCORE_RANGE.max) return null;
   return num;
+}
+
+function sourceLabel(item: CreditScoreEntryDto): string {
+  if (item.isOfficialBureauScore) return 'Tracked entry';
+  if (item.source === 'illustrative') return 'Illustrative · not an official score';
+  if (item.source === 'app_calculated') return 'App estimate · not an official score';
+  return 'Self-reported · not an official score';
 }
 
 export default function ScoresScreen() {
@@ -184,310 +195,312 @@ export default function ScoresScreen() {
     ]);
   }
 
-  const latest = items[0] ?? null;
+  const sorted = [...items].sort(
+    (a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime(),
+  );
+  const latest = sorted[0] ?? null;
+  const previous = sorted[1] ?? null;
+  const delta = latest && previous ? latest.score - previous.score : null;
   const pct = latest
     ? Math.max(
         0,
         Math.min(
           100,
-          Math.round(
-            ((latest.score - SCORE_RANGE.min) / (SCORE_RANGE.max - SCORE_RANGE.min)) * 100,
-          ),
+          Math.round(((latest.score - SCORE_RANGE.min) / (SCORE_RANGE.max - SCORE_RANGE.min)) * 100),
         ),
       )
     : 0;
 
-  const header = (
-    <View style={styles.header}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Credit Score Tracker</Text>
-        {latest ? (
-          <>
-            <View style={styles.latestRow}>
-              <Text style={styles.score}>{latest.score}</Text>
-              <Text style={styles.badge}>
-                {latest.isOfficialBureauScore ? 'Bureau-provided' : 'User-Provided'} - {latest.provider}
-              </Text>
-            </View>
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${pct}%` }]} />
-            </View>
-            <Text style={styles.meta}>
-              Scale {SCORE_RANGE.min}-{SCORE_RANGE.max} - Recorded {formatIndianDate(latest.recordedAt)}
-            </Text>
-          </>
-        ) : (
-          <Text style={styles.meta}>No score entered yet. Add one to track history over time.</Text>
-        )}
-      </View>
-
-      {session && (
-        <View style={styles.card}>
-          <Text style={styles.subtitle}>Add Score ({SCORE_RANGE.min}-{SCORE_RANGE.max})</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={`Score (${SCORE_RANGE.min}-${SCORE_RANGE.max})`}
-            placeholderTextColor="#8E9194"
-            keyboardType="number-pad"
-            value={score}
-            onChangeText={setScore}
-            accessibilityLabel="Score value"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Provider"
-            placeholderTextColor="#8E9194"
-            value={provider}
-            onChangeText={setProvider}
-            accessibilityLabel="Score provider or source label"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Score date (YYYY-MM-DD)"
-            placeholderTextColor="#8E9194"
-            value={date}
-            onChangeText={setDate}
-            maxLength={10}
-            accessibilityLabel="Score date"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Note (optional)"
-            placeholderTextColor="#8E9194"
-            value={note}
-            onChangeText={setNote}
-            accessibilityLabel="Score note"
-          />
-          <Pressable
-            style={[styles.primaryBtn, saving && styles.btnDisabled]}
-            disabled={saving}
-            onPress={() => void handleAdd()}
-            accessibilityRole="button"
-            accessibilityLabel="Save score"
-            accessibilityState={{ disabled: saving, busy: saving }}
-          >
-            <Text style={styles.primaryText}>{saving ? 'Saving...' : 'Save Score'}</Text>
-          </Pressable>
-        </View>
-      )}
-
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {error}
-        </Text>
-      )}
-
-      <View style={styles.card}>
-        <Text style={styles.subtitle}>History</Text>
-        {loading ? <ActivityIndicator color={colors.teal[600]} /> : null}
-      </View>
-    </View>
-  );
-
   return (
-    <FlatList
-      data={loading ? [] : items}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={header}
-      ListEmptyComponent={
-        !loading ? <Text style={styles.empty}>No entries yet.</Text> : null
-      }
-      renderItem={({ item }) => (
-        <View style={styles.card}>
-          {editingId === item.id ? (
-            <View style={styles.editBox}>
-              <Text style={styles.editTitle}>Edit score entry</Text>
-              <TextInput
-                style={styles.input}
-                placeholder={`Score (${SCORE_RANGE.min}-${SCORE_RANGE.max})`}
-                placeholderTextColor="#8E9194"
+    <Screen
+      bottomTab="health"
+      padded={false}
+      keyboardAvoiding
+      refreshing={loading && items.length > 0}
+      onRefresh={() => void load()}
+      contentStyle={styles.screenContent}
+    >
+      <Header title="Credit Score History" showBack={false} />
+
+      <View style={styles.body}>
+        {error && items.length > 0 ? (
+          <InlineAlert message={error} tone="danger" actionLabel="Retry" onAction={() => void load()} />
+        ) : null}
+
+        {!session && !loading ? (
+          <EmptyState
+            icon="lock"
+            title="Sign in to track scores"
+            description="Sign in to log and review your self-reported credit score history."
+          />
+        ) : null}
+
+        {session && loading && items.length === 0 ? (
+          <LoadingState label="Loading credit score history…" rows={3} />
+        ) : null}
+
+        {session && !loading && items.length === 0 && error ? (
+          <ErrorState
+            kind="generic"
+            title="Unable to load scores"
+            message={error}
+            actionLabel="Try again"
+            onAction={() => void load()}
+          />
+        ) : null}
+
+        {session && (loading || items.length > 0 || !error) ? (
+          <>
+            <Card style={styles.heroCard}>
+              <Pill label="Illustrative score history" tone="neutral" />
+              {latest ? (
+                <>
+                  <View style={styles.scoreRow}>
+                    <View>
+                      <StitchText variant="displayLgMobile" tabular color={stitchColors.lightPrimary}>
+                        {latest.score}
+                      </StitchText>
+                      <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                        Scale {SCORE_RANGE.min}–{SCORE_RANGE.max} · Recorded{' '}
+                        {formatIndianDate(latest.recordedAt)}
+                      </StitchText>
+                    </View>
+                    <Pill
+                      label={latest.isOfficialBureauScore ? 'Tracked entry' : 'Self-reported'}
+                      tone={latest.isOfficialBureauScore ? 'success' : 'primary'}
+                    />
+                  </View>
+                  <ProgressBar progress={pct / 100} color={stitchColors.secondary} height={8} />
+                  <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                    {delta !== null && previous
+                      ? delta > 0
+                        ? `+${delta} pts vs previous ${previous.score} on ${formatIndianDate(previous.recordedAt)}`
+                        : delta < 0
+                          ? `${delta} pts vs previous ${previous.score} on ${formatIndianDate(previous.recordedAt)}`
+                          : `No change vs previous ${previous.score} on ${formatIndianDate(previous.recordedAt)}`
+                      : 'Only one entry recorded — no trend yet.'}
+                  </StitchText>
+                  <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                    {latest.provider} · {sourceLabel(latest)}
+                  </StitchText>
+                </>
+              ) : (
+                <>
+                  <StitchText variant="headlineSm">No score recorded yet</StitchText>
+                  <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant}>
+                    Add a self-reported score between {SCORE_RANGE.min} and {SCORE_RANGE.max} to
+                    start tracking changes over time. Not an official credit score.
+                  </StitchText>
+                </>
+              )}
+            </Card>
+
+            <Card style={styles.formCard}>
+              <StitchText variant="headlineSm">Add a score</StitchText>
+              <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                Log a score you checked with a lender or score provider. Entry is labelled self-reported
+                and is not verified by CreditCompass.
+              </StitchText>
+              <TextField
+                label={`Score (${SCORE_RANGE.min}–${SCORE_RANGE.max})`}
+                placeholder={`${SCORE_RANGE.min}–${SCORE_RANGE.max}`}
                 keyboardType="number-pad"
-                value={editScore}
-                onChangeText={setEditScore}
-                accessibilityLabel="Edit score value"
+                value={score}
+                onChangeText={setScore}
+                accessibilityLabel="Score value"
               />
-              <TextInput
-                style={styles.input}
-                placeholder="Provider"
-                placeholderTextColor="#8E9194"
-                value={editProvider}
-                onChangeText={setEditProvider}
-                accessibilityLabel="Edit score provider"
+              <TextField
+                label="Provider or source"
+                placeholder="Self-reported"
+                value={provider}
+                onChangeText={setProvider}
+                accessibilityLabel="Score provider or source label"
               />
-              <TextInput
-                style={styles.input}
-                placeholder="Score date (YYYY-MM-DD)"
-                placeholderTextColor="#8E9194"
-                value={editDate}
-                onChangeText={setEditDate}
+              <TextField
+                label="Score date"
+                placeholder="YYYY-MM-DD"
+                value={date}
+                onChangeText={setDate}
                 maxLength={10}
-                accessibilityLabel="Edit score date"
+                accessibilityLabel="Score date"
               />
-              <TextInput
-                style={styles.input}
-                placeholder="Note (optional)"
-                placeholderTextColor="#8E9194"
-                value={editNote}
-                onChangeText={setEditNote}
-                accessibilityLabel="Edit score note"
+              <TextField
+                label="Note (optional)"
+                placeholder="e.g. Monthly score check"
+                value={note}
+                onChangeText={setNote}
+                accessibilityLabel="Score note"
               />
-              {error && <Text style={styles.error}>{error}</Text>}
-              <View style={styles.editActions}>
-                <Pressable
-                  style={[styles.secondaryBtn, busyId === item.id && styles.btnDisabled]}
-                  disabled={busyId === item.id}
-                  onPress={cancelEdit}
-                  accessibilityRole="button"
-                  accessibilityLabel="Cancel editing score"
-                >
-                  <Text style={styles.secondaryText}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.primaryBtn, styles.flexBtn, busyId === item.id && styles.btnDisabled]}
-                  disabled={busyId === item.id}
-                  onPress={() => void saveEdit(item)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Save score changes"
-                  accessibilityState={{ disabled: busyId === item.id, busy: busyId === item.id }}
-                >
-                  <Text style={styles.primaryText}>
-                    {busyId === item.id ? 'Saving...' : 'Save Changes'}
-                  </Text>
-                </Pressable>
-              </View>
+              <Button
+                label={saving ? 'Saving…' : 'Save score'}
+                icon="add"
+                loading={saving}
+                disabled={saving}
+                onPress={() => void handleAdd()}
+                accessibilityLabel="Save score"
+              />
+            </Card>
+
+            {error && items.length > 0 ? (
+              <InlineAlert message={error} tone="danger" />
+            ) : null}
+
+            <View style={styles.sectionHeader}>
+              <StitchText variant="headlineSm" accessibilityRole="header">
+                History
+              </StitchText>
+              <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                {items.length} {items.length === 1 ? 'entry' : 'entries'}
+              </StitchText>
             </View>
-          ) : (
-            <>
-              <View style={styles.row}>
-                <View style={styles.itemInfo}>
-                  <Text style={styles.itemScore}>{item.score}</Text>
-                  <Text style={styles.meta}>
-                    {item.isOfficialBureauScore ? 'Bureau-provided' : 'User-Provided'} - {item.provider}
-                  </Text>
-                  <Text style={styles.meta}>{formatIndianDate(item.recordedAt)}</Text>
-                  {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
-                </View>
-                <View style={styles.rowActions}>
-                  <Pressable
-                    onPress={() => startEdit(item)}
-                    disabled={busyId === item.id}
-                    style={[styles.smallBtn, busyId === item.id && styles.btnDisabled]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit score ${item.score}`}
-                    accessibilityState={{ disabled: busyId === item.id }}
-                  >
-                    <Text style={styles.smallBtnText}>Edit</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => confirmDelete(item)}
-                    disabled={busyId === item.id}
-                    style={[styles.smallBtn, busyId === item.id && styles.btnDisabled]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Delete score ${item.score}`}
-                    accessibilityState={{ disabled: busyId === item.id, busy: busyId === item.id }}
-                  >
-                    <Text style={styles.deleteText}>{busyId === item.id ? '...' : 'Delete'}</Text>
-                  </Pressable>
-                </View>
-              </View>
-            </>
-          )}
-        </View>
-      )}
-    />
+
+            {items.length === 0 && !loading ? (
+              <EmptyState
+                icon="trending_up"
+                title="No history entries yet"
+                description="Your recorded scores will appear here with source labels and dates."
+              />
+            ) : null}
+
+            {sorted.map((item) => (
+              <Card key={item.id} style={styles.entryCard}>
+                {editingId === item.id ? (
+                  <View style={styles.editBox}>
+                    <StitchText variant="headlineSm">Edit score entry</StitchText>
+                    <TextField
+                      label={`Score (${SCORE_RANGE.min}–${SCORE_RANGE.max})`}
+                      keyboardType="number-pad"
+                      value={editScore}
+                      onChangeText={setEditScore}
+                      accessibilityLabel="Edit score value"
+                    />
+                    <TextField
+                      label="Provider or source"
+                      value={editProvider}
+                      onChangeText={setEditProvider}
+                      accessibilityLabel="Edit score provider"
+                    />
+                    <TextField
+                      label="Score date"
+                      placeholder="YYYY-MM-DD"
+                      value={editDate}
+                      onChangeText={setEditDate}
+                      maxLength={10}
+                      accessibilityLabel="Edit score date"
+                    />
+                    <TextField
+                      label="Note (optional)"
+                      value={editNote}
+                      onChangeText={setEditNote}
+                      accessibilityLabel="Edit score note"
+                    />
+                    <View style={styles.editActions}>
+                      <Button
+                        label="Cancel"
+                        variant="secondary"
+                        size="sm"
+                        disabled={busyId === item.id}
+                        onPress={cancelEdit}
+                        style={styles.flexBtn}
+                      />
+                      <Button
+                        label={busyId === item.id ? 'Saving…' : 'Save changes'}
+                        size="sm"
+                        loading={busyId === item.id}
+                        disabled={busyId === item.id}
+                        onPress={() => void saveEdit(item)}
+                        style={styles.flexBtn}
+                      />
+                    </View>
+                  </View>
+                ) : (
+                  <>
+                    <View style={styles.entryTop}>
+                      <StitchText variant="headlineMd" tabular color={stitchColors.lightPrimary}>
+                        {item.score}
+                      </StitchText>
+                      <Pill
+                        label={item.isOfficialBureauScore ? 'Tracked entry' : 'Self-reported'}
+                        tone={item.isOfficialBureauScore ? 'success' : 'neutral'}
+                      />
+                    </View>
+                    <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+                      {item.provider} · {formatIndianDate(item.recordedAt)} · {sourceLabel(item)}
+                    </StitchText>
+                    {item.note ? (
+                      <StitchText variant="bodyMd" color={stitchColors.lightOnSurfaceVariant}>
+                        {item.note}
+                      </StitchText>
+                    ) : null}
+                    <View style={styles.entryActions}>
+                      <Button
+                        label="Edit"
+                        icon="edit"
+                        variant="secondary"
+                        size="sm"
+                        disabled={busyId === item.id}
+                        onPress={() => startEdit(item)}
+                        accessibilityLabel={`Edit score ${item.score}`}
+                        style={styles.flexBtn}
+                      />
+                      <Button
+                        label={busyId === item.id ? 'Deleting…' : 'Delete'}
+                        icon="delete"
+                        variant="danger"
+                        size="sm"
+                        disabled={busyId === item.id}
+                        onPress={() => confirmDelete(item)}
+                        accessibilityLabel={`Delete score ${item.score}`}
+                        style={styles.flexBtn}
+                      />
+                    </View>
+                  </>
+                )}
+              </Card>
+            ))}
+
+            <StitchText variant="bodySm" color={stitchColors.lightOnSurfaceVariant}>
+              Scores you log are self-reported unless clearly labelled as a tracked entry. CreditCompass
+              is an educational tool and does not access credit reports.
+            </StitchText>
+          </>
+        ) : null}
+      </View>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: stitchLayout.pageMargin, paddingTop: 8, paddingBottom: 16, gap: 10, backgroundColor: '#F7F9FA' },
-  header: { gap: spacing.md },
-  card: {
-    backgroundColor: colors.surface.card,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.lg,
-    padding: 12,
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  screenContent: { gap: 0 },
+  body: {
+    paddingTop: 8,
+    paddingBottom: 16,
+    paddingHorizontal: stitchLayout.pageMargin,
+    gap: 12,
+  },
+  heroCard: { gap: 10 },
+  scoreRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  formCard: { gap: 10 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
-  title: { color: colors.navy[900], fontSize: 20, fontWeight: '700' },
-  subtitle: { color: colors.navy[900], fontSize: 16, fontWeight: '600' },
-  score: { color: colors.navy[900], fontSize: 32, fontWeight: '700' },
-  latestRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  badge: {
-    backgroundColor: colors.teal[100],
-    color: colors.teal[600],
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: radius.full,
-    fontSize: 12,
-    fontWeight: '700',
-    overflow: 'hidden',
-    flexShrink: 1,
-  },
-  progressTrack: {
-    height: 10,
-    borderRadius: radius.full,
-    backgroundColor: colors.surface.border,
-    overflow: 'hidden',
-  },
-  progressFill: { height: '100%', backgroundColor: colors.teal[500] },
-  itemInfo: { flex: 1, gap: 2 },
-  itemScore: { color: colors.navy[900], fontSize: 16, fontWeight: '700' },
-  meta: { color: colors.text.muted, fontSize: 13 },
-  note: { color: colors.text.secondary, fontSize: 13 },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    fontSize: 15,
-    minHeight: 44,
-  },
-  primaryBtn: {
-    backgroundColor: colors.navy[900],
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: { color: colors.text.inverse, fontWeight: '600' },
-  secondaryBtn: {
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryText: { color: colors.navy[900], fontWeight: '600' },
-  flexBtn: { flex: 1 },
-  btnDisabled: { opacity: 0.55 },
-  row: {
+  entryCard: { gap: 8 },
+  entryTop: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
-  rowActions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  smallBtn: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: colors.surface.border,
-    borderRadius: radius.sm,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  smallBtnText: { color: colors.navy[900], fontSize: 12, fontWeight: '600' },
-  deleteText: { color: colors.status.danger, fontSize: 12, fontWeight: '600' },
-  editBox: { gap: spacing.sm },
-  editTitle: { color: colors.navy[900], fontSize: 15, fontWeight: '700' },
-  editActions: { flexDirection: 'row', gap: spacing.sm },
-  empty: { color: colors.text.muted, textAlign: 'center', marginTop: 8, fontSize: 13 },
-  error: { color: colors.status.danger, backgroundColor: '#FFEDEB', padding: 10, borderRadius: 8, fontSize: 13 },
-});
+  entryActions: { flexDirection: 'row', gap: 8 },
+  editBox: { gap: 10 },
+  editActions: { flexDirection: 'row', gap: 8 },
+  flexBtn: { flex: 1 },
+}));

@@ -1,5 +1,5 @@
 import type { TextStyle } from 'react-native';
-import { stitchTextStyles, type StitchTextVariant } from '../../theme/stitch';
+import { stitchColors, stitchTextStyles, type StitchTextVariant } from '../../theme/stitch';
 import { Text, type TextProps } from 'react-native';
 
 export interface StitchTextProps extends TextProps {
@@ -13,7 +13,7 @@ export interface StitchTextProps extends TextProps {
 /** Typography primitive enforcing Stitch type scale, family, and colour defaults. */
 export function StitchText({
   variant = 'bodyMd',
-  color = '#182638',
+  color = stitchColors.lightOnSurface,
   align,
   tabular = false,
   weight,
@@ -26,8 +26,8 @@ export function StitchText({
       {...rest}
       style={[
         base,
-        weight === 'semibold' && { fontFamily: 'InstrumentSans_600SemiBold' },
-        weight === 'bold' && { fontFamily: 'WixMadeforDisplay_700Bold' },
+        weight === 'semibold' && { fontFamily: 'Inter_600SemiBold' },
+        weight === 'bold' && { fontFamily: 'PlusJakartaSans_700Bold' },
         { color, textAlign: align },
         tabular && { fontVariant: ['tabular-nums'] },
         style,

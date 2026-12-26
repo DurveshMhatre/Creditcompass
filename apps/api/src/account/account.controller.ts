@@ -5,8 +5,9 @@ import type { AuthUser } from '../auth/jwt.service.js';
 import { AccountService } from './account.service.js';
 
 /**
- * Account deletion is irreversible and self-only. It removes app-owned data;
- * Supabase Auth identity deletion remains a founder-run production step.
+ * Account deletion is irreversible and self-only. It removes all app-owned data
+ * inside a single RLS transaction and removes the Supabase Auth identity when
+ * server-only Admin API credentials are configured.
  */
 @Controller('api/v1/account')
 @UseGuards(JwtAuthGuard)
@@ -16,6 +17,7 @@ export class AccountController {
   @Delete('me')
   async deleteMe(@CurrentUser() user: AuthUser) {
     const result = await this.accountService.deleteUserAccount(user.userId);
-    return { ...result, authIdentityRemoval: 'founder_run_required' as const };
+    const authIdentityRemoval = await this.accountService.removeAuthIdentity(user.userId);
+    return { ...result, authIdentityRemoval };
   }
 }

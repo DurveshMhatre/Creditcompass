@@ -43,7 +43,7 @@ export function ApiStatusCard() {
   }, [checkPing]);
 
   return (
-    <section className="bg-surface border border-border rounded-lg p-md flex flex-col gap-sm" aria-label="API connection status">
+    <section className="glass border border-border rounded-lg p-md flex flex-col gap-sm" aria-label="API connection status">
       <div className="flex flex-wrap justify-between items-center gap-sm">
         <div className="flex items-center gap-xs">
           <Icon name="cloud_sync" className="text-[20px] text-primary" />

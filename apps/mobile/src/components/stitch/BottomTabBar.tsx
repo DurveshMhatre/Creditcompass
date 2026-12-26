@@ -1,6 +1,8 @@
 import { StyleSheet, Pressable, View } from 'react-native';
-import { useRouter, useSegments, type Href } from 'expo-router';
-import { stitchColors, stitchLayout, stitchRadius } from '../../theme/stitch';
+import { useRouter, type Href } from 'expo-router';
+import { createThemedStyles, stitchRadius, stitchShadows } from '../../theme/stitch';
+import { useStitchTheme } from '../../theme/ThemeProvider';
+import { GlassSurface } from './GlassSurface';
 import { Icon } from './Icon';
 import { StitchText } from './StitchText';
 
@@ -14,71 +16,69 @@ const TABS: Array<{ key: TabKey; label: string; icon: string; href: Href }> = [
   { key: 'profile', label: 'Profile', icon: 'person', href: '/profile' },
 ];
 
+/** Floating frosted bottom navigation pill (backdrop blur, 5 tabs, #E7F1F8/#164E72 active pill). */
 export function BottomTabBar({ active }: { active: TabKey }) {
   const router = useRouter();
-  const segments = useSegments();
-  void segments;
+  const { resolved, colors } = useStitchTheme();
+  const pillFill = resolved === 'dark' ? 'rgba(16, 42, 67, 0.80)' : 'rgba(255, 255, 255, 0.82)';
   return (
-    <View style={styles.bar} accessibilityRole="tablist">
-      {TABS.map((tab) => {
-        const selected = active === tab.key;
-        return (
-          <Pressable
-            key={tab.key}
-            onPress={() => {
-              if (!selected) router.navigate(tab.href);
-            }}
-            style={styles.tab}
-            accessibilityRole="tab"
-            accessibilityLabel={tab.label}
-            accessibilityState={{ selected }}
-            hitSlop={4}
-          >
-            <View style={[styles.iconPill, selected && styles.activePill]}>
-              <Icon
-                name={tab.icon}
-                size={20}
-                color={selected ? stitchColors.onAccent : stitchColors.lightOnSurfaceVariant}
-              />
-            </View>
-            <StitchText
-              variant="labelSm"
-              color={selected ? stitchColors.lightPrimary : stitchColors.lightOnSurfaceVariant}
-              numberOfLines={1}
+    <GlassSurface
+      intensity={56}
+      borderRadius={stitchRadius.full}
+      backgroundColor={pillFill}
+      borderColor={resolved === 'dark' ? 'rgba(76, 145, 200, 0.30)' : 'rgba(255, 255, 255, 0.85)'}
+      style={[styles.barWrap, stitchShadows.floating]}
+    >
+      <View style={styles.bar} accessibilityRole="tablist">
+        {TABS.map((tab) => {
+          const selected = active === tab.key;
+          const tint = selected ? colors.lightPrimaryDeep : colors.lightOnSurface;
+          return (
+            <Pressable
+              key={tab.key}
+              onPress={() => {
+                if (!selected) router.navigate(tab.href);
+              }}
+              style={({ pressed }) => [styles.tab, selected && styles.activeTab, pressed && styles.pressedTab]}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected }}
+              hitSlop={4}
             >
-              {tab.label}
-            </StitchText>
-          </Pressable>
-        );
-      })}
-    </View>
+              <Icon name={tab.icon} size={21} color={tint} />
+              <StitchText variant="labelSm" color={tint} numberOfLines={1}>
+                {tab.label}
+              </StitchText>
+            </Pressable>
+          );
+        })}
+      </View>
+    </GlassSurface>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles((colors) => StyleSheet.create({
+  barWrap: {
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    minHeight: 64,
+  },
   bar: {
     flexDirection: 'row',
-    borderTopWidth: 1,
-    borderTopColor: stitchColors.lightOutlineVariant,
-    backgroundColor: stitchColors.lightSurface,
-    paddingHorizontal: 6,
-    paddingTop: 3,
-    paddingBottom: 4,
-    minHeight: stitchLayout.bottomTabHeight,
+    alignItems: 'center',
+    flex: 1,
+    gap: 2,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    minHeight: 46,
-  },
-  iconPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 3,
+    gap: 1,
+    minHeight: 50,
+    paddingVertical: 5,
+    paddingHorizontal: 2,
     borderRadius: stitchRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  activePill: { backgroundColor: stitchColors.accent },
-});
+  activeTab: { backgroundColor: colors.lightPrimaryContainer },
+  pressedTab: { opacity: 0.78 },
+}));
