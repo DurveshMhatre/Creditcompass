@@ -386,6 +386,8 @@ export default function LandingPage() {
             <a href="#how-it-works" className="hover:underline">How It Works</a>
             <a href="#education" className="hover:underline">Credit Academy</a>
             <a href="#trust" className="hover:underline">Privacy &amp; Security</a>
+            <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+            <Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link>
           </div>
         </div>
       </footer>
